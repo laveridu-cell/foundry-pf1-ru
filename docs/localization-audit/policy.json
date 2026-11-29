@@ -98,7 +98,13 @@
     "PF1.SpellComponents.Type.divineFocus.Abbr": "СФ",
     "PF1.SpellComponents.DFVariants.DF": "СФ",
     "PF1.SpellComponents.DFVariants.MDF": "Р/СФ",
-    "PF1.SpellComponents.DFVariants.FDF": "Ф/СФ"
+    "PF1.SpellComponents.DFVariants.FDF": "Ф/СФ",
+    "PF1.Application.Settings.Health.Class.base": "Прочие классы",
+    "PF1.Application.Settings.Health.Class.npc": "Классы персонажей ведущего",
+    "PF1.Application.Settings.Health.Class.racial": "Видовые кости здоровья",
+    "PF1.Application.Settings.Health.WoundsAndVigor.Label": "Раны и энергия",
+    "PF1.Application.Settings.Health.WoundThresholds.Label": "Пороги ранений",
+    "PF1.Application.Settings.Health.WoundThresholds.Gritty": "Удвоенные штрафы"
   },
   "reviews": [
     {"id": "R-01", "keys": ["PF1.AbilityScoreLinks"]},

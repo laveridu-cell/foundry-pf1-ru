@@ -439,6 +439,57 @@ test("awaited setLanguage wrapper finishes before the simulated PF1 i18nInit cac
   assert.equal(env.game.i18n.translations.PF1.ArmorClass, "Класс брони");
 });
 
+test("health settings overlay all 33 labels before use without writing settings or touching level-up strings", async () => {
+  const env = environment();
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const source = Object.entries(fixtures.pf1.keys).filter(([key]) => key.startsWith("PF1.Application.Settings.Health."));
+  assert.equal(source.length, 33);
+  for (const [key, english] of source) {
+    const parts = key.split(".");
+    let target = env.game.i18n.translations;
+    for (const part of parts.slice(0, -1)) target = target[part] ??= {};
+    target[parts.at(-1)] = english;
+  }
+  const dictionary = env.game.i18n.translations.PF1.Application.Settings.Health;
+  dictionary.ThirdParty = "Настройка другого модуля";
+  env.game.i18n.translations.PF1.LevelUp = { Health: { Manual: "Прежний перевод повышения уровня" } };
+  env.game.settings = new Proxy({}, { get: () => assert.fail("localization must not read/write world settings") });
+  let wrapped;
+  installLocalization({ ...env, wrapper: { register: (_id, _target, fn) => { wrapped = fn; } } });
+  await wrapped(async () => {});
+  assert.equal(env.game.i18n.translations.PF1.Application.Settings.Health, dictionary);
+  for (const [key, english] of source) {
+    const value = key.split(".").reduce((object, part) => object[part], env.game.i18n.translations);
+    assert.notEqual(value, english, key);
+    assert.match(value, /[А-Яа-яЁё]/u, key);
+  }
+  assert.equal(dictionary.Class.base, "Прочие классы");
+  assert.equal(dictionary.Class.npc, "Классы персонажей ведущего");
+  assert.equal(dictionary.Class.racial, "Видовые кости здоровья");
+  assert.equal(dictionary.WoundsAndVigor.Label, "Раны и энергия");
+  assert.equal(dictionary.WoundThresholds.Label, "Пороги ранений");
+  assert.equal(dictionary.WoundThresholds.Gritty, "Удвоенные штрафы");
+  assert.match(dictionary.Instructions, /Pathfinder Society/);
+  assert.match(dictionary.Hint, /ПЗ/);
+  assert.equal(dictionary.ThirdParty, "Настройка другого модуля");
+  assert.equal(env.game.i18n.translations.PF1.LevelUp.Health.Manual, "Прежний перевод повышения уровня");
+  assert.equal(env.game.i18n.translations.PF1.EquipSlots.body, "Одежда");
+  assert.equal(env.game.i18n.translations.PF1.SpellComponents.Type.material.Abbr, "Р");
+  assert.equal(env.game.i18n.translations.PF1.Save, "Сохранить");
+});
+
+test("health batch stays within its namespace and only six explicit decisions gain user-approved status", async () => {
+  const glossary = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  const healthTerms = glossary.terms.filter(({ key }) => key?.startsWith("PF1.Application.Settings.Health."));
+  assert.deepEqual(healthTerms.map(({ key }) => key.split("Health.")[1]).sort(),
+    ["Class.base", "Class.npc", "Class.racial", "WoundThresholds.Gritty", "WoundThresholds.Label", "WoundsAndVigor.Label"]);
+  assert.ok(healthTerms.every(({ approvedBy, status }) => approvedBy === "user" && status === "approved"));
+  const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
+  assert.deepEqual(Object.keys(system.PF1.Application), ["Settings"]);
+  assert.deepEqual(Object.keys(system.PF1.Application.Settings), ["Health"]);
+  assert.equal(system.PF1.LevelUp, undefined);
+});
+
 test("English and other systems receive no overlay requests", async () => {
   for (const options of [{ lang: "en" }, { system: "pf2e" }]) {
     const env = environment(options);
