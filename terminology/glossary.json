@@ -14,13 +14,23 @@
     { "en": "Domains", "ru": "Сферы", "context": "классовая особенность жреца, множественное число", "source": "AGENTS.md", "approvedBy": "user" },
     { "en": "Save", "ru": "Сохранить", "key": "PF1.Save", "context": "команда сохранения изменений в интерфейсе", "source": "AGENTS.md", "approvedBy": "user" },
     { "en": "Skill Ranks", "ru": "Пункты навыков", "key": "PF1.SkillRankPlural", "context": "пункты навыков, R-04", "source": "AGENTS.md", "approvedBy": "user", "status": "approved", "note": "Утверждено пользователем в задании 4; не использовать «ранги»." },
-    { "en": "BG Skill Ranks", "ru": "Пункты фоновых навыков", "key": "PF1.BGSkillRanks", "context": "пункты фоновых навыков, R-04", "source": "AGENTS.md", "approvedBy": "user", "status": "approved", "note": "BG означает Background, а не отдельную характеристику." },
+    { "en": "BG Skill Ranks", "ru": "Пункты фоновых навыков", "key": "PF1.BGSkillRanks", "context": "пункты фоновых навыков, R-04", "source": "AGENTS.md", "approvedBy": "user", "status": "approved", "note": "BG означает Background, а не отдельную характеристику.", "aliases": ["Background Skill Ranks"] },
     { "en": "Background Skill", "ru": "Фоновый навык", "context": "единственное число, R-04", "source": "AGENTS.md", "approvedBy": "user", "status": "approved" },
     { "en": "Background Skills", "ru": "Фоновые навыки", "context": "множественное число, R-04", "source": "AGENTS.md", "approvedBy": "user", "status": "approved" },
     {"en": "Race", "ru": "Народ", "key": "TYPES.Item.race", "context": "тип предмета PF1 11.11", "source": "AGENTS.md", "approvedBy": "user", "status": "approved", "note": "R-08: пользователь сохранил предложенный вариант после сравнения Family и книги."},
     {"en": "Buff", "ru": "Эффект", "key": "TYPES.Item.buff", "context": "тип предмета PF1 11.11", "source": "AGENTS.md", "approvedBy": "user", "status": "approved", "note": "R-09: временное воздействие, не обязательно усиление."},
     {"en": "Consumable", "ru": "Расходуемый предмет", "key": "TYPES.Item.consumable", "context": "тип предмета PF1 11.11", "source": "AGENTS.md", "approvedBy": "user", "status": "approved", "note": "R-10: утверждён пользователем; заголовок таблицы книги «Расходные материалы» соответствует Limited Use, не Consumable. Не использовать его как прямое подтверждение названия типа и не унифицировать реагенты автоматически."},
-    {"en": "Implant", "ru": "Имплантат", "key": "TYPES.Item.implant", "context": "тип предмета PF1 11.11", "source": "AGENTS.md", "approvedBy": "user", "status": "approved", "note": "R-11: включает кибернетику, магические татуировки, пересадки и пирсинг."}
+    {"en": "Implant", "ru": "Имплантат", "key": "TYPES.Item.implant", "context": "тип предмета PF1 11.11", "source": "AGENTS.md", "approvedBy": "user", "status": "approved", "note": "R-11: включает кибернетику, магические татуировки, пересадки и пирсинг."},
+    {"en": "Subdomain", "ru": "Подсфера", "context": "подсфера божества или классовой механики", "source": "AGENTS.md", "approvedBy": "user", "status": "approved"},
+    {"en": "Hit Points", "ru": "ПЗ", "context": "пункты здоровья в интерфейсе и переводимых записях; не сокращение мировоззрения", "source": "AGENTS.md", "approvedBy": "user", "status": "approved", "aliases": ["HP"]},
+    {"en": "Fast Healing", "ru": "Быстрое исцеление", "context": "универсальная способность существа", "source": "AGENTS.md", "approvedBy": "user", "status": "approved"},
+    {"en": "Change Shape", "ru": "Смена формы", "context": "универсальная способность существа", "source": "AGENTS.md", "approvedBy": "user", "status": "approved"},
+    {"en": "Freeze", "ru": "Неподвижность", "context": "универсальная способность существа", "source": "AGENTS.md", "approvedBy": "user", "status": "approved"},
+    {"en": "Resistance", "ru": "Сопротивляемость", "context": "заклинание", "source": "AGENTS.md", "approvedBy": "user", "status": "approved", "note": "Применять только в указанном контексте; глобальная замена Resistance не допускается."},
+    {"en": "Resistance", "ru": "Сопротивляемость", "context": "бонус к испытанию", "source": "AGENTS.md", "approvedBy": "user", "status": "approved", "note": "Применять только в указанном контексте; глобальная замена Resistance не допускается."},
+    {"en": "Resist", "ru": "Устойчивость", "context": "игровой термин в контексте защиты", "source": "AGENTS.md", "approvedBy": "user", "status": "approved"},
+    {"en": "Resistance", "ru": "Устойчивость", "context": "способность существа", "source": "AGENTS.md", "approvedBy": "user", "status": "approved", "note": "Применять только в указанном контексте; глобальная замена Resistance не допускается."},
+    {"en": "Resistance", "ru": "Устойчивость", "context": "соответствующие названия предметов, например кольцо устойчивости к стихии", "source": "AGENTS.md", "approvedBy": "user", "status": "approved", "note": "Применять только в указанном контексте; глобальная замена Resistance не допускается."}
   ],
   "contextReview": [
     {
