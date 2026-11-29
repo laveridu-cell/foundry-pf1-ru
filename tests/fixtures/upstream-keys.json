@@ -67,7 +67,26 @@
       "PF1.EquipSlots.wrists": "Wrists",
       "PF1.EquipSlots.hands": "Hands",
       "PF1.EquipSlots.ring": "Ring",
-      "PF1.EquipSlots.feet": "Feet"
+      "PF1.EquipSlots.feet": "Feet",
+      "PF1.SpellComponents.Type.verbal.Label": "Verbal",
+      "PF1.SpellComponents.Type.verbal.Abbr": "V",
+      "PF1.SpellComponents.Type.somatic.Label": "Somatic",
+      "PF1.SpellComponents.Type.somatic.Abbr": "S",
+      "PF1.SpellComponents.Type.thought.Label": "Thought",
+      "PF1.SpellComponents.Type.thought.Abbr": "T",
+      "PF1.SpellComponents.Type.emotion.Label": "Emotion",
+      "PF1.SpellComponents.Type.emotion.Abbr": "E",
+      "PF1.SpellComponents.Type.material.Label": "Material",
+      "PF1.SpellComponents.Type.material.Abbr": "M",
+      "PF1.SpellComponents.Type.material.Desc": "Material description",
+      "PF1.SpellComponents.Type.material.Value": "Material value",
+      "PF1.SpellComponents.Type.focus.Label": "Focus",
+      "PF1.SpellComponents.Type.focus.Abbr": "F",
+      "PF1.SpellComponents.Type.divineFocus.Label": "Divine Focus",
+      "PF1.SpellComponents.Type.divineFocus.Abbr": "DF",
+      "PF1.SpellComponents.DFVariants.DF": "DF",
+      "PF1.SpellComponents.DFVariants.MDF": "M/DF",
+      "PF1.SpellComponents.DFVariants.FDF": "F/DF"
     }
   },
   "babele": {
