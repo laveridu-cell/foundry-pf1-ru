@@ -222,6 +222,56 @@ test("equipment slots are translated before PF1 caches them and keep slotless/bo
   }
 });
 
+test("spell component labels overlay before caching while seven abbreviations and divine variant IDs stay unchanged", async () => {
+  const env = environment();
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const prefix = "PF1.SpellComponents.Type.";
+  const source = Object.entries(fixtures.pf1.keys).filter(([key]) => key.startsWith(prefix));
+  assert.equal(source.length, 16, "seven labels, two material field captions and seven abbreviations");
+  const types = {};
+  for (const [key, value] of source) {
+    const [id, field] = key.slice(prefix.length).split(".");
+    (types[id] ??= {})[field] = value;
+  }
+  const originalAbbreviations = Object.fromEntries(Object.entries(types).map(([id, fields]) => [id, fields.Abbr]));
+  const divineFocus = Object.freeze({ 0: "", 1: "DF", 2: "MDF", 3: "FDF" });
+  env.game.i18n.translations.PF1.SpellComponents = {
+    Label: "Spell Components", Misc: "Misc Components", Type: types,
+    DFVariants: { DF: "DF", MDF: "M/DF", FDF: "F/DF" }, thirdParty: "Чужая строка"
+  };
+  const originalTypes = env.game.i18n.translations.PF1.SpellComponents.Type;
+  let wrapped;
+  installLocalization({ ...env, wrapper: { register: (_id, _target, fn) => { wrapped = fn; } } });
+  await wrapped(async () => { await Promise.resolve(); });
+  const result = env.game.i18n.translations.PF1.SpellComponents;
+  assert.equal(result.Type, originalTypes);
+  assert.deepEqual(Object.keys(result.Type).sort(), Object.keys(originalAbbreviations).sort());
+  for (const [key, english] of source.filter(([key]) => !key.endsWith(".Abbr"))) {
+    const [id, field] = key.slice(prefix.length).split(".");
+    assert.notEqual(result.Type[id][field], english, key);
+    assert.match(result.Type[id][field], /[А-Яа-яЁё]/u, key);
+  }
+  // PF1 config.spellComponents caches .Abbr, not .Label; description headers keep these values.
+  const cached = Object.fromEntries(Object.entries(result.Type).map(([id, fields]) => [id, fields.Abbr]));
+  assert.deepEqual(cached, originalAbbreviations);
+  assert.deepEqual(cached, { verbal: "V", somatic: "S", thought: "T", emotion: "E", material: "M", focus: "F", divineFocus: "DF" });
+  assert.deepEqual(result.DFVariants, { DF: "DF", MDF: "M/DF", FDF: "F/DF" });
+  const cachedVariants = Object.fromEntries(Object.entries(divineFocus)
+    .map(([id, key]) => [id, key ? result.DFVariants[key] : ""]));
+  assert.deepEqual(cachedVariants, { 0: "", 1: "DF", 2: "M/DF", 3: "F/DF" });
+  assert.equal(result.Label, "Spell Components");
+  assert.equal(result.Misc, "Misc Components");
+  assert.equal(result.thirdParty, "Чужая строка");
+  assert.equal(result.Type.material.Label, "Реагент");
+  assert.equal(result.Type.focus.Label, "Фокусирующий предмет");
+  assert.equal(result.Type.divineFocus.Label, "Сакральный фокусирующий предмет");
+  assert.equal(result.Type.thought.Label, "Мысленный");
+  assert.equal(result.Type.emotion.Label, "Эмоциональный");
+  const overlay = JSON.parse(await readFile(new URL("lang/system/pf1.json", root))).PF1.SpellComponents;
+  assert.deepEqual(Object.keys(overlay), ["Type"]);
+  assert.ok(Object.values(overlay.Type).every((fields) => !Object.hasOwn(fields, "Abbr")));
+});
+
 test("awaited loading supplies item choices and PF1's action cache while option values remain technical", async () => {
   const env = environment();
   const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));

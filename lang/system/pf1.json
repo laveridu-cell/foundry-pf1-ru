@@ -49,6 +49,33 @@
       "hands": "Руки",
       "ring": "Кольцо",
       "feet": "Ноги"
+    },
+    "SpellComponents": {
+      "Type": {
+        "verbal": {
+          "Label": "Словесный"
+        },
+        "somatic": {
+          "Label": "Жестовый"
+        },
+        "thought": {
+          "Label": "Мысленный"
+        },
+        "emotion": {
+          "Label": "Эмоциональный"
+        },
+        "material": {
+          "Label": "Реагент",
+          "Desc": "Описание реагента",
+          "Value": "Стоимость реагента"
+        },
+        "focus": {
+          "Label": "Фокусирующий предмет"
+        },
+        "divineFocus": {
+          "Label": "Сакральный фокусирующий предмет"
+        }
+      }
     }
   },
   "TYPES": {
