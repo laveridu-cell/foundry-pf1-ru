@@ -83,7 +83,10 @@
       "PF1.SpellComponents.Type.focus.Label": "Focus",
       "PF1.SpellComponents.Type.focus.Abbr": "F",
       "PF1.SpellComponents.Type.divineFocus.Label": "Divine Focus",
-      "PF1.SpellComponents.Type.divineFocus.Abbr": "DF"
+      "PF1.SpellComponents.Type.divineFocus.Abbr": "DF",
+      "PF1.SpellComponents.DFVariants.DF": "DF",
+      "PF1.SpellComponents.DFVariants.MDF": "M/DF",
+      "PF1.SpellComponents.DFVariants.FDF": "F/DF"
     }
   },
   "babele": {

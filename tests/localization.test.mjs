@@ -222,7 +222,7 @@ test("equipment slots are translated before PF1 caches them and keep slotless/bo
   }
 });
 
-test("spell component labels overlay before caching while seven abbreviations and divine variant IDs stay unchanged", async () => {
+test("spell components localize full names, abbreviations and combined labels while technical IDs stay unchanged", async () => {
   const env = environment();
   const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
   const prefix = "PF1.SpellComponents.Type.";
@@ -251,14 +251,17 @@ test("spell component labels overlay before caching while seven abbreviations an
     assert.notEqual(result.Type[id][field], english, key);
     assert.match(result.Type[id][field], /[А-Яа-яЁё]/u, key);
   }
-  // PF1 config.spellComponents caches .Abbr, not .Label; description headers keep these values.
+  // PF1 config.spellComponents caches .Abbr for descriptions/chat, separately from full .Label.
   const cached = Object.fromEntries(Object.entries(result.Type).map(([id, fields]) => [id, fields.Abbr]));
-  assert.deepEqual(cached, originalAbbreviations);
-  assert.deepEqual(cached, { verbal: "V", somatic: "S", thought: "T", emotion: "E", material: "M", focus: "F", divineFocus: "DF" });
-  assert.deepEqual(result.DFVariants, { DF: "DF", MDF: "M/DF", FDF: "F/DF" });
+  assert.deepEqual(Object.keys(cached), Object.keys(originalAbbreviations));
+  assert.deepEqual(cached, { verbal: "С", somatic: "Ж", thought: "М", emotion: "Э", material: "Р", focus: "Ф", divineFocus: "СФ" });
+  assert.deepEqual(result.DFVariants, { DF: "СФ", MDF: "Р/СФ", FDF: "Ф/СФ" });
   const cachedVariants = Object.fromEntries(Object.entries(divineFocus)
     .map(([id, key]) => [id, key ? result.DFVariants[key] : ""]));
-  assert.deepEqual(cachedVariants, { 0: "", 1: "DF", 2: "M/DF", 3: "F/DF" });
+  assert.deepEqual(cachedVariants, { 0: "", 1: "СФ", 2: "Р/СФ", 3: "Ф/СФ" });
+  assert.deepEqual(divineFocus, { 0: "", 1: "DF", 2: "MDF", 3: "FDF" });
+  assert.equal(`${cached.material}/${cached.divineFocus}`, cachedVariants[2]);
+  assert.equal(`${cached.focus}/${cached.divineFocus}`, cachedVariants[3]);
   assert.equal(result.Label, "Spell Components");
   assert.equal(result.Misc, "Misc Components");
   assert.equal(result.thirdParty, "Чужая строка");
@@ -268,8 +271,12 @@ test("spell component labels overlay before caching while seven abbreviations an
   assert.equal(result.Type.thought.Label, "Мысленный");
   assert.equal(result.Type.emotion.Label, "Эмоциональный");
   const overlay = JSON.parse(await readFile(new URL("lang/system/pf1.json", root))).PF1.SpellComponents;
-  assert.deepEqual(Object.keys(overlay), ["Type"]);
-  assert.ok(Object.values(overlay.Type).every((fields) => !Object.hasOwn(fields, "Abbr")));
+  assert.deepEqual(Object.keys(overlay), ["Type", "DFVariants"]);
+  assert.ok(Object.values(overlay.Type).every((fields) => Object.hasOwn(fields, "Abbr")));
+  const glossary = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  const terms = glossary.terms.filter(({ key = "" }) => key.startsWith("PF1.SpellComponents."));
+  assert.equal(terms.length, 19, "nine full captions, seven abbreviations, three dropdown labels");
+  assert.ok(terms.every(({ approvedBy, status }) => approvedBy === "user" && status === "approved"));
 });
 
 test("awaited loading supplies item choices and PF1's action cache while option values remain technical", async () => {
