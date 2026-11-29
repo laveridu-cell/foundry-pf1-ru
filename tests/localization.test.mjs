@@ -197,8 +197,20 @@ test("equipment slots are translated before PF1 caches them and keep slotless/bo
   assert.equal(cached.wondrous.headband, "Лоб");
   assert.equal(cached.wondrous.chest, "Торс");
   assert.equal(cached.wondrous.wrists, "Предплечья");
-  assert.equal(cached.wondrous.body, "Одежда (на теле)");
+  assert.equal(cached.wondrous.body, "Одежда");
   assert.equal(cached.clothing.clothing, "Одежда");
+  // PF1's compendium Collection and checkbox names use technical keys, not translated labels.
+  const choices = new Map(Object.values(cached).flatMap((slots) => Object.entries(slots)
+    .map(([key, label]) => [key, { key, label }])));
+  assert.equal(choices.size, 17, "all slot/filter IDs survive equal captions");
+  assert.deepEqual([...choices.values()].filter(({ label }) => label === "Одежда")
+    .map(({ key }) => key).sort(), ["body", "clothing"]);
+  assert.notEqual(choices.get("body"), choices.get("clothing"));
+  const glossary = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  const clothingTerms = glossary.terms.filter(({ key }) =>
+    ["PF1.EquipSlots.body", "PF1.EquipSlots.clothing"].includes(key));
+  assert.equal(clothingTerms.length, 2, "two meanings keep separate glossary entries");
+  assert.deepEqual(clothingTerms.map(({ en, ru }) => [en, ru]), [["Body", "Одежда"], ["Clothing", "Одежда"]]);
   assert.equal(cached.other.other, "Прочее из Phenomen");
   assert.equal(dictionary.thirdParty, "Слот другого модуля");
   const options = Object.entries(cached.wondrous).map(([value, label]) => ({ value, label }));
