@@ -63,7 +63,9 @@
     "TYPES.Actor.npc": "Персонаж ведущего",
     "TYPES.Actor.haunt": "Видение",
     "TYPES.Actor.trap": "Ловушка",
-    "TYPES.Actor.vehicle": "Транспортное средство"
+    "TYPES.Actor.vehicle": "Транспортное средство",
+    "PF1.EquipSlots.body": "Одежда (на теле)",
+    "PF1.EquipSlots.clothing": "Одежда"
   },
   "reviews": [
     {"id": "R-01", "keys": ["PF1.AbilityScoreLinks"]},

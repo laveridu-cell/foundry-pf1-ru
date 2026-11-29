@@ -1,5 +1,5 @@
 {
-  "checked_date": "2026-11-27",
+  "checked_date": "2026-11-29",
   "pf1": {
     "version": "11.11",
     "tag": "v11.11",
@@ -25,8 +25,8 @@
     "rights": "No LICENSE/COPYING file or license field found at the pinned commit; full values withheld from public inventory"
   },
   "module": {
-    "version": "0.1.1",
-    "base_commit": "38ef0746147e179cf2c13bcaf19d7aed7f26ecb0",
+    "version": "0.1.2",
+    "base_commit": "271c545833f8179f745a660483692901dd032778",
     "repository": "https://github.com/laveridu-cell/foundry-pf1-ru",
     "paths": [
       "lang/system/pf1.json",

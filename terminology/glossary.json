@@ -30,7 +30,9 @@
     {"en": "Resistance", "ru": "Сопротивляемость", "context": "бонус к испытанию", "source": "AGENTS.md", "approvedBy": "user", "status": "approved", "note": "Применять только в указанном контексте; глобальная замена Resistance не допускается."},
     {"en": "Resist", "ru": "Устойчивость", "context": "игровой термин в контексте защиты", "source": "AGENTS.md", "approvedBy": "user", "status": "approved"},
     {"en": "Resistance", "ru": "Устойчивость", "context": "способность существа", "source": "AGENTS.md", "approvedBy": "user", "status": "approved", "note": "Применять только в указанном контексте; глобальная замена Resistance не допускается."},
-    {"en": "Resistance", "ru": "Устойчивость", "context": "соответствующие названия предметов, например кольцо устойчивости к стихии", "source": "AGENTS.md", "approvedBy": "user", "status": "approved", "note": "Применять только в указанном контексте; глобальная замена Resistance не допускается."}
+    {"en": "Resistance", "ru": "Устойчивость", "context": "соответствующие названия предметов, например кольцо устойчивости к стихии", "source": "AGENTS.md", "approvedBy": "user", "status": "approved", "note": "Применять только в указанном контексте; глобальная замена Resistance не допускается."},
+    {"en": "Body", "ru": "Одежда (на теле)", "key": "PF1.EquipSlots.body", "context": "слот волшебной экипировки для одеяний; отличается от Clothing", "source": "AGENTS.md", "approvedBy": "user", "status": "approved", "note": "R-12: уточнение подписи по решению пользователя в задании №11; не переименовывать ID body."},
+    {"en": "Clothing", "ru": "Одежда", "key": "PF1.EquipSlots.clothing", "context": "отдельный слот обычной одежды PF1; отличается от Body", "source": "AGENTS.md", "approvedBy": "user", "status": "approved", "note": "R-12: подпись согласована пользователем в задании №11; внутреннее значение clothing сохраняется."}
   ],
   "contextReview": [
     {

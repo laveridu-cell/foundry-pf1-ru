@@ -51,7 +51,23 @@
       "PF1.ActionTypes.spellSave": "Saving Throw (Spell)",
       "PF1.ActionTypes.save": "Saving Throw",
       "PF1.ActionTypes.heal": "Healing",
-      "PF1.ActionTypes.other": "Other"
+      "PF1.ActionTypes.other": "Other",
+      "PF1.EquipSlots.none": "Slotless",
+      "PF1.EquipSlots.armor": "Armor",
+      "PF1.EquipSlots.shield": "Shield",
+      "PF1.EquipSlots.clothing": "Clothing",
+      "PF1.EquipSlots.head": "Head",
+      "PF1.EquipSlots.headband": "Headband",
+      "PF1.EquipSlots.eyes": "Eyes",
+      "PF1.EquipSlots.shoulders": "Shoulders",
+      "PF1.EquipSlots.neck": "Neck",
+      "PF1.EquipSlots.chest": "Chest",
+      "PF1.EquipSlots.body": "Body",
+      "PF1.EquipSlots.belt": "Belt",
+      "PF1.EquipSlots.wrists": "Wrists",
+      "PF1.EquipSlots.hands": "Hands",
+      "PF1.EquipSlots.ring": "Ring",
+      "PF1.EquipSlots.feet": "Feet"
     }
   },
   "babele": {
