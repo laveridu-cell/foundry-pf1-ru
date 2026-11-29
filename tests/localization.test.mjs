@@ -157,6 +157,71 @@ test("item and action overlays replace English labels without replacing unrelate
   assert.equal(dictionary.PF1.SavingThrow, "Испытание");
 });
 
+test("equipment slots are translated before PF1 caches them and keep slotless/body/clothing option values", async () => {
+  const env = environment();
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const source = Object.fromEntries(Object.entries(fixtures.pf1.keys)
+    .filter(([key]) => key.startsWith("PF1.EquipSlots."))
+    .map(([key, value]) => [key.slice("PF1.EquipSlots.".length), value]));
+  assert.equal(Object.keys(source).length, 16);
+  env.game.i18n.translations.PF1.EquipSlots = { ...source, thirdParty: "Слот другого модуля" };
+  env.game.i18n.translations.PF1.Other = "Прочее из Phenomen";
+  const dictionary = env.game.i18n.translations.PF1.EquipSlots;
+  // PF1 11.11 module/config.mjs:1179. Slotless uses localization suffix none, not option value none.
+  const config = {
+    armor: { armor: "PF1.EquipSlots.armor" },
+    shield: { shield: "PF1.EquipSlots.shield" },
+    wondrous: Object.fromEntries(["slotless", "head", "headband", "eyes", "shoulders", "neck", "chest",
+      "body", "belt", "wrists", "hands", "ring", "feet"]
+      .map((id) => [id, `PF1.EquipSlots.${id === "slotless" ? "none" : id}`])),
+    clothing: { clothing: "PF1.EquipSlots.clothing" },
+    other: { other: "PF1.Other" }
+  };
+  const before = structuredClone(config);
+  let wrapped;
+  installLocalization({ ...env, wrapper: { register: (_id, _target, fn) => { wrapped = fn; } } });
+  await wrapped(async () => { await Promise.resolve(); });
+  const localize = (key) => key.split(".").reduce((value, part) => value?.[part], env.game.i18n.translations) ?? key;
+  // Model the nested i18nInit cache and selectOptions/compendium filter; no running Foundry here.
+  const cached = Object.fromEntries(Object.entries(config).map(([type, slots]) => [type,
+    Object.fromEntries(Object.entries(slots).map(([id, key]) => [id, localize(key)]))]));
+  assert.equal(env.game.i18n.translations.PF1.EquipSlots, dictionary);
+  for (const [suffix, english] of Object.entries(source)) {
+    assert.notEqual(dictionary[suffix], english, suffix);
+    assert.match(dictionary[suffix], /[А-Яа-яЁё]/u, suffix);
+  }
+  for (const type of Object.keys(config)) assert.deepEqual(Object.keys(cached[type]), Object.keys(config[type]));
+  assert.deepEqual(config, before, "technical source mapping is unchanged");
+  assert.equal(cached.wondrous.slotless, "Без слота");
+  assert.ok(!Object.hasOwn(cached.wondrous, "none"));
+  assert.equal(cached.wondrous.headband, "Лоб");
+  assert.equal(cached.wondrous.chest, "Торс");
+  assert.equal(cached.wondrous.wrists, "Предплечья");
+  assert.equal(cached.wondrous.body, "Одежда");
+  assert.equal(cached.clothing.clothing, "Одежда");
+  // PF1's compendium Collection and checkbox names use technical keys, not translated labels.
+  const choices = new Map(Object.values(cached).flatMap((slots) => Object.entries(slots)
+    .map(([key, label]) => [key, { key, label }])));
+  assert.equal(choices.size, 17, "all slot/filter IDs survive equal captions");
+  assert.deepEqual([...choices.values()].filter(({ label }) => label === "Одежда")
+    .map(({ key }) => key).sort(), ["body", "clothing"]);
+  assert.notEqual(choices.get("body"), choices.get("clothing"));
+  const glossary = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  const clothingTerms = glossary.terms.filter(({ key }) =>
+    ["PF1.EquipSlots.body", "PF1.EquipSlots.clothing"].includes(key));
+  assert.equal(clothingTerms.length, 2, "two meanings keep separate glossary entries");
+  assert.deepEqual(clothingTerms.map(({ en, ru }) => [en, ru]), [["Body", "Одежда"], ["Clothing", "Одежда"]]);
+  assert.equal(cached.other.other, "Прочее из Phenomen");
+  assert.equal(dictionary.thirdParty, "Слот другого модуля");
+  const options = Object.entries(cached.wondrous).map(([value, label]) => ({ value, label }));
+  for (const id of ["slotless", "body", "ring", "headband"]) {
+    const selected = options.find((option) => option.value === id);
+    const stored = JSON.parse(JSON.stringify({ system: { slot: selected.value } }));
+    assert.equal(stored.system.slot, id);
+    assert.equal(cached.wondrous[stored.system.slot], selected.label);
+  }
+});
+
 test("awaited loading supplies item choices and PF1's action cache while option values remain technical", async () => {
   const env = environment();
   const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
