@@ -25,8 +25,8 @@
     "rights": "No LICENSE/COPYING file or license field found at the pinned commit; full values withheld from public inventory"
   },
   "module": {
-    "version": "0.1.4",
-    "base_commit": "c984d8fad1d2ea92cdafd4b9bb7b35fe418a2c3a",
+    "version": "0.1.5",
+    "base_commit": "c794fcd2c6b528e7c1a9bf88df8b1b46611574a7",
     "repository": "https://github.com/laveridu-cell/foundry-pf1-ru",
     "paths": [
       "lang/system/pf1.json",
