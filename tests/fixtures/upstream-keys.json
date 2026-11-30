@@ -131,7 +131,11 @@
       "PF1.LevelUp.Health.Roll.Label": "Roll",
       "PF1.LevelUp.Health.Roll.Desc": "Your hit points for this level will be rolled based on your hit die.",
       "PF1.LevelUp.Health.Manual.Label": "Manual",
-      "PF1.LevelUp.Health.Manual.Desc": "You will decide how many hit points you gain for this level."
+      "PF1.LevelUp.Health.Manual.Desc": "You will decide how many hit points you gain for this level.",
+      "PF1.LearnedAt": "Learned At",
+      "PF1.SpellSlotCost": "Spell Slot Cost",
+      "PF1.HitPoints": "Hit Points",
+      "PF1.CasterLevel": "Caster Level"
     }
   },
   "babele": {
