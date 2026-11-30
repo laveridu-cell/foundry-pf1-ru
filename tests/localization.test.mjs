@@ -439,7 +439,7 @@ test("awaited setLanguage wrapper finishes before the simulated PF1 i18nInit cac
   assert.equal(env.game.i18n.translations.PF1.ArmorClass, "Класс брони");
 });
 
-test("health settings overlay all 33 labels before use without writing settings or touching level-up strings", async () => {
+test("health settings overlay all 33 labels before use without writing settings or touching other level-up sections", async () => {
   const env = environment();
   const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
   const source = Object.entries(fixtures.pf1.keys).filter(([key]) => key.startsWith("PF1.Application.Settings.Health."));
@@ -452,7 +452,7 @@ test("health settings overlay all 33 labels before use without writing settings 
   }
   const dictionary = env.game.i18n.translations.PF1.Application.Settings.Health;
   dictionary.ThirdParty = "Настройка другого модуля";
-  env.game.i18n.translations.PF1.LevelUp = { Health: { Manual: "Прежний перевод повышения уровня" } };
+  env.game.i18n.translations.PF1.LevelUp = { Summary: { Label: "Прежний перевод итогов повышения уровня" } };
   env.game.settings = new Proxy({}, { get: () => assert.fail("localization must not read/write world settings") });
   let wrapped;
   installLocalization({ ...env, wrapper: { register: (_id, _target, fn) => { wrapped = fn; } } });
@@ -472,7 +472,7 @@ test("health settings overlay all 33 labels before use without writing settings 
   assert.match(dictionary.Instructions, /Pathfinder Society/);
   assert.match(dictionary.Hint, /ПЗ/);
   assert.equal(dictionary.ThirdParty, "Настройка другого модуля");
-  assert.equal(env.game.i18n.translations.PF1.LevelUp.Health.Manual, "Прежний перевод повышения уровня");
+  assert.equal(env.game.i18n.translations.PF1.LevelUp.Summary.Label, "Прежний перевод итогов повышения уровня");
   assert.equal(env.game.i18n.translations.PF1.EquipSlots.body, "Одежда");
   assert.equal(env.game.i18n.translations.PF1.SpellComponents.Type.material.Abbr, "Р");
   assert.equal(env.game.i18n.translations.PF1.Save, "Сохранить");
@@ -487,7 +487,66 @@ test("health batch stays within its namespace and only six explicit decisions ga
   const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
   assert.deepEqual(Object.keys(system.PF1.Application), ["Settings"]);
   assert.deepEqual(Object.keys(system.PF1.Application.Settings), ["Health"]);
-  assert.equal(system.PF1.LevelUp, undefined);
+  assert.deepEqual(Object.keys(system.PF1.LevelUp), ["Health"]);
+});
+
+test("level-up health restores the missing None description and localizes all twelve labels before use", async () => {
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const source = Object.entries(fixtures.pf1.keys).filter(([key]) => key.startsWith("PF1.LevelUp.Health."));
+  assert.equal(source.length, 12);
+  assert.equal(fixtures.pf1.keys["PF1.LevelUp.Health.None.Desc"], "No hit dice gained.");
+  const inventory = JSON.parse(await readFile(new URL("docs/localization-audit/inventory.json", root)));
+  const missing = inventory.entries.find(({ key }) => key === "PF1.LevelUp.Health.None.Desc");
+  assert.equal(missing.phenomen.present, false, "the pinned audit records an absent key, not an English value");
+  assert.equal(missing.effective_coverage, "translated");
+  const env = environment();
+  for (const [key, english] of source) {
+    if (key === "PF1.LevelUp.Health.None.Desc") continue; // Absent from the pinned Phenomen dictionary.
+    let target = env.game.i18n.translations;
+    const parts = key.split(".");
+    for (const part of parts.slice(0, -1)) target = target[part] ??= {};
+    target[parts.at(-1)] = english;
+  }
+  const levelUp = env.game.i18n.translations.PF1.LevelUp;
+  const dictionary = levelUp.Health;
+  assert.equal(dictionary.None, undefined, "restore the namespace absent from Phenomen");
+  levelUp.Summary = { Label: "Итоги" };
+  levelUp.Chat = { Health: { Roll: "Чужой перевод чата" } };
+  levelUp.FC = { HP: { Label: "Прежняя подпись бонуса" } };
+  const untouched = structuredClone({ Summary: levelUp.Summary, Chat: levelUp.Chat, FC: levelUp.FC });
+  env.game.settings = new Proxy({}, { get: () => assert.fail("overlay must not access world settings") });
+  let wrapped;
+  installLocalization({ ...env, wrapper: { register: (_id, _target, fn) => { wrapped = fn; } } });
+  await wrapped(async () => {});
+  assert.equal(levelUp.Health, dictionary);
+  for (const [key, english] of source) {
+    const value = key.split(".").reduce((object, part) => object[part], env.game.i18n.translations);
+    assert.notEqual(value, english, key);
+    assert.match(value, /[А-Яа-яЁё]/u, key);
+  }
+  assert.equal(dictionary.None.Desc, "Кости здоровья не добавляются.");
+  assert.equal(dictionary.Auto.Desc.replace("{rate}", "50"), "ПЗ рассчитываются автоматически с заданным коэффициентом (50%).");
+  assert.deepEqual({ Summary: levelUp.Summary, Chat: levelUp.Chat, FC: levelUp.FC }, untouched);
+  const settings = env.game.i18n.translations.PF1.Application.Settings.Health;
+  const own = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
+  assert.deepEqual(settings, own.PF1.Application.Settings.Health, "all 33 settings captions survive the new batch");
+  assert.equal(dictionary.Auto.Label, settings.ComputeAuto);
+  assert.equal(dictionary.Manual.Label, settings.ComputeManual);
+  assert.equal(env.game.i18n.translations.PF1.EquipSlots.body, "Одежда");
+  assert.equal(env.game.i18n.translations.PF1.SpellComponents.Type.material.Abbr, "Р");
+  assert.equal(env.game.i18n.translations.PF1.Save, "Сохранить");
+});
+
+test("level-up health keeps localization suffixes distinct from option values and adds no user-approved terminology", async () => {
+  const own = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
+  const health = own.PF1.LevelUp.Health;
+  assert.deepEqual(Object.keys(own.PF1.LevelUp), ["Health"]);
+  assert.deepEqual(Object.keys(health), ["Label", "None", "Auto", "Static", "Maximized", "Roll", "Manual"]);
+  const glossary = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  assert.equal(glossary.terms.filter(({ key }) => key?.startsWith("PF1.LevelUp.Health.")).length, 0);
+  assert.equal(health.max, undefined, "technical value max must not replace localization suffix Maximized");
+  assert.equal(health.Maximized.Label, "Максимум");
+  assert.equal(health.Static.Label, "Фиксированные ПЗ");
 });
 
 test("English and other systems receive no overlay requests", async () => {

@@ -119,7 +119,19 @@
       "PF1.Application.Settings.Health.WoundThresholds.VigorConflict": "Wound Thresholds has no effect with Wounds & Vigor optional rule also enabled.",
       "PF1.Application.Settings.Health.WoundThresholds.Disabled": "Disabled",
       "PF1.Application.Settings.Health.WoundThresholds.Normal": "Normal",
-      "PF1.Application.Settings.Health.WoundThresholds.Gritty": "Gritty"
+      "PF1.Application.Settings.Health.WoundThresholds.Gritty": "Gritty",
+      "PF1.LevelUp.Health.Label": "Health",
+      "PF1.LevelUp.Health.None.Desc": "No hit dice gained.",
+      "PF1.LevelUp.Health.Auto.Label": "Auto",
+      "PF1.LevelUp.Health.Auto.Desc": "Your hit points are set automatically according to predefined rate ({rate}%).",
+      "PF1.LevelUp.Health.Static.Label": "Static",
+      "PF1.LevelUp.Health.Static.Desc": "You gain set amount of HP defined by your class.",
+      "PF1.LevelUp.Health.Maximized.Label": "Maximized",
+      "PF1.LevelUp.Health.Maximized.Desc": "You gain maximum possible HP for this level based on your hit die.",
+      "PF1.LevelUp.Health.Roll.Label": "Roll",
+      "PF1.LevelUp.Health.Roll.Desc": "Your hit points for this level will be rolled based on your hit die.",
+      "PF1.LevelUp.Health.Manual.Label": "Manual",
+      "PF1.LevelUp.Health.Manual.Desc": "You will decide how many hit points you gain for this level."
     }
   },
   "babele": {
