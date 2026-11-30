@@ -1,5 +1,5 @@
 {
-  "checked_date": "2026-11-29",
+  "checked_date": "2026-11-30",
   "pf1": {
     "version": "11.11",
     "tag": "v11.11",
@@ -26,7 +26,7 @@
   },
   "module": {
     "version": "0.1.2",
-    "base_commit": "2a68eec57e867d25463c892bc5e94bcac1bed6a0",
+    "base_commit": "34288bcebc8430006694fb074d00bf6342873a9b",
     "repository": "https://github.com/laveridu-cell/foundry-pf1-ru",
     "paths": [
       "lang/system/pf1.json",
