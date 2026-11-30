@@ -11,6 +11,12 @@
     "WeaponHoldTypeTwoHanded": "Двумя руками",
     "WeaponHoldTypeOffhand": "Неведущей рукой",
     "MeasureTemplate": "Шаблон области",
-    "FullAttack": "Полная атака"
+    "FullAttack": "Полная атака",
+    "DamageBonus": "Модификатор урона",
+    "DamageAbility": "Множитель характеристики",
+    "EnRes": "Устойчивость к энергии",
+    "DamImm": "Иммунитет к урону",
+    "Multiplier": "Множитель",
+    "CriticalMultiplier": "Множитель крит. удара"
   }
 }
