@@ -131,7 +131,48 @@
     "PF1.MeasureTemplate": "Шаблон области",
     "PF1.ExtraAttacks.Formula.LabelDefault": "Атака №{0}",
     "PF1.ExtraAttacks.FlurryAttack": "Град ударов №{0}",
-    "PF1.FullAttack": "Полная атака"
+    "PF1.FullAttack": "Полная атака",
+    "PF1.DamageBonus": "Модификатор урона",
+    "PF1.DamageBonusHint": "напр. 1d4[Fire] + 2",
+    "PF1.DamageAbility": "Множитель характеристики",
+    "PF1.HealBonus": "Модификатор лечения",
+    "PF1.HealBonusHint": "напр. 1d6 + 6[Incredible Healer]",
+    "PF1.Application.Damage.Instances": "Составляющие урона",
+    "PF1.Application.Damage.ReduceBy": "Уменьшить на",
+    "PF1.Application.Damage.DualHeal": "Лечение ПЗ и нелетального урона",
+    "PF1.Application.Damage.DualHealHint": "Восстанавливает обычные ПЗ и уменьшает нелетальный урон.",
+    "PF1.Application.Damage.AsWounds": "Применить к ранам",
+    "PF1.Application.Damage.ApplyDamage": "Урон применён. Число целей: {targets}.",
+    "PF1.Application.Damage.ApplyHeal": "Лечение применено. Число целей: {targets}.",
+    "PF1.Warning.NoActorSelected": "Для действия не выбран ни один актёр.",
+    "PF1.Error.NoActorPermissionAlt": "У вас нет прав на управление актёром «{name}».",
+    "PF1.Error.CommandParse": "Не удалось разобрать команду чата.",
+    "PF1.EnRes": "Устойчивость к энергии",
+    "PF1.DamImm": "Иммунитет к урону",
+    "PF1.DamageTypes.untyped.Label": "Без типа",
+    "PF1.DamageTypes.slashing.Label": "Режущий",
+    "PF1.DamageTypes.slashing.Abbr": "Р",
+    "PF1.DamageTypes.piercing.Label": "Колющий",
+    "PF1.DamageTypes.piercing.Abbr": "К",
+    "PF1.DamageTypes.bludgeoning.Label": "Дробящий",
+    "PF1.DamageTypes.bludgeoning.Abbr": "Д",
+    "PF1.DamageTypes.fire.Label": "Огонь",
+    "PF1.DamageTypes.cold.Label": "Холод",
+    "PF1.DamageTypes.electricity.Label": "Электричество",
+    "PF1.DamageTypes.acid.Label": "Кислота",
+    "PF1.DamageTypes.sonic.Label": "Звук",
+    "PF1.DamageTypes.force.Label": "Сила",
+    "PF1.DamageTypes.positive.Label": "Положительная энергия",
+    "PF1.DamageTypes.negative.Label": "Отрицательная энергия",
+    "PF1.DamageTypeCategory.physical": "Физический",
+    "PF1.DamageTypeCategory.energy": "Энергетический",
+    "PF1.DamageTypeCategory.misc": "Прочие",
+    "PF1.DamageModifiers": "Модификаторы урона",
+    "PF1.Precision": "Точный урон",
+    "PF1.DamageTypes.areaOfEffect.Label": "Урон по области",
+    "PF1.Multiplier": "Множитель",
+    "PF1.CriticalMultiplier": "Множитель крит. удара",
+    "PF1.Nonlethal": "Нелетальный"
   },
   "reviews": [
     {"id": "R-01", "keys": ["PF1.AbilityScoreLinks"]},
@@ -196,6 +237,81 @@
       ],
       "status": "approved",
       "resolution": "Окончательное решение пользователя в задании №19; действующие значения в approved_terms и AGENTS.md."
+    },
+    {
+      "id": "DH-01",
+      "keys": [
+        "PF1.DamageBonus",
+        "PF1.DamageBonusHint",
+        "PF1.DamageAbility",
+        "PF1.HealBonus",
+        "PF1.HealBonusHint"
+      ],
+      "status": "approved",
+      "resolution": "Задание №22. Подписи броска и подсказки согласованы и реализованы."
+    },
+    {
+      "id": "DH-02",
+      "keys": [
+        "PF1.Application.Damage.Instances",
+        "PF1.Application.Damage.ReduceBy",
+        "PF1.Application.Damage.DualHeal",
+        "PF1.Application.Damage.DualHealHint",
+        "PF1.Application.Damage.AsWounds",
+        "PF1.Application.Damage.ApplyDamage",
+        "PF1.Application.Damage.ApplyHeal",
+        "PF1.Warning.NoActorSelected",
+        "PF1.Error.NoActorPermissionAlt",
+        "PF1.Error.CommandParse"
+      ],
+      "status": "approved",
+      "resolution": "Задание №22. Подписи применения согласованы и реализованы. Bonus и сценарии SYS-001–SYS-005 остаются открытыми."
+    },
+    {
+      "id": "DH-03",
+      "keys": [
+        "PF1.EnRes",
+        "PF1.DamImm"
+      ],
+      "status": "approved",
+      "resolution": "Задание №22. Устойчивость к энергии и иммунитет к урону согласованы и реализованы. Выборщики остаются в очереди."
+    },
+    {
+      "id": "DH-04",
+      "keys": [
+        "PF1.Nonlethal",
+        "PF1.DamageTypes.positive.Label",
+        "PF1.DamageTypes.negative.Label"
+      ],
+      "status": "approved",
+      "resolution": "Задание №22. Сохранено «Нелетальный». Положительная и отрицательная энергия реализованы."
+    },
+    {
+      "id": "DH-05",
+      "keys": [
+        "PF1.DamageTypes.untyped.Label",
+        "PF1.DamageTypes.slashing.Label",
+        "PF1.DamageTypes.slashing.Abbr",
+        "PF1.DamageTypes.piercing.Label",
+        "PF1.DamageTypes.piercing.Abbr",
+        "PF1.DamageTypes.bludgeoning.Label",
+        "PF1.DamageTypes.bludgeoning.Abbr",
+        "PF1.DamageTypes.fire.Label",
+        "PF1.DamageTypes.cold.Label",
+        "PF1.DamageTypes.electricity.Label",
+        "PF1.DamageTypes.acid.Label",
+        "PF1.DamageTypes.sonic.Label",
+        "PF1.DamageTypes.force.Label",
+        "PF1.DamageTypeCategory.physical",
+        "PF1.DamageTypeCategory.energy",
+        "PF1.DamageTypeCategory.misc",
+        "PF1.DamageModifiers",
+        "PF1.Precision",
+        "PF1.DamageTypes.areaOfEffect.Label",
+        "PF1.Splash"
+      ],
+      "status": "approved",
+      "resolution": "Задание №22. Названия и сокращения согласованы и реализованы. Подтип оружия WeaponTypeSplash остаётся в очереди."
     }
   ]
 }

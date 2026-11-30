@@ -132,6 +132,15 @@
             "Gritty": "Удвоенные штрафы"
           }
         }
+      },
+      "Damage": {
+        "Instances": "Составляющие урона",
+        "ReduceBy": "Уменьшить на",
+        "DualHeal": "Лечение ПЗ и нелетального урона",
+        "DualHealHint": "Восстанавливает обычные ПЗ и уменьшает нелетальный урон.",
+        "AsWounds": "Применить к ранам",
+        "ApplyDamage": "Урон применён. Число целей: {targets}.",
+        "ApplyHeal": "Лечение применено. Число целей: {targets}."
       }
     },
     "LevelUp": {
@@ -184,7 +193,69 @@
         "LabelDefault": "Атака №{0}"
       },
       "FlurryAttack": "Град ударов №{0}"
-    }
+    },
+    "DamageBonusHint": "напр. 1d4[Fire] + 2",
+    "HealBonus": "Модификатор лечения",
+    "HealBonusHint": "напр. 1d6 + 6[Incredible Healer]",
+    "Warning": {
+      "NoActorSelected": "Для действия не выбран ни один актёр."
+    },
+    "Error": {
+      "NoActorPermissionAlt": "У вас нет прав на управление актёром «{name}».",
+      "CommandParse": "Не удалось разобрать команду чата."
+    },
+    "DamageTypes": {
+      "untyped": {
+        "Label": "Без типа"
+      },
+      "slashing": {
+        "Label": "Режущий",
+        "Abbr": "Р"
+      },
+      "piercing": {
+        "Label": "Колющий",
+        "Abbr": "К"
+      },
+      "bludgeoning": {
+        "Label": "Дробящий",
+        "Abbr": "Д"
+      },
+      "fire": {
+        "Label": "Огонь"
+      },
+      "cold": {
+        "Label": "Холод"
+      },
+      "electricity": {
+        "Label": "Электричество"
+      },
+      "acid": {
+        "Label": "Кислота"
+      },
+      "sonic": {
+        "Label": "Звук"
+      },
+      "force": {
+        "Label": "Сила"
+      },
+      "positive": {
+        "Label": "Положительная энергия"
+      },
+      "negative": {
+        "Label": "Отрицательная энергия"
+      },
+      "areaOfEffect": {
+        "Label": "Урон по области"
+      }
+    },
+    "DamageTypeCategory": {
+      "physical": "Физический",
+      "energy": "Энергетический",
+      "misc": "Прочие"
+    },
+    "DamageModifiers": "Модификаторы урона",
+    "Precision": "Точный урон",
+    "Splash": "Урон брызгами"
   },
   "TYPES": {
     "Actor": {

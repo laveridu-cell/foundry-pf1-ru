@@ -487,7 +487,6 @@ test("health settings keep eight explicit decisions after the five editorial rep
     ["CanMaximize", "Class.base", "Class.npc", "Class.racial", "MaximizedLimit", "WoundThresholds.Gritty", "WoundThresholds.Label", "WoundsAndVigor.Label"]);
   assert.ok(healthTerms.every(({ approvedBy, status }) => approvedBy === "user" && status === "approved"));
   const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
-  assert.deepEqual(Object.keys(system.PF1.Application), ["Settings"]);
   assert.deepEqual(Object.keys(system.PF1.Application.Settings), ["Health"]);
   assert.deepEqual(Object.keys(system.PF1.LevelUp), ["Health"]);
 });
@@ -651,14 +650,13 @@ test("attack dialog overlays all twenty approved captions while preserving Pheno
     Haste: "Ускорение", PowerAttack: "Сокрушительный удар", DeadlyAim: "Убийственная меткость",
     Manyshot: "Залп", RapidShot: "Быстрый выстрел", PointBlankShot: "Стрельба вблизи",
     PrimaryAttack: "Основная атака", SingleAttack: "Одиночная атака", Held: "Хват",
-    Misc: "Разное", Attack: "Атака", DamageBonus: "Бонус урона", DamageAbility: "Характеристика урона",
+    Misc: "Разное", Attack: "Атака", Bonus: "Bonus",
     RollMode: "Режим бросков", Use: "Использовать", SituationalBonus: "Ситуативный бонус",
     Iterative: "Повторяющийся", CasterLevel: "Уровень заклинателя", SavingThrow: "Испытание",
-    DamageBonusHint: "e.g. 1d4[Fire] + 2", HealBonus: "Heal Bonus",
-    HealBonusHint: "e.g. 1d6 + 6[Incredible Healer]", AutomaticSpellSlots: "Ability Score Bonus Slots",
+    AutomaticSpellSlots: "Ability Score Bonus Slots",
     SpellPoints: "Существующий термин R-03", SpellLevelOffset: "Смещение круга заклинаний",
     AmmunitionType: "Ammunition Type", DefaultAmmo: "Default Ammunition", AmmoType: { arrow: "Arrow" },
-    Splash: "Splash", BABOverride: "BAB Override"
+    WeaponTypeSplash: "Жидкостное", BABOverride: "BAB Override"
   };
   Object.assign(env.game.i18n.translations.PF1, structuredClone(preserved));
   env.game.i18n.translations.PF1.ExtraAttacks.FlurryFlavor = "Flurry";
@@ -759,11 +757,156 @@ test("attack batch has unique layers, approved contextual terms and intact forma
     assert.equal(policy.resolved_reviews.find(({ id }) => id === `A-18-0${number}`)?.status, "approved");
   }
   for (const key of ["PF1.SituationalBonus", "PF1.Iterative", "PF1.ExtraAttacks.FlurryFlavor", "PF1.Held",
-    "PF1.Haste", "PF1.PrimaryAttack", "PF1.DamageBonus", "PF1.HealBonus", "PF1.Splash", "PF1.BABOverride",
+    "PF1.Haste", "PF1.PrimaryAttack", "PF1.Bonus", "PF1.WeaponTypeSplash", "PF1.BABOverride",
     "PF1.CasterLevel"]) {
     assert.equal(atPath(own, key), undefined, key);
     assert.equal(atPath(corrections, key), undefined, key);
   }
+});
+
+const damageHealingBatch = {
+  "PF1.DamageBonus": "Модификатор урона",
+  "PF1.DamageBonusHint": "напр. 1d4[Fire] + 2",
+  "PF1.DamageAbility": "Множитель характеристики",
+  "PF1.HealBonus": "Модификатор лечения",
+  "PF1.HealBonusHint": "напр. 1d6 + 6[Incredible Healer]",
+  "PF1.Application.Damage.Instances": "Составляющие урона",
+  "PF1.Application.Damage.ReduceBy": "Уменьшить на",
+  "PF1.Application.Damage.DualHeal": "Лечение ПЗ и нелетального урона",
+  "PF1.Application.Damage.DualHealHint": "Восстанавливает обычные ПЗ и уменьшает нелетальный урон.",
+  "PF1.Application.Damage.AsWounds": "Применить к ранам",
+  "PF1.Application.Damage.ApplyDamage": "Урон применён. Число целей: {targets}.",
+  "PF1.Application.Damage.ApplyHeal": "Лечение применено. Число целей: {targets}.",
+  "PF1.Warning.NoActorSelected": "Для действия не выбран ни один актёр.",
+  "PF1.Error.NoActorPermissionAlt": "У вас нет прав на управление актёром «{name}».",
+  "PF1.Error.CommandParse": "Не удалось разобрать команду чата.",
+  "PF1.EnRes": "Устойчивость к энергии",
+  "PF1.DamImm": "Иммунитет к урону",
+  "PF1.DamageTypes.untyped.Label": "Без типа",
+  "PF1.DamageTypes.slashing.Label": "Режущий",
+  "PF1.DamageTypes.slashing.Abbr": "Р",
+  "PF1.DamageTypes.piercing.Label": "Колющий",
+  "PF1.DamageTypes.piercing.Abbr": "К",
+  "PF1.DamageTypes.bludgeoning.Label": "Дробящий",
+  "PF1.DamageTypes.bludgeoning.Abbr": "Д",
+  "PF1.DamageTypes.fire.Label": "Огонь",
+  "PF1.DamageTypes.cold.Label": "Холод",
+  "PF1.DamageTypes.electricity.Label": "Электричество",
+  "PF1.DamageTypes.acid.Label": "Кислота",
+  "PF1.DamageTypes.sonic.Label": "Звук",
+  "PF1.DamageTypes.force.Label": "Сила",
+  "PF1.DamageTypes.positive.Label": "Положительная энергия",
+  "PF1.DamageTypes.negative.Label": "Отрицательная энергия",
+  "PF1.DamageTypeCategory.physical": "Физический",
+  "PF1.DamageTypeCategory.energy": "Энергетический",
+  "PF1.DamageTypeCategory.misc": "Прочие",
+  "PF1.DamageModifiers": "Модификаторы урона",
+  "PF1.Precision": "Точный урон",
+  "PF1.DamageTypes.areaOfEffect.Label": "Урон по области",
+  "PF1.Splash": "Урон брызгами",
+  "PF1.Multiplier": "Множитель",
+  "PF1.CriticalMultiplier": "Множитель крит. удара"
+};
+
+const damageHealingCorrections = {
+  "PF1.DamageBonus": "Бонус урона",
+  "PF1.DamageAbility": "Характеристика урона",
+  "PF1.EnRes": "Невоспр. к энергии",
+  "PF1.DamImm": "Невоспр. к урону",
+  "PF1.Multiplier": "Модификатор",
+  "PF1.CriticalMultiplier": "Модификатор крит. удара"
+};
+
+test("damage and healing changes all 41 approved captions in their assigned layers", async () => {
+  const read = async (path) => JSON.parse(await readFile(new URL(path, root)));
+  const [system, overrides, fixtures, glossary, policy] = await Promise.all([
+    read("lang/system/pf1.json"), read("lang/overrides/phenomen.json"),
+    read("tests/fixtures/upstream-keys.json"), read("terminology/glossary.json"),
+    read("docs/localization-audit/policy.json")
+  ]);
+  const preservedSyntax = /\{[^}]+\}|\b\d*d\d+\b|\[[^\]]+\]/gu;
+  assert.equal(Object.keys(damageHealingBatch).length, 41);
+  assert.equal(Object.keys(damageHealingCorrections).length, 6);
+  for (const [key, expected] of Object.entries(damageHealingBatch)) {
+    const original = fixtures.pf1.keys[key];
+    assert.equal(typeof original, "string", key);
+    const correction = Object.hasOwn(damageHealingCorrections, key);
+    assert.equal(atPath(correction ? overrides : system, key), expected, key);
+    assert.equal(atPath(correction ? system : overrides, key), undefined, `no duplicated layer: ${key}`);
+    assert.deepEqual(expected.match(preservedSyntax), original.match(preservedSyntax), key);
+    const terms = glossary.terms.filter((term) => term.key === key);
+    assert.equal(terms.length, 1, key);
+    assert.equal(terms[0].en, original, key);
+    assert.equal(terms[0].ru, expected, key);
+    assert.equal(terms[0].status, "approved", key);
+    assert.equal(terms[0].approvedBy, "user", key);
+    assert.equal(policy.approved_terms[key], expected, key);
+  }
+  for (const key of ["PF1.Apply", "PF1.ApplyDamage", "PF1.ApplyHealing", "PF1.ApplyHalf", "PF1.None",
+    "PF1.DamRed", "PF1.DamVuln", "PF1.Hardness", "PF1.Nonlethal", "PF1.Bonus", "PF1.BABOverride",
+    "PF1.WeaponTypeSplash", "PF1.ModifierType.untyped", "PF1.NonMultBonusFormula"]) {
+    assert.equal(atPath(system, key), undefined, key);
+    assert.equal(atPath(overrides, key), undefined, key);
+  }
+});
+
+test("damage and healing overlays base captions without changing formulas, types, or unrelated labels", async () => {
+  const env = environment();
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const dictionary = env.game.i18n.translations;
+  for (const key of Object.keys(damageHealingBatch)) {
+    setPath(dictionary, key, damageHealingCorrections[key] ?? fixtures.pf1.keys[key]);
+  }
+  const preserved = {
+    Apply: "Применить", ApplyDamage: "Применить урон", ApplyHealing: "Применить лечение",
+    ApplyHalf: "Применить половину", None: "Нет", DamRed: "Снижение урона", DamVuln: "Уязвимость к урону",
+    Hardness: "Твердость", Nonlethal: "Нелетальный", Bonus: "Bonus", BABOverride: "BAB Override",
+    WeaponTypeSplash: "Жидкостное", NonMultBonusFormula: "Non-multiplying Bonus Formula"
+  };
+  Object.assign(dictionary.PF1, preserved);
+  dictionary.PF1.ModifierType = { untyped: "Untyped" };
+  dictionary.PF1.DamageTypes.custom = { Label: "Тип, заданный миром" };
+
+  // Model PF1's distinction between a registry ID and its translated display name.
+  const damageTypes = new Map([
+    ["slashing", "PF1.DamageTypes.slashing.Label"],
+    ["electric", "PF1.DamageTypes.electricity.Label"],
+    ["force", "PF1.DamageTypes.force.Label"],
+    ["positive", "PF1.DamageTypes.positive.Label"],
+    ["negative", "PF1.DamageTypes.negative.Label"],
+    ["precision", "PF1.Precision"],
+    ["areaOfEffect", "PF1.DamageTypes.areaOfEffect.Label"]
+  ]);
+  const action = {
+    actionType: "heal", splash: false, critMult: 2, abilityDamageMultiplier: 1.5,
+    damage: [{ formula: "1d4[Fire] + 2", types: ["electric", "precision"] }]
+  };
+  const originalTypes = structuredClone(damageTypes);
+  const originalAction = structuredClone(action);
+  env.game.actors = new Map([["actor-id", { system: { attributes: { hp: { value: 10, max: 20 } } } }]]);
+  env.game.items = new Map([["action-id", action]]);
+  const originalActors = structuredClone(env.game.actors);
+
+  await applyTranslations(env);
+  for (const [key, expected] of Object.entries(damageHealingBatch)) {
+    assert.equal(atPath(dictionary, key), expected, key);
+  }
+  for (const [key, value] of Object.entries(preserved)) assert.equal(dictionary.PF1[key], value, key);
+  assert.equal(dictionary.PF1.ModifierType.untyped, "Untyped");
+  assert.equal(dictionary.PF1.DamageTypes.custom.Label, "Тип, заданный миром");
+  assert.equal(dictionary.PF1.AbilityStr, "Сила");
+  assert.equal(dictionary.PF1.AmmunitionAbbr, "Боеприпас");
+  assert.equal(dictionary.PF1.ModifierAbbr, "Мод.");
+  assert.equal(dictionary.PF1.DamageBonusHint, "напр. 1d4[Fire] + 2");
+  assert.equal(dictionary.PF1.HealBonusHint, "напр. 1d6 + 6[Incredible Healer]");
+  assert.equal(dictionary.PF1.Application.Damage.ApplyHeal.replace("{targets}", "2"), "Лечение применено. Число целей: 2.");
+  assert.equal(dictionary.PF1.Error.NoActorPermissionAlt.replace("{name}", "Ада"), "У вас нет прав на управление актёром «Ада».");
+  assert.deepEqual([...damageTypes.values()].map((key) => atPath(dictionary, key)), [
+    "Режущий", "Электричество", "Сила", "Положительная энергия", "Отрицательная энергия", "Точный урон", "Урон по области"
+  ]);
+  assert.deepEqual(damageTypes, originalTypes);
+  assert.deepEqual(env.game.items.get("action-id"), originalAction);
+  assert.deepEqual(env.game.actors, originalActors);
 });
 
 test("English and other systems receive no overlay requests", async () => {
