@@ -8,9 +8,11 @@ from validate import ROOT, read_json, require, validate
 def distribution_files():
     # The glossary and documentation cite this policy; keep those links usable in ZIPs.
     files = [ROOT / "module.json", ROOT / "README.md", ROOT / "AGENTS.md"]
+    audit = ROOT / "docs/localization-audit"
+    system_issues = ROOT / "docs/system-issues.md"
     for directory in ["scripts", "lang", "compendium", "terminology", "docs"]:
         files.extend(path for path in (ROOT / directory).rglob("*")
-                     if path.is_file() and not path.is_relative_to(ROOT / "docs/localization-audit"))
+                     if path.is_file() and path != system_issues and not path.is_relative_to(audit))
     return sorted(files)
 
 
