@@ -26,7 +26,7 @@
   },
   "module": {
     "version": "0.1.2",
-    "base_commit": "58dfaeb7d2ca816bd384103daa5eabcb5c61f028",
+    "base_commit": "2a68eec57e867d25463c892bc5e94bcac1bed6a0",
     "repository": "https://github.com/laveridu-cell/foundry-pf1-ru",
     "paths": [
       "lang/system/pf1.json",
