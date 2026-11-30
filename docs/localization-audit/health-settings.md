@@ -2,6 +2,8 @@
 
 База — main после PR №12, `2a68eec57e867d25463c892bc5e94bcac1bed6a0`. Foundry **13**, PF1 **11.11**, модуль **0.1.2**; зависимости сохранены. Переведены только **33** ключа `PF1.Application.Settings.Health.*`. `PF1.LevelUp.Health.*` не входит в партию.
 
+**Статус на 30 ноября 2026 года:** пользователь принял все 33 перевода в текущем виде для следующей рабочей версии. Шесть явно утверждённых терминологических решений сохраняются; остальные 27 формулировок предварительно приняты для использования с последующей редактурой по результатам ручной проверки Foundry. Тексты переводов не изменяются; ручная проверка ещё не выполнена.
+
 ## Состав и источники
 
 В оригинале 33 строки: **32** аудит относит к непереведённым и **1** (`Class.npc`, NPC) к проверке сокращения. В Phenomen **13.351.54** все 33 ключа присутствуют и побайтно совпадают с английскими значениями. Это не отсутствующие ключи. До партии наш модуль не содержал ни одного из них. После партии все 33 имеют русский текст; прежние переводы не меняются.
@@ -19,42 +21,42 @@
 
 ## Таблица всех ключей
 
-К каждому суффиксу ниже добавляется `PF1.Application.Settings.Health.`. `= English` означает точное совпадение значения Phenomen с показанным английским оригиналом. **Утверждён** — конкретная подпись принята пользователем. **На проверку** — подготовленный перевод по источникам/коду; пользовательское утверждение ему не приписывается.
+К каждому суффиксу ниже добавляется `PF1.Application.Settings.Health.`. `= English` означает точное совпадение значения Phenomen с показанным английским оригиналом. **Утверждён** — ранее явно утверждённое терминологическое решение. **Предварительно принят** — формулировка принята пользователем для использования в следующей рабочей версии, с возможной редактурой после ручной проверки; это не окончательное утверждение нового термина словаря.
 
 | Ключ | English | Phenomen | Русский перевод | Назначение | Источник | Статус |
 | --- | --- | --- | --- | --- | --- | --- |
-| `Title` | Health Configuration | = English | Настройки здоровья | Заголовок окна и название меню; значение не сохраняется | Код | На проверку |
-| `Label` | Configure Health | = English | Настроить здоровье | Кнопка открытия окна в настройках системы | Код | На проверку |
-| `Hint` | Configure health computations for actors. | = English | Настройка расчёта ПЗ персонажей. | Пояснение пункта меню | Код; РТ / Family / EN | На проверку |
-| `Reset` | Health configuration reset to default values. Save to confirm. | = English | Настройки здоровья сброшены к значениям по умолчанию. Сохраните изменения для подтверждения. | Уведомление сброса локальной формы; запись в мир только после сохранения | Код | На проверку |
-| `Instructions` | Health computation for the various types of classes. For reference, Pathfinder Society uses the following configuration for player characters: automatic computation, 0.5 rate, one HD maximized, round up, discrete continuity. | = English | Расчёт ПЗ для разных типов классов. Для справки: в Pathfinder Society для персонажей игроков используются автоматический расчёт, коэффициент 0.5, одна кость здоровья с максимальным результатом, округление вверх и округление каждой кости отдельно. | Вводный абзац; пример Pathfinder Society, не значения по умолчанию | Код; РТ / Family / EN; разрешение на имя | На проверку |
-| `Compute` | Compute | = English | Расчёт ПЗ | Заголовок столбца auto для каждой строки класса | Код; РТ / Family / EN | На проверку |
-| `Rate` | Rate | = English | Коэффициент | Поле rate, число 0.01–1, шаг 0.01; активно только при auto=true | Код | На проверку |
-| `CanMaximize` | Can Maximize | = English | Максимум на костях | Заголовок флага maximized; допуск типа класса к общему лимиту | Код; РТ / Family / EN | На проверку |
-| `CanMaximizeHint` | Counts towards maximized hit dice. | = English | Учитывать кости здоровья этого типа в лимите костей с максимальным результатом. | Подсказка к maximized; флаг не задаёт число костей | Код; РТ / Family / EN | На проверку |
-| `ComputeAuto` | Auto | = English | Авто | Подпись переключателя auto=true; расчёт по кости и коэффициенту | Код; РТ / Family / EN | На проверку |
-| `ComputeManual` | Manual | = English | Вручную | Подпись auto=false; сохранённое system.hp класса, без автоматического броска | Код; РТ / Family / EN | На проверку |
-| `AutoConfig` | Automated Health Configuration | = English | Автоматический расчёт ПЗ | Легенда общих настроек автоматического расчёта под вкладками | Код | На проверку |
-| `MaximizedLimit` | Maximized HD Limit | = English | Число костей здоровья с максимальным результатом | Общий maximized, целое ≥0; не текущие/временные ПЗ | Код; РТ / Family / EN | На проверку |
-| `Rounding` | Health Rounding | = English | Округление ПЗ | Поле rounding; up/nearest/down | Код; РТ / Family / EN | На проверку |
-| `RoundingHint` | Health values must be whole numbers. Which way to round them? | = English | ПЗ должны быть целыми числами. Выберите способ округления. | Подсказка rounding; округление вклада источника и, в раздельном режиме, кости | Код; РТ / Family / EN | На проверку |
-| `RoundingUp` | Up | = English | Вверх | Вариант up → Math.ceil | Код; РТ / Family / EN | На проверку |
-| `RoundingDown` | Down | = English | Вниз | Вариант down → Math.floor | Код; РТ / Family / EN | На проверку |
-| `RoundingNearest` | Nearest | = English | До ближайшего целого | Вариант nearest → Math.round | Код; РТ / Family / EN | На проверку |
-| `Continuity` | Health Continuity | = English | Момент округления | Поле continuous; момент округления, а не включение расчёта | Код; РТ / Family / EN | На проверку |
-| `ContinuityHint` | Health can be computed discretely or continuously.  Discrete health is rounded at each level, meaning creatures will receive a stable amount of health for each hitdie.  Continuous health is rounded after each source of hitdie is evaluated, meaning creatures will receive a fluctuating amount of health for each hitdie. | = English | При округлении каждой кости её результат округляется до умножения на число костей здоровья. При округлении после расчёта класса округляется итог каждого класса или другого источника костей здоровья. Поэтому прибавка ПЗ за отдельную кость может различаться. | Поясняет разницу: до умножения костей / после каждого источника | Код; РТ / Family / EN | На проверку |
-| `Continuous` | Continuous | = English | После расчёта класса | continuous=true; округляется итог каждого источника, не всех классов вместе | Код; РТ / Family / EN | На проверку |
-| `Discrete` | Discrete | = English | Для каждой кости | continuous=false; округляется результат одной кости до умножения | Код; РТ / Family / EN | На проверку |
+| `Title` | Health Configuration | = English | Настройки здоровья | Заголовок окна и название меню; значение не сохраняется | Код | Предварительно принят |
+| `Label` | Configure Health | = English | Настроить здоровье | Кнопка открытия окна в настройках системы | Код | Предварительно принят |
+| `Hint` | Configure health computations for actors. | = English | Настройка расчёта ПЗ персонажей. | Пояснение пункта меню | Код; РТ / Family / EN | Предварительно принят |
+| `Reset` | Health configuration reset to default values. Save to confirm. | = English | Настройки здоровья сброшены к значениям по умолчанию. Сохраните изменения для подтверждения. | Уведомление сброса локальной формы; запись в мир только после сохранения | Код | Предварительно принят |
+| `Instructions` | Health computation for the various types of classes. For reference, Pathfinder Society uses the following configuration for player characters: automatic computation, 0.5 rate, one HD maximized, round up, discrete continuity. | = English | Расчёт ПЗ для разных типов классов. Для справки: в Pathfinder Society для персонажей игроков используются автоматический расчёт, коэффициент 0.5, одна кость здоровья с максимальным результатом, округление вверх и округление каждой кости отдельно. | Вводный абзац; пример Pathfinder Society, не значения по умолчанию | Код; РТ / Family / EN; разрешение на имя | Предварительно принят |
+| `Compute` | Compute | = English | Расчёт ПЗ | Заголовок столбца auto для каждой строки класса | Код; РТ / Family / EN | Предварительно принят |
+| `Rate` | Rate | = English | Коэффициент | Поле rate, число 0.01–1, шаг 0.01; активно только при auto=true | Код | Предварительно принят |
+| `CanMaximize` | Can Maximize | = English | Максимум на костях | Заголовок флага maximized; допуск типа класса к общему лимиту | Код; РТ / Family / EN | Предварительно принят |
+| `CanMaximizeHint` | Counts towards maximized hit dice. | = English | Учитывать кости здоровья этого типа в лимите костей с максимальным результатом. | Подсказка к maximized; флаг не задаёт число костей | Код; РТ / Family / EN | Предварительно принят |
+| `ComputeAuto` | Auto | = English | Авто | Подпись переключателя auto=true; расчёт по кости и коэффициенту | Код; РТ / Family / EN | Предварительно принят |
+| `ComputeManual` | Manual | = English | Вручную | Подпись auto=false; сохранённое system.hp класса, без автоматического броска | Код; РТ / Family / EN | Предварительно принят |
+| `AutoConfig` | Automated Health Configuration | = English | Автоматический расчёт ПЗ | Легенда общих настроек автоматического расчёта под вкладками | Код | Предварительно принят |
+| `MaximizedLimit` | Maximized HD Limit | = English | Число костей здоровья с максимальным результатом | Общий maximized, целое ≥0; не текущие/временные ПЗ | Код; РТ / Family / EN | Предварительно принят |
+| `Rounding` | Health Rounding | = English | Округление ПЗ | Поле rounding; up/nearest/down | Код; РТ / Family / EN | Предварительно принят |
+| `RoundingHint` | Health values must be whole numbers. Which way to round them? | = English | ПЗ должны быть целыми числами. Выберите способ округления. | Подсказка rounding; округление вклада источника и, в раздельном режиме, кости | Код; РТ / Family / EN | Предварительно принят |
+| `RoundingUp` | Up | = English | Вверх | Вариант up → Math.ceil | Код; РТ / Family / EN | Предварительно принят |
+| `RoundingDown` | Down | = English | Вниз | Вариант down → Math.floor | Код; РТ / Family / EN | Предварительно принят |
+| `RoundingNearest` | Nearest | = English | До ближайшего целого | Вариант nearest → Math.round | Код; РТ / Family / EN | Предварительно принят |
+| `Continuity` | Health Continuity | = English | Момент округления | Поле continuous; момент округления, а не включение расчёта | Код; РТ / Family / EN | Предварительно принят |
+| `ContinuityHint` | Health can be computed discretely or continuously.  Discrete health is rounded at each level, meaning creatures will receive a stable amount of health for each hitdie.  Continuous health is rounded after each source of hitdie is evaluated, meaning creatures will receive a fluctuating amount of health for each hitdie. | = English | При округлении каждой кости её результат округляется до умножения на число костей здоровья. При округлении после расчёта класса округляется итог каждого класса или другого источника костей здоровья. Поэтому прибавка ПЗ за отдельную кость может различаться. | Поясняет разницу: до умножения костей / после каждого источника | Код; РТ / Family / EN | Предварительно принят |
+| `Continuous` | Continuous | = English | После расчёта класса | continuous=true; округляется итог каждого источника, не всех классов вместе | Код; РТ / Family / EN | Предварительно принят |
+| `Discrete` | Discrete | = English | Для каждой кости | continuous=false; округляется результат одной кости до умножения | Код; РТ / Family / EN | Предварительно принят |
 | `Class.base` | Base | = English | Прочие классы | Строка classes.base на обеих вкладках; все подтипы, кроме npc/racial | Код; Решение | Утверждён |
 | `Class.npc` | NPC | = English | Классы персонажей ведущего | Строка classes.npc на обеих вкладках; не вкладка актёров npc | Код; Решение | Утверждён |
 | `Class.racial` | Racial | = English | Видовые кости здоровья | Строка classes.racial на обеих вкладках; видовые КЗ | Код; Решение | Утверждён |
 | `WoundsAndVigor.Label` | Wounds and Vigor | = English | Раны и энергия | Булево rules.useWoundsAndVigor отдельно для pc/npc | Код; Решение | Утверждён |
-| `WoundsAndVigor.Hint` | Use the Wounds and Vigor optional ruleset for this actor type. | = English | Использовать дополнительные правила «Раны и энергия» для этого типа персонажей. | Пояснение дополнительных правил для выбранного типа актёра | Код; UC; решение о названии | На проверку |
+| `WoundsAndVigor.Hint` | Use the Wounds and Vigor optional ruleset for this actor type. | = English | Использовать дополнительные правила «Раны и энергия» для этого типа персонажей. | Пояснение дополнительных правил для выбранного типа актёра | Код; UC; решение о названии | Предварительно принят |
 | `WoundThresholds.Label` | Wound thresholds | = English | Пороги ранений | Число rules.useWoundThresholds отдельно для pc/npc: 0/1/2 | Код; Решение | Утверждён |
-| `WoundThresholds.Hint` | Use wound threshold optional ruleset for this actor type. | = English | Использовать дополнительные правила «Пороги ранений» для этого типа персонажей. | Пояснение выбора режима порогов ранений | Код; PU; решение о названии | На проверку |
-| `WoundThresholds.VigorConflict` | Wound Thresholds has no effect with Wounds & Vigor optional rule also enabled. | = English | «Пороги ранений» не действуют, если также включены дополнительные правила «Раны и энергия». | Предупреждение при обоих правилах: пороги не применяются | Код; PU; решение о названии | На проверку |
-| `WoundThresholds.Disabled` | Disabled | = English | Отключено | Вариант 0, пороги отключены | Код; PU; решение о названии | На проверку |
-| `WoundThresholds.Normal` | Normal | = English | Обычные штрафы | Вариант 1, обычный множитель штрафов | Код; PU; решение о названии | На проверку |
+| `WoundThresholds.Hint` | Use wound threshold optional ruleset for this actor type. | = English | Использовать дополнительные правила «Пороги ранений» для этого типа персонажей. | Пояснение выбора режима порогов ранений | Код; PU; решение о названии | Предварительно принят |
+| `WoundThresholds.VigorConflict` | Wound Thresholds has no effect with Wounds & Vigor optional rule also enabled. | = English | «Пороги ранений» не действуют, если также включены дополнительные правила «Раны и энергия». | Предупреждение при обоих правилах: пороги не применяются | Код; PU; решение о названии | Предварительно принят |
+| `WoundThresholds.Disabled` | Disabled | = English | Отключено | Вариант 0, пороги отключены | Код; PU; решение о названии | Предварительно принят |
+| `WoundThresholds.Normal` | Normal | = English | Обычные штрафы | Вариант 1, обычный множитель штрафов | Код; PU; решение о названии | Предварительно принят |
 | `WoundThresholds.Gritty` | Gritty | = English | Удвоенные штрафы | Вариант 2, двойной множитель штрафов | Код; Решение | Утверждён |
 
 ## Фактическая работа сложных настроек
@@ -77,7 +79,7 @@
 
 ## Согласования
 
-Утверждены шесть подписей: три строки Class.*, «Раны и энергия», «Пороги ранений», «Удвоенные штрафы». Отдельно разрешено имя Pathfinder Society только в Instructions. Для остальных подписей ожидается обычная проверка партии пользователем, особенно «Максимум на костях», длинный лимит и варианты момента округления. Дополнительных нерешённых терминологических конфликтов по этой группе после ответов пользователя не осталось. **R-01, R-02, R-03 открыты**, не исследовались и не менялись.
+Ранее явно утверждённые шесть подписей сохраняются: три строки Class.*, «Раны и энергия», «Пороги ранений», «Удвоенные штрафы». Отдельное разрешение на имя Pathfinder Society только в Instructions сохраняется. Все 33 перевода приняты пользователем в текущем виде для следующей рабочей версии; остальные 27 формулировок, включая Instructions, предварительно приняты для использования с последующей редактурой после ручной проверки. Прицельно проверить CanMaximize, MaximizedLimit, Continuity и варианты округления: длину подписей и заголовков столбцов, переносы и переполнение, понятность, подсказки и длинные пояснения, соответствие фактическому назначению настроек. [Чек-лист](../manual-testing.md). Принятие текстов не является выполнением ручных тестов. Дополнительных нерешённых терминологических конфликтов по этой группе нет. **R-01, R-02, R-03 открыты**, не исследовались и не менялись.
 
 ## Покрытие и автоматические проверки
 
