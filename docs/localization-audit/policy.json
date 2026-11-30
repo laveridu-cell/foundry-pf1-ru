@@ -109,7 +109,27 @@
     "PF1.Application.Settings.Health.MaximizedLimit": "Число максимальных КЗ",
     "PF1.LearnedAt": "Классы и особенности",
     "PF1.SpellSlotCost": "Количество расходуемых ячеек",
-    "PF1.HitPoints": "Пункты здоровья"
+    "PF1.HitPoints": "Пункты здоровья",
+    "PF1.Rolls.Check.Override": "Замена d20",
+    "PF1.Rolls.Check.OverrideHint": "напр. 2d20kl",
+    "PF1.Rolls.Bonus": "Модификатор броска",
+    "PF1.Rolls.BonusHint": "напр. 1d6[Inspiration] + 2[Aid] + 1",
+    "PF1.Flanking": "Взятие в тиски",
+    "PF1.Charge": "Атака с разбега",
+    "PF1.HighGround": "На возвышении",
+    "PF1.Conditionals": "Ситуационные модификаторы",
+    "PF1.HeldMult": "Авто (×{mult})",
+    "PF1.WeaponHoldTypeOneHanded": "Одной рукой",
+    "PF1.WeaponHoldTypeTwoHanded": "Двумя руками",
+    "PF1.WeaponHoldTypeOffhand": "Неведущей рукой",
+    "PF1.ModifierAbbr": "Мод.",
+    "PF1.AmmunitionAbbr": "Боепр.",
+    "PF1.NotSelected": "Не выбрано",
+    "PF1.ApplyToAll": "Применить ко всем",
+    "PF1.MeasureTemplate": "Шаблон области",
+    "PF1.ExtraAttacks.Formula.LabelDefault": "Атака №{0}",
+    "PF1.ExtraAttacks.FlurryAttack": "Град ударов №{0}",
+    "PF1.FullAttack": "Полная атака"
   },
   "reviews": [
     {"id": "R-01", "keys": ["PF1.AbilityScoreLinks"]},
@@ -120,6 +140,60 @@
     {"id": "R-07", "keys": ["PF1.HelpSellMultiplier"]}
   ],
   "resolved_reviews": [
-    {"id": "R-04", "keys": ["PF1.BGSkillRanks", "PF1.SkillRankPlural"], "status": "approved", "resolution": "Решение пользователя в задании 4; пункты навыков и пункты фоновых навыков. Применено в партии 1."}
+    {
+      "id": "R-04",
+      "keys": [
+        "PF1.BGSkillRanks",
+        "PF1.SkillRankPlural"
+      ],
+      "status": "approved",
+      "resolution": "Решение пользователя в задании 4; пункты навыков и пункты фоновых навыков. Применено в партии 1."
+    },
+    {
+      "id": "A-18-01",
+      "keys": [
+        "PF1.Conditionals"
+      ],
+      "status": "approved",
+      "resolution": "Окончательное решение пользователя в задании №19; действующие значения в approved_terms и AGENTS.md."
+    },
+    {
+      "id": "A-18-02",
+      "keys": [
+        "PF1.Rolls.Check.Override",
+        "PF1.Rolls.Check.OverrideHint",
+        "PF1.Rolls.Bonus",
+        "PF1.Rolls.BonusHint"
+      ],
+      "status": "approved",
+      "resolution": "Окончательное решение пользователя в задании №19; действующие значения в approved_terms и AGENTS.md."
+    },
+    {
+      "id": "A-18-03",
+      "keys": [
+        "PF1.HighGround"
+      ],
+      "status": "approved",
+      "resolution": "Окончательное решение пользователя в задании №19; действующие значения в approved_terms и AGENTS.md."
+    },
+    {
+      "id": "A-18-04",
+      "keys": [
+        "PF1.HeldMult",
+        "PF1.WeaponHoldTypeOneHanded",
+        "PF1.WeaponHoldTypeTwoHanded",
+        "PF1.WeaponHoldTypeOffhand"
+      ],
+      "status": "approved",
+      "resolution": "Окончательное решение пользователя в задании №19; действующие значения в approved_terms и AGENTS.md."
+    },
+    {
+      "id": "A-18-05",
+      "keys": [
+        "PF1.MeasureTemplate"
+      ],
+      "status": "approved",
+      "resolution": "Окончательное решение пользователя в задании №19; действующие значения в approved_terms и AGENTS.md."
+    }
   ]
 }
