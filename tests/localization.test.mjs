@@ -651,7 +651,7 @@ test("attack dialog overlays all twenty approved captions while preserving Pheno
     Manyshot: "Залп", RapidShot: "Быстрый выстрел", PointBlankShot: "Стрельба вблизи",
     PrimaryAttack: "Основная атака", SingleAttack: "Одиночная атака", Held: "Хват",
     Misc: "Разное", Attack: "Атака", Bonus: "Bonus",
-    RollMode: "Режим бросков", Use: "Использовать", SituationalBonus: "Ситуативный бонус",
+    RollMode: "Режим бросков", Use: "Использовать",
     Iterative: "Повторяющийся", CasterLevel: "Уровень заклинателя", SavingThrow: "Испытание",
     AutomaticSpellSlots: "Ability Score Bonus Slots",
     SpellPoints: "Существующий термин R-03", SpellLevelOffset: "Смещение круга заклинаний",
@@ -659,6 +659,7 @@ test("attack dialog overlays all twenty approved captions while preserving Pheno
     WeaponTypeSplash: "Жидкостное", BABOverride: "BAB Override"
   };
   Object.assign(env.game.i18n.translations.PF1, structuredClone(preserved));
+  env.game.i18n.translations.PF1.SituationalBonus = "Ситуативный бонус";
   env.game.i18n.translations.PF1.ExtraAttacks.FlurryFlavor = "Flurry";
   env.game.i18n.translations.CHAT = { RollPublic: "Публичный бросок", RollSelf: "Бросок для себя" };
   const chat = structuredClone(env.game.i18n.translations.CHAT);
@@ -670,6 +671,7 @@ test("attack dialog overlays all twenty approved captions while preserving Pheno
   assert.equal(env.game.i18n.translations, dictionary);
   for (const [key, expected] of Object.entries(attackDialogBatch)) assert.equal(atPath(dictionary, key), expected, key);
   for (const [suffix, value] of Object.entries(preserved)) assert.deepEqual(dictionary.PF1[suffix], value, suffix);
+  assert.equal(dictionary.PF1.SituationalBonus, "Ситуационный модификатор");
   assert.equal(dictionary.PF1.ExtraAttacks.FlurryFlavor, "Flurry");
   assert.deepEqual(dictionary.CHAT, chat);
   assert.equal(dictionary.PF1.Save, "Сохранить");
@@ -756,7 +758,7 @@ test("attack batch has unique layers, approved contextual terms and intact forma
   for (let number = 1; number <= 5; number++) {
     assert.equal(policy.resolved_reviews.find(({ id }) => id === `A-18-0${number}`)?.status, "approved");
   }
-  for (const key of ["PF1.SituationalBonus", "PF1.Iterative", "PF1.ExtraAttacks.FlurryFlavor", "PF1.Held",
+  for (const key of ["PF1.Iterative", "PF1.ExtraAttacks.FlurryFlavor", "PF1.Held",
     "PF1.Haste", "PF1.PrimaryAttack", "PF1.Bonus", "PF1.WeaponTypeSplash", "PF1.BABOverride",
     "PF1.CasterLevel"]) {
     assert.equal(atPath(own, key), undefined, key);
@@ -844,7 +846,7 @@ test("damage and healing changes all 41 approved captions in their assigned laye
   }
   for (const key of ["PF1.Apply", "PF1.ApplyDamage", "PF1.ApplyHealing", "PF1.ApplyHalf", "PF1.None",
     "PF1.DamRed", "PF1.DamVuln", "PF1.Hardness", "PF1.Nonlethal", "PF1.Bonus", "PF1.BABOverride",
-    "PF1.WeaponTypeSplash", "PF1.ModifierType.untyped", "PF1.NonMultBonusFormula"]) {
+    "PF1.WeaponTypeSplash", "PF1.NonMultBonusFormula"]) {
     assert.equal(atPath(system, key), undefined, key);
     assert.equal(atPath(overrides, key), undefined, key);
   }
@@ -892,7 +894,7 @@ test("damage and healing overlays base captions without changing formulas, types
     assert.equal(atPath(dictionary, key), expected, key);
   }
   for (const [key, value] of Object.entries(preserved)) assert.equal(dictionary.PF1[key], value, key);
-  assert.equal(dictionary.PF1.ModifierType.untyped, "Untyped");
+  assert.equal(dictionary.PF1.ModifierType.untyped, "Без типа");
   assert.equal(dictionary.PF1.DamageTypes.custom.Label, "Тип, заданный миром");
   assert.equal(dictionary.PF1.AbilityStr, "Сила");
   assert.equal(dictionary.PF1.AmmunitionAbbr, "Боеприпас");
@@ -909,18 +911,14 @@ test("damage and healing overlays base captions without changing formulas, types
   assert.deepEqual(env.game.actors, originalActors);
 });
 
-test("Fast Healing corrects Phenomen without replacing ordinary healing or condition traits", async () => {
+test("Fast Healing corrects Phenomen while preserving ordinary healing and condition data", async () => {
   const env = environment();
   const dictionary = env.game.i18n.translations;
   const previous = {
     FastHealing: "Быстрое Лечение",
-    Healing: "Лечение",
-    ConRes: "Устойчив. к состояниям",
-    ConImm: "Невоспр. к состояниям",
-    SituationalBonus: "Ситуативный бонус"
+    Healing: "Лечение"
   };
   Object.assign(dictionary.PF1, previous);
-  dictionary.PF1.ModifierType = { untyped: "Untyped" };
   const traits = { fastHealing: "5", cres: "custom", ci: { value: ["fear"] } };
   env.game.actors = new Map([["actor-id", { system: { traits } }]]);
   const originalTraits = structuredClone(traits);
@@ -930,8 +928,142 @@ test("Fast Healing corrects Phenomen without replacing ordinary healing or condi
   const expected = { ...previous, FastHealing: "Быстрое исцеление" };
   for (const [key, value] of Object.entries(expected)) assert.equal(dictionary.PF1[key], value, key);
   assert.equal(dictionary.PF1.ActionTypes.heal, "Лечение");
-  assert.equal(dictionary.PF1.ModifierType.untyped, "Untyped");
   assert.deepEqual(env.game.actors.get("actor-id").system.traits, originalTraits);
+});
+
+const savingThrowsBatch = {
+  "PF1.SituationalBonus": "Ситуационный модификатор",
+  "PF1.Dialog.VehicleSave.Title": "Выбор типа испытания",
+  "PF1.Dialog.VehicleSave.Message": "Выберите тип испытания.",
+  "PF1.Check": "Проверка ({type})",
+  "PF1.Roll": "Бросок",
+  "PF1.TakeX": "Взять {number}",
+  "PF1.ModifierType.untyped": "Без типа",
+  "PF1.ModifierType.untypedPerm": "Без типа (постоянный)",
+  "PF1.ModifierType.base": "Базовый",
+  "PF1.ModifierType.enhancement": "Усиление",
+  "PF1.ModifierType.dodge": "Уклонение",
+  "PF1.ModifierType.haste": "Ускорение",
+  "PF1.ModifierType.inherent": "Врождённый",
+  "PF1.ModifierType.deflection": "Отражение",
+  "PF1.ModifierType.morale": "Боевой дух",
+  "PF1.ModifierType.luck": "Удача",
+  "PF1.ModifierType.sacred": "Сакральный",
+  "PF1.ModifierType.insight": "Интуитивный",
+  "PF1.ModifierType.resistance": "Сопротивляемость",
+  "PF1.ModifierType.profane": "Нечестивый",
+  "PF1.ModifierType.trait": "Штрих",
+  "PF1.ModifierType.racial": "Народ",
+  "PF1.ModifierType.size": "Размер",
+  "PF1.ModifierType.competence": "Мастерство",
+  "PF1.ModifierType.circumstance": "Обстоятельства",
+  "PF1.ModifierType.alchemical": "Алхимический",
+  "PF1.DifficultyClass": "СЛ",
+  "PF1.DCThreshold": "СЛ {threshold}",
+  "PF1.DCFormula": "Формула СЛ",
+  "PF1.DCOffsetFormula": "Формула поправки к СЛ",
+  "PF1.SavingThrowButtonLabel": "{type} (СЛ {dc})",
+  "PF1.SavingThrowButtonLabelGMSensitive": "Испытание ({save})",
+  "PF1.Unknown": "Неизвестно",
+  "PF1.Success": "Успех",
+  "PF1.Failure": "Провал",
+  "PF1.SETTINGS.Chat.ObscureSaveDCs": "Скрывать СЛ",
+  "PF1.SETTINGS.Chat.ObscureSaveDCsHint": "Скрывает числовую СЛ на карточках чата от игроков.",
+  "PF1.Error.NoSave": "Не удалось выполнить испытание. Возможно, актёр не поддерживает его.",
+  "PF1.EnrichedText.Errors.NoActors": "Не найдено подходящих актёров.",
+  "PF1.ConRes": "Устойчивость к состояниям",
+  "PF1.ConImm": "Иммунитет к состояниям"
+};
+
+const savingThrowsCorrections = {
+  "PF1.SituationalBonus": "Ситуативный бонус",
+  "PF1.ConRes": "Устойчив. к состояниям",
+  "PF1.ConImm": "Невоспр. к состояниям"
+};
+
+test("saving throw batch keeps approved labels in their own layers with the original placeholders", async () => {
+  const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
+  const overrides = JSON.parse(await readFile(new URL("lang/overrides/phenomen.json", root)));
+  const glossary = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const policy = JSON.parse(await readFile(new URL("docs/localization-audit/policy.json", root)));
+  const batchKeys = Object.keys(savingThrowsBatch);
+  assert.equal(batchKeys.length, 41);
+  assert.equal(Object.keys(savingThrowsCorrections).length, 3);
+
+  const modifierKeys = batchKeys.filter((key) => key.startsWith("PF1.ModifierType."));
+  assert.equal(modifierKeys.length, 20);
+  assert.deepEqual(Object.keys(system.PF1.ModifierType).sort(), modifierKeys.map((key) => key.split(".").at(-1)).sort());
+  for (const [key, expected] of Object.entries(savingThrowsBatch)) {
+    const correction = Object.hasOwn(savingThrowsCorrections, key);
+    assert.equal(atPath(correction ? overrides : system, key), expected, key);
+    assert.equal(atPath(correction ? system : overrides, key), undefined, key);
+    const terms = glossary.terms.filter((term) => term.key === key);
+    assert.equal(terms.length, 1, key);
+    const [term] = terms;
+    assert.equal(term.en, fixtures.pf1.keys[key], key);
+    assert.equal(term.ru, expected, key);
+    assert.equal(term.approvedBy, "user", key);
+    assert.equal(term.status, "approved", key);
+    assert.equal(policy.approved_terms[key], expected, key);
+    const placeholders = /\{[^}]+\}/gu;
+    assert.deepEqual(expected.match(placeholders), fixtures.pf1.keys[key].match(placeholders), key);
+  }
+  for (const id of ["ST-01", "ST-02", "ST-03", "ST-04", "ST-05"]) {
+    assert.equal(policy.resolved_reviews.find((review) => review.id === id)?.status, "approved");
+    assert.ok(!policy.reviews.some((review) => review.id === id));
+  }
+  assert.deepEqual(policy.reviews.find((review) => review.id === "ST-06")?.keys, ["PF1.Bonus"]);
+  assert.equal(atPath(system, "PF1.Bonus"), undefined);
+  assert.equal(atPath(overrides, "PF1.Bonus"), undefined);
+});
+
+test("saving throw captions merge with base terms and format open and hidden DC labels separately", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  for (const key of Object.keys(savingThrowsBatch)) {
+    setPath(dictionary, key, savingThrowsCorrections[key] ?? fixtures.pf1.keys[key]);
+  }
+
+  const preserved = {
+    SavingThrow: "Испытание", SavingThrowPlural: "Испытания", SavingThrowFort: "Стойкость",
+    SavingThrowRef: "Реакция", SavingThrowWill: "Воля", DC: "СЛ", Normal: "Обычный",
+    Initiative: "Инициатива", ConcentrationCheck: "Проверка концентрации",
+    CasterLevelCheck: "Проверка уровня заклинателя", RollMode: "Режим бросков",
+    Healing: "Лечение", Bonus: "Bonus"
+  };
+  Object.assign(dictionary.PF1, preserved);
+  dictionary.PF1.SETTINGS.Chat.Other = "Базовая настройка";
+  const config = {
+    saves: ["fort", "ref", "will"],
+    rollMode: "blindroll",
+    stackingBonusTypes: ["untyped", "untypedPerm", "dodge", "racial", "circumstance"],
+    action: { save: { type: "ref", dc: "10 + @abilities.int.mod" } }
+  };
+  const originalConfig = structuredClone(config);
+  env.game.pf1 = { config };
+
+  await applyTranslations(env);
+
+  for (const [key, expected] of Object.entries(savingThrowsBatch)) {
+    assert.equal(atPath(dictionary, key), expected, key);
+  }
+  for (const [key, expected] of Object.entries(preserved)) assert.equal(dictionary.PF1[key], expected, key);
+  assert.equal(dictionary.PF1.SETTINGS.Chat.Other, "Базовая настройка");
+  assert.equal(dictionary.PF1.Save, "Сохранить");
+  assert.equal(dictionary.PF1.DamageTypes.untyped.Label, "Без типа");
+  assert.equal(dictionary.PF1.Rolls.Check.OverrideHint, "напр. 2d20kl");
+  assert.equal(dictionary.PF1.Rolls.BonusHint, "напр. 1d6[Inspiration] + 2[Aid] + 1");
+
+  const format = (key, data) => dictionary.PF1[key].replace(/\{([^}]+)\}/gu, (_, name) => data[name]);
+  assert.equal(format("Check", { type: "Инициатива" }), "Проверка (Инициатива)");
+  assert.equal(format("TakeX", { number: 10 }), "Взять 10");
+  assert.equal(format("TakeX", { number: 20 }), "Взять 20");
+  assert.equal(format("DCThreshold", { threshold: 15 }), "СЛ 15");
+  assert.equal(format("SavingThrowButtonLabel", { type: "Реакция", dc: 15 }), "Реакция (СЛ 15)");
+  assert.equal(format("SavingThrowButtonLabelGMSensitive", { save: "Реакция", dc: 15 }), "Испытание (Реакция)");
+  assert.deepEqual(env.game.pf1.config, originalConfig);
 });
 
 test("English and other systems receive no overlay requests", async () => {

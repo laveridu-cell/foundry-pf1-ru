@@ -202,7 +202,8 @@
     },
     "Error": {
       "NoActorPermissionAlt": "У вас нет прав на управление актёром «{name}».",
-      "CommandParse": "Не удалось разобрать команду чата."
+      "CommandParse": "Не удалось разобрать команду чата.",
+      "NoSave": "Не удалось выполнить испытание. Возможно, актёр не поддерживает его."
     },
     "DamageTypes": {
       "untyped": {
@@ -255,7 +256,58 @@
     },
     "DamageModifiers": "Модификаторы урона",
     "Precision": "Точный урон",
-    "Splash": "Урон брызгами"
+    "Splash": "Урон брызгами",
+    "Dialog": {
+      "VehicleSave": {
+        "Title": "Выбор типа испытания",
+        "Message": "Выберите тип испытания."
+      }
+    },
+    "Check": "Проверка ({type})",
+    "Roll": "Бросок",
+    "TakeX": "Взять {number}",
+    "ModifierType": {
+      "untyped": "Без типа",
+      "untypedPerm": "Без типа (постоянный)",
+      "base": "Базовый",
+      "enhancement": "Усиление",
+      "dodge": "Уклонение",
+      "haste": "Ускорение",
+      "inherent": "Врождённый",
+      "deflection": "Отражение",
+      "morale": "Боевой дух",
+      "luck": "Удача",
+      "sacred": "Сакральный",
+      "insight": "Интуитивный",
+      "resistance": "Сопротивляемость",
+      "profane": "Нечестивый",
+      "trait": "Штрих",
+      "racial": "Народ",
+      "size": "Размер",
+      "competence": "Мастерство",
+      "circumstance": "Обстоятельства",
+      "alchemical": "Алхимический"
+    },
+    "DifficultyClass": "СЛ",
+    "DCThreshold": "СЛ {threshold}",
+    "DCFormula": "Формула СЛ",
+    "DCOffsetFormula": "Формула поправки к СЛ",
+    "SavingThrowButtonLabel": "{type} (СЛ {dc})",
+    "SavingThrowButtonLabelGMSensitive": "Испытание ({save})",
+    "Unknown": "Неизвестно",
+    "Success": "Успех",
+    "Failure": "Провал",
+    "SETTINGS": {
+      "Chat": {
+        "ObscureSaveDCs": "Скрывать СЛ",
+        "ObscureSaveDCsHint": "Скрывает числовую СЛ на карточках чата от игроков."
+      }
+    },
+    "EnrichedText": {
+      "Errors": {
+        "NoActors": "Не найдено подходящих актёров."
+      }
+    }
   },
   "TYPES": {
     "Actor": {
