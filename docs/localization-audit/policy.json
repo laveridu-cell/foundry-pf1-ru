@@ -162,8 +162,8 @@
     "PF1.DamageTypes.acid.Label": "Кислота",
     "PF1.DamageTypes.sonic.Label": "Звук",
     "PF1.DamageTypes.force.Label": "Сила",
-    "PF1.DamageTypes.positive.Label": "Положительная энергия",
-    "PF1.DamageTypes.negative.Label": "Отрицательная энергия",
+    "PF1.DamageTypes.positive.Label": "Позитивная энергия",
+    "PF1.DamageTypes.negative.Label": "Негативная энергия",
     "PF1.DamageTypeCategory.physical": "Физический",
     "PF1.DamageTypeCategory.energy": "Энергетический",
     "PF1.DamageTypeCategory.misc": "Прочие",
@@ -172,6 +172,7 @@
     "PF1.DamageTypes.areaOfEffect.Label": "Урон по области",
     "PF1.Multiplier": "Множитель",
     "PF1.CriticalMultiplier": "Множитель крит. удара",
+    "PF1.FastHealing": "Быстрое исцеление",
     "PF1.Nonlethal": "Нелетальный"
   },
   "reviews": [
@@ -180,7 +181,13 @@
     {"id": "R-03", "keys": ["PF1.UseSpellPoints", "PF1.SpellPoints", "PF1.SpellPointsMax", "PF1.SpellPointsCost"]},
     {"id": "R-05", "keys": ["PF1.ConcentrationNotes"]},
     {"id": "R-06", "keys": ["PF1.Tours.ActorSheet.AbilityScoresSection.Content", "PF1.Tours.ActorSheet.TooltipsWithDefinitions.Content", "PF1.Tours.ActorSheet.ItemsDetails.Title"]},
-    {"id": "R-07", "keys": ["PF1.HelpSellMultiplier"]}
+    {"id": "R-07", "keys": ["PF1.HelpSellMultiplier"]},
+    {"id": "ST-01", "keys": ["PF1.SituationalBonus"]},
+    {"id": "ST-02", "keys": ["PF1.Dialog.VehicleSave.Title", "PF1.Dialog.VehicleSave.Message", "PF1.Check", "PF1.Roll", "PF1.TakeX", "PF1.DifficultyClass", "PF1.DCThreshold", "PF1.DCFormula", "PF1.DCOffsetFormula", "PF1.SavingThrowButtonLabel", "PF1.SavingThrowButtonLabelGMSensitive", "PF1.Unknown", "PF1.Success", "PF1.Failure", "PF1.Error.NoSave", "PF1.EnrichedText.Errors.NoActors", "PF1.SETTINGS.Chat.ObscureSaveDCs", "PF1.SETTINGS.Chat.ObscureSaveDCsHint"]},
+    {"id": "ST-03", "keys": ["PF1.ModifierType.untyped"]},
+    {"id": "ST-04", "keys": ["PF1.ModifierType.untypedPerm", "PF1.ModifierType.base", "PF1.ModifierType.enhancement", "PF1.ModifierType.dodge", "PF1.ModifierType.haste", "PF1.ModifierType.inherent", "PF1.ModifierType.deflection", "PF1.ModifierType.morale", "PF1.ModifierType.luck", "PF1.ModifierType.sacred", "PF1.ModifierType.insight", "PF1.ModifierType.resistance", "PF1.ModifierType.profane", "PF1.ModifierType.trait", "PF1.ModifierType.racial", "PF1.ModifierType.size", "PF1.ModifierType.competence", "PF1.ModifierType.circumstance", "PF1.ModifierType.alchemical"]},
+    {"id": "ST-05", "keys": ["PF1.ConRes", "PF1.ConImm"]},
+    {"id": "ST-06", "keys": ["PF1.Bonus"]}
   ],
   "resolved_reviews": [
     {
@@ -284,7 +291,7 @@
         "PF1.DamageTypes.negative.Label"
       ],
       "status": "approved",
-      "resolution": "Задание №22. Сохранено «Нелетальный». Положительная и отрицательная энергия реализованы."
+      "resolution": "Задание №22. Сохранено «Нелетальный». В задании №24 пользователь утвердил «Позитивная энергия» и «Негативная энергия» взамен подписей 0.1.6."
     },
     {
       "id": "DH-05",

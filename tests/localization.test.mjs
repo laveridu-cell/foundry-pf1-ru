@@ -795,8 +795,8 @@ const damageHealingBatch = {
   "PF1.DamageTypes.acid.Label": "Кислота",
   "PF1.DamageTypes.sonic.Label": "Звук",
   "PF1.DamageTypes.force.Label": "Сила",
-  "PF1.DamageTypes.positive.Label": "Положительная энергия",
-  "PF1.DamageTypes.negative.Label": "Отрицательная энергия",
+  "PF1.DamageTypes.positive.Label": "Позитивная энергия",
+  "PF1.DamageTypes.negative.Label": "Негативная энергия",
   "PF1.DamageTypeCategory.physical": "Физический",
   "PF1.DamageTypeCategory.energy": "Энергетический",
   "PF1.DamageTypeCategory.misc": "Прочие",
@@ -902,11 +902,36 @@ test("damage and healing overlays base captions without changing formulas, types
   assert.equal(dictionary.PF1.Application.Damage.ApplyHeal.replace("{targets}", "2"), "Лечение применено. Число целей: 2.");
   assert.equal(dictionary.PF1.Error.NoActorPermissionAlt.replace("{name}", "Ада"), "У вас нет прав на управление актёром «Ада».");
   assert.deepEqual([...damageTypes.values()].map((key) => atPath(dictionary, key)), [
-    "Режущий", "Электричество", "Сила", "Положительная энергия", "Отрицательная энергия", "Точный урон", "Урон по области"
+    "Режущий", "Электричество", "Сила", "Позитивная энергия", "Негативная энергия", "Точный урон", "Урон по области"
   ]);
   assert.deepEqual(damageTypes, originalTypes);
   assert.deepEqual(env.game.items.get("action-id"), originalAction);
   assert.deepEqual(env.game.actors, originalActors);
+});
+
+test("Fast Healing corrects Phenomen without replacing ordinary healing or condition traits", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const previous = {
+    FastHealing: "Быстрое Лечение",
+    Healing: "Лечение",
+    ConRes: "Устойчив. к состояниям",
+    ConImm: "Невоспр. к состояниям",
+    SituationalBonus: "Ситуативный бонус"
+  };
+  Object.assign(dictionary.PF1, previous);
+  dictionary.PF1.ModifierType = { untyped: "Untyped" };
+  const traits = { fastHealing: "5", cres: "custom", ci: { value: ["fear"] } };
+  env.game.actors = new Map([["actor-id", { system: { traits } }]]);
+  const originalTraits = structuredClone(traits);
+
+  await applyTranslations(env);
+
+  const expected = { ...previous, FastHealing: "Быстрое исцеление" };
+  for (const [key, value] of Object.entries(expected)) assert.equal(dictionary.PF1[key], value, key);
+  assert.equal(dictionary.PF1.ActionTypes.heal, "Лечение");
+  assert.equal(dictionary.PF1.ModifierType.untyped, "Untyped");
+  assert.deepEqual(env.game.actors.get("actor-id").system.traits, originalTraits);
 });
 
 test("English and other systems receive no overlay requests", async () => {
