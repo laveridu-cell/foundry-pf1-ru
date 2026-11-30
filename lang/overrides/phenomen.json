@@ -17,6 +17,7 @@
     "EnRes": "Устойчивость к энергии",
     "DamImm": "Иммунитет к урону",
     "Multiplier": "Множитель",
-    "CriticalMultiplier": "Множитель крит. удара"
+    "CriticalMultiplier": "Множитель крит. удара",
+    "FastHealing": "Быстрое исцеление"
   }
 }
