@@ -135,7 +135,27 @@
       "PF1.LearnedAt": "Learned At",
       "PF1.SpellSlotCost": "Spell Slot Cost",
       "PF1.HitPoints": "Hit Points",
-      "PF1.CasterLevel": "Caster Level"
+      "PF1.CasterLevel": "Caster Level",
+      "PF1.Rolls.Check.Override": "Check Override",
+      "PF1.Rolls.Check.OverrideHint": "e.g. 2d20kl",
+      "PF1.Rolls.Bonus": "Check Bonus",
+      "PF1.Rolls.BonusHint": "e.g. 1d6[Inspiration] + 2[Aid] + 1",
+      "PF1.Flanking": "Flanking",
+      "PF1.Charge": "Charge",
+      "PF1.HighGround": "High Ground",
+      "PF1.Conditionals": "Conditional Modifiers",
+      "PF1.HeldMult": "Held (×{mult})",
+      "PF1.WeaponHoldTypeOneHanded": "One-handed",
+      "PF1.WeaponHoldTypeTwoHanded": "Two-handed",
+      "PF1.WeaponHoldTypeOffhand": "Off-hand",
+      "PF1.ModifierAbbr": "Mod.",
+      "PF1.AmmunitionAbbr": "Ammo",
+      "PF1.NotSelected": "Not Selected",
+      "PF1.ApplyToAll": "Apply to all",
+      "PF1.MeasureTemplate": "Measure Template",
+      "PF1.ExtraAttacks.Formula.LabelDefault": "Attack #{0}",
+      "PF1.ExtraAttacks.FlurryAttack": "Flurry #{0}",
+      "PF1.FullAttack": "Full Attack"
     }
   },
   "babele": {

@@ -161,6 +161,29 @@
           "Desc": "Вы сами задаёте число ПЗ, получаемых за этот уровень."
         }
       }
+    },
+    "Rolls": {
+      "Check": {
+        "Override": "Замена d20",
+        "OverrideHint": "напр. 2d20kl"
+      },
+      "Bonus": "Модификатор броска",
+      "BonusHint": "напр. 1d6[Inspiration] + 2[Aid] + 1"
+    },
+    "Flanking": "Взятие в тиски",
+    "Charge": "Атака с разбега",
+    "HighGround": "На возвышении",
+    "HeldMult": "Авто (×{mult})",
+    "WeaponHoldTypeOneHanded": "Одной рукой",
+    "ModifierAbbr": "Мод.",
+    "AmmunitionAbbr": "Боепр.",
+    "NotSelected": "Не выбрано",
+    "ApplyToAll": "Применить ко всем",
+    "ExtraAttacks": {
+      "Formula": {
+        "LabelDefault": "Атака №{0}"
+      },
+      "FlurryAttack": "Град ударов №{0}"
     }
   },
   "TYPES": {

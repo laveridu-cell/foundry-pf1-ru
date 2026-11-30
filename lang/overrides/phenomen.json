@@ -6,6 +6,11 @@
     "BGSkillRanks": "Пункты фоновых навыков",
     "LearnedAt": "Классы и особенности",
     "SpellSlotCost": "Количество расходуемых ячеек",
-    "HitPoints": "Пункты здоровья"
+    "HitPoints": "Пункты здоровья",
+    "Conditionals": "Ситуационные модификаторы",
+    "WeaponHoldTypeTwoHanded": "Двумя руками",
+    "WeaponHoldTypeOffhand": "Неведущей рукой",
+    "MeasureTemplate": "Шаблон области",
+    "FullAttack": "Полная атака"
   }
 }

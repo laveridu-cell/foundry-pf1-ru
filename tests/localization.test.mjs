@@ -603,6 +603,166 @@ test("level-up health keeps localization suffixes distinct from option values an
   assert.equal(health.Static.Label, "Фиксированные ПЗ");
 });
 
+// User-approved attack-dialog batch #19. IDs and formula examples come from PF1 11.11.
+const attackDialogBatch = {
+  "PF1.Rolls.Check.Override": "Замена d20",
+  "PF1.Rolls.Check.OverrideHint": "напр. 2d20kl",
+  "PF1.Rolls.Bonus": "Модификатор броска",
+  "PF1.Rolls.BonusHint": "напр. 1d6[Inspiration] + 2[Aid] + 1",
+  "PF1.Flanking": "Взятие в тиски",
+  "PF1.Charge": "Атака с разбега",
+  "PF1.HighGround": "На возвышении",
+  "PF1.Conditionals": "Ситуационные модификаторы",
+  "PF1.HeldMult": "Авто (×{mult})",
+  "PF1.WeaponHoldTypeOneHanded": "Одной рукой",
+  "PF1.WeaponHoldTypeTwoHanded": "Двумя руками",
+  "PF1.WeaponHoldTypeOffhand": "Неведущей рукой",
+  "PF1.ModifierAbbr": "Мод.",
+  "PF1.AmmunitionAbbr": "Боепр.",
+  "PF1.NotSelected": "Не выбрано",
+  "PF1.ApplyToAll": "Применить ко всем",
+  "PF1.MeasureTemplate": "Шаблон области",
+  "PF1.ExtraAttacks.Formula.LabelDefault": "Атака №{0}",
+  "PF1.ExtraAttacks.FlurryAttack": "Град ударов №{0}",
+  "PF1.FullAttack": "Полная атака"
+};
+const attackDialogCorrections = {
+  "PF1.Conditionals": "Модификаторы состояний",
+  "PF1.WeaponHoldTypeTwoHanded": "Двуручное",
+  "PF1.WeaponHoldTypeOffhand": "Неведущая рука",
+  "PF1.MeasureTemplate": "Размер шаблона",
+  "PF1.FullAttack": "Полная Атака"
+};
+const atPath = (object, key) => key.split(".").reduce((value, part) => value?.[part], object);
+const setPath = (object, key, value) => {
+  const parts = key.split(".");
+  const leaf = parts.pop();
+  parts.reduce((data, part) => data[part] ??= {}, object)[leaf] = value;
+};
+
+test("attack dialog overlays all twenty approved captions while preserving Phenomen and excluded contexts", async () => {
+  const env = environment();
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  for (const key of Object.keys(attackDialogBatch)) {
+    assert.equal(typeof fixtures.pf1.keys[key], "string", `confirmed original: ${key}`);
+    setPath(env.game.i18n.translations, key, attackDialogCorrections[key] ?? fixtures.pf1.keys[key]);
+  }
+  const preserved = {
+    Haste: "Ускорение", PowerAttack: "Сокрушительный удар", DeadlyAim: "Убийственная меткость",
+    Manyshot: "Залп", RapidShot: "Быстрый выстрел", PointBlankShot: "Стрельба вблизи",
+    PrimaryAttack: "Основная атака", SingleAttack: "Одиночная атака", Held: "Хват",
+    Misc: "Разное", Attack: "Атака", DamageBonus: "Бонус урона", DamageAbility: "Характеристика урона",
+    RollMode: "Режим бросков", Use: "Использовать", SituationalBonus: "Ситуативный бонус",
+    Iterative: "Повторяющийся", CasterLevel: "Уровень заклинателя", SavingThrow: "Испытание",
+    DamageBonusHint: "e.g. 1d4[Fire] + 2", HealBonus: "Heal Bonus",
+    HealBonusHint: "e.g. 1d6 + 6[Incredible Healer]", AutomaticSpellSlots: "Ability Score Bonus Slots",
+    SpellPoints: "Существующий термин R-03", SpellLevelOffset: "Смещение круга заклинаний"
+  };
+  Object.assign(env.game.i18n.translations.PF1, preserved);
+  env.game.i18n.translations.PF1.ExtraAttacks.FlurryFlavor = "Flurry";
+  env.game.i18n.translations.CHAT = { RollPublic: "Публичный бросок", RollSelf: "Бросок для себя" };
+  const chat = structuredClone(env.game.i18n.translations.CHAT);
+  env.game.settings = new Proxy({}, { get: () => assert.fail("translation must not access settings") });
+  env.game.items = new Proxy({}, { get: () => assert.fail("translation must not access item data") });
+  env.game.actors = new Proxy({}, { get: () => assert.fail("translation must not access actor data") });
+  const dictionary = env.game.i18n.translations;
+  await applyTranslations(env);
+  assert.equal(env.game.i18n.translations, dictionary);
+  for (const [key, expected] of Object.entries(attackDialogBatch)) assert.equal(atPath(dictionary, key), expected, key);
+  for (const [suffix, value] of Object.entries(preserved)) assert.equal(dictionary.PF1[suffix], value, suffix);
+  assert.equal(dictionary.PF1.ExtraAttacks.FlurryFlavor, "Flurry");
+  assert.deepEqual(dictionary.CHAT, chat);
+  assert.equal(dictionary.PF1.Save, "Сохранить");
+  assert.equal(dictionary.PF1.EquipSlots.body, "Одежда");
+  assert.equal(dictionary.PF1.EquipSlots.clothing, "Одежда");
+  assert.equal(dictionary.PF1.LevelUp.Health.None.Desc, "Кости здоровья не добавляются.");
+  assert.equal(dictionary.PF1.Application.Settings.Health.Class.npc, "КЗ класса NPC");
+  assert.equal(dictionary.PF1.SpellComponents.DFVariants.MDF, "Р/СФ");
+  assert.equal(dictionary.PF1.SkillRankPlural, "Пункты навыков");
+});
+
+test("attack labels reach cached hold choices and shared consumers without altering IDs, formulas or documents", async () => {
+  const env = environment();
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  let wrappedMethod;
+  installLocalization({ ...env, wrapper: { register: (_id, _target, fn) => { wrappedMethod = fn; } } });
+  const holdKeys = Object.freeze({
+    "1h": "PF1.WeaponHoldTypeOneHanded", "2h": "PF1.WeaponHoldTypeTwoHanded", oh: "PF1.WeaponHoldTypeOffhand"
+  });
+  const inputs = {
+    heldMultipliers: { oh: 0.5, "1h": 1, "2h": 1.5 }, multipliers: [0.5, 1, 1.5, 2, 2.5],
+    actor: { _id: "actor-id", system: { attributes: { bab: { total: 6 }, hp: { value: 20 } } } },
+    action: { _id: "action-id", actionType: "mwak", held: "2h", ability: { damageMult: null },
+      attackName: "Custom attack", conditionals: [{ _id: "conditional-id", name: "Custom condition", default: true,
+        modifiers: [{ formula: "@conditionals.customCondition.0 + 2", target: "attack", subTarget: "allAttack" }] }],
+      extraAttacks: { type: "advanced", manual: [{ name: "Custom extra attack", formula: "-5" }] } },
+    form: { d20: "2d20kl", "attack-bonus": "1d6[Inspiration] + 2[Aid] + 1", "damage-bonus": "1d4[Fire] + 2",
+      held: "2h", fullAttack: true, "power-attack": true, "rapid-shot": false, "haste-attack": false },
+    ammo: [{ _id: "ammo-id", name: "Custom ammo", system: { quantity: 20 } }],
+    rollModes: { publicroll: "CHAT.RollPublic", gmroll: "CHAT.RollPrivate", blindroll: "CHAT.RollBlind", selfroll: "CHAT.RollSelf" }
+  };
+  const before = structuredClone(inputs);
+  env.game.actors = new Map([["actor-id", inputs.actor]]);
+  env.game.items = new Map([["action-id", inputs.action], ["ammo-id", inputs.ammo[0]]]);
+  await wrappedMethod(async () => {
+    for (const key of Object.keys(attackDialogBatch)) setPath(env.game.i18n.translations, key,
+      attackDialogCorrections[key] ?? fixtures.pf1.keys[key]);
+  }, "ru");
+  // Contract model after awaited setLanguage, matching PF1's i18nInit consumer; not a live Foundry render.
+  const localize = (key) => atPath(env.game.i18n.translations, key);
+  const choices = Object.fromEntries(Object.entries(holdKeys).map(([id, key]) => [id, localize(key)]));
+  assert.deepEqual(choices, { "1h": "Одной рукой", "2h": "Двумя руками", oh: "Неведущей рукой" });
+  const inherited = Object.entries(inputs.heldMultipliers).map(([held, mult]) => ({
+    value: "", label: localize("PF1.HeldMult").replace("{mult}", mult), inheritedFrom: held
+  }));
+  assert.deepEqual(inherited.map(({ label }) => label), ["Авто (×0.5)", "Авто (×1)", "Авто (×1.5)"]);
+  assert.ok(inherited.every(({ value }) => value === ""), "inherited option keeps the empty value");
+  assert.equal(localize("PF1.ExtraAttacks.Formula.LabelDefault").replace("{0}", 2), "Атака №2");
+  assert.equal(localize("PF1.ExtraAttacks.FlurryAttack").replace("{0}", 1), "Град ударов №1");
+  for (const suffix of ["Check.OverrideHint", "BonusHint"]) {
+    const key = `PF1.Rolls.${suffix}`;
+    assert.equal(localize(key), fixtures.pf1.keys[key].replace(/^e\.g\. /u, "напр. "));
+  }
+  const sharedKeys = ["PF1.Rolls.Check.Override", "PF1.Rolls.Check.OverrideHint", "PF1.Rolls.BonusHint"];
+  assert.deepEqual(sharedKeys.map(localize), sharedKeys.map((key) => attackDialogBatch[key]),
+    "a shared d20 consumer receives the same captions, without UI handlers");
+  assert.deepEqual(inputs, before, "the overlay cannot rewrite the roll configuration or saved documents");
+});
+
+test("attack batch has unique layers, approved contextual terms and intact format placeholders", async () => {
+  const own = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
+  const corrections = JSON.parse(await readFile(new URL("lang/overrides/phenomen.json", root)));
+  const glossary = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const policy = JSON.parse(await readFile(new URL("docs/localization-audit/policy.json", root)));
+  assert.equal(Object.keys(attackDialogBatch).length, 20);
+  let systemCount = 0, correctionCount = 0;
+  for (const [key, expected] of Object.entries(attackDialogBatch)) {
+    const isCorrection = Object.hasOwn(attackDialogCorrections, key);
+    assert.equal(atPath(isCorrection ? corrections : own, key), expected, key);
+    assert.equal(atPath(isCorrection ? own : corrections, key), undefined, `no duplicated layer: ${key}`);
+    if (isCorrection) correctionCount++; else systemCount++;
+    const terms = glossary.terms.filter((term) => term.key === key);
+    assert.equal(terms.length, 1, key);
+    assert.equal(terms[0].ru, expected);
+    assert.equal(terms[0].en, fixtures.pf1.keys[key]);
+    assert.equal(terms[0].source, "AGENTS.md");
+    assert.equal(terms[0].status, "approved");
+    assert.equal(terms[0].approvedBy, "user");
+    assert.equal(policy.approved_terms[key], expected, `audit approval: ${key}`);
+    assert.deepEqual(expected.match(/\{[^}]+\}/gu), fixtures.pf1.keys[key].match(/\{[^}]+\}/gu), key);
+  }
+  assert.equal(systemCount, 15); assert.equal(correctionCount, 5);
+  for (let number = 1; number <= 5; number++) {
+    assert.equal(policy.resolved_reviews.find(({ id }) => id === `A-18-0${number}`)?.status, "approved");
+  }
+  for (const key of ["PF1.SituationalBonus", "PF1.Iterative", "PF1.ExtraAttacks.FlurryFlavor", "PF1.Held",
+    "PF1.Haste", "PF1.PrimaryAttack", "PF1.DamageBonus", "PF1.HealBonus", "PF1.CasterLevel"]) {
+    assert.equal(atPath(own, key), undefined, key);
+    assert.equal(atPath(corrections, key), undefined, key);
+  }
+});
+
 test("English and other systems receive no overlay requests", async () => {
   for (const options of [{ lang: "en" }, { system: "pf2e" }]) {
     const env = environment(options);
