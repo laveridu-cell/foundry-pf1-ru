@@ -99,12 +99,17 @@
     "PF1.SpellComponents.DFVariants.DF": "СФ",
     "PF1.SpellComponents.DFVariants.MDF": "Р/СФ",
     "PF1.SpellComponents.DFVariants.FDF": "Ф/СФ",
-    "PF1.Application.Settings.Health.Class.base": "Прочие классы",
-    "PF1.Application.Settings.Health.Class.npc": "Классы персонажей ведущего",
-    "PF1.Application.Settings.Health.Class.racial": "Видовые кости здоровья",
+    "PF1.Application.Settings.Health.Class.base": "КЗ класса",
+    "PF1.Application.Settings.Health.Class.npc": "КЗ класса NPC",
+    "PF1.Application.Settings.Health.Class.racial": "КЗ вида",
     "PF1.Application.Settings.Health.WoundsAndVigor.Label": "Раны и энергия",
     "PF1.Application.Settings.Health.WoundThresholds.Label": "Пороги ранений",
-    "PF1.Application.Settings.Health.WoundThresholds.Gritty": "Удвоенные штрафы"
+    "PF1.Application.Settings.Health.WoundThresholds.Gritty": "Удвоенные штрафы",
+    "PF1.Application.Settings.Health.CanMaximize": "Максимум",
+    "PF1.Application.Settings.Health.MaximizedLimit": "Число максимальных КЗ",
+    "PF1.LearnedAt": "Классы и особенности",
+    "PF1.SpellSlotCost": "Количество расходуемых ячеек",
+    "PF1.HitPoints": "Пункты здоровья"
   },
   "reviews": [
     {"id": "R-01", "keys": ["PF1.AbilityScoreLinks"]},

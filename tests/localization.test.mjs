@@ -463,9 +463,11 @@ test("health settings overlay all 33 labels before use without writing settings 
     assert.notEqual(value, english, key);
     assert.match(value, /[А-Яа-яЁё]/u, key);
   }
-  assert.equal(dictionary.Class.base, "Прочие классы");
-  assert.equal(dictionary.Class.npc, "Классы персонажей ведущего");
-  assert.equal(dictionary.Class.racial, "Видовые кости здоровья");
+  assert.equal(dictionary.CanMaximize, "Максимум");
+  assert.equal(dictionary.MaximizedLimit, "Число максимальных КЗ");
+  assert.equal(dictionary.Class.base, "КЗ класса");
+  assert.equal(dictionary.Class.npc, "КЗ класса NPC");
+  assert.equal(dictionary.Class.racial, "КЗ вида");
   assert.equal(dictionary.WoundsAndVigor.Label, "Раны и энергия");
   assert.equal(dictionary.WoundThresholds.Label, "Пороги ранений");
   assert.equal(dictionary.WoundThresholds.Gritty, "Удвоенные штрафы");
@@ -478,16 +480,68 @@ test("health settings overlay all 33 labels before use without writing settings 
   assert.equal(env.game.i18n.translations.PF1.Save, "Сохранить");
 });
 
-test("health batch stays within its namespace and only six explicit decisions gain user-approved status", async () => {
+test("health settings keep eight explicit decisions after the five editorial replacements", async () => {
   const glossary = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
   const healthTerms = glossary.terms.filter(({ key }) => key?.startsWith("PF1.Application.Settings.Health."));
   assert.deepEqual(healthTerms.map(({ key }) => key.split("Health.")[1]).sort(),
-    ["Class.base", "Class.npc", "Class.racial", "WoundThresholds.Gritty", "WoundThresholds.Label", "WoundsAndVigor.Label"]);
+    ["CanMaximize", "Class.base", "Class.npc", "Class.racial", "MaximizedLimit", "WoundThresholds.Gritty", "WoundThresholds.Label", "WoundsAndVigor.Label"]);
   assert.ok(healthTerms.every(({ approvedBy, status }) => approvedBy === "user" && status === "approved"));
   const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
   assert.deepEqual(Object.keys(system.PF1.Application), ["Settings"]);
   assert.deepEqual(Object.keys(system.PF1.Application.Settings), ["Health"]);
   assert.deepEqual(Object.keys(system.PF1.LevelUp), ["Health"]);
+});
+
+test("editorial overrides fix full labels while CasterLevel and unrelated health terminology stay contextual", async () => {
+  const env = environment();
+  Object.assign(env.game.i18n.translations.PF1, {
+    LearnedAt: "Обучен", SpellSlotCost: "Стоимость ячеек заклинаний", HitPoints: "Очки здоровья",
+    CasterLevel: "Уровень заклинателя", CasterLevelOffset: "Прежнее смещение УЗ",
+    HPShort: "ПЗ", HitDie: "Прежняя подпись КЗ", PCs: "PCs", NPCs: "NPCs"
+  });
+  env.game.settings = new Proxy({}, { get: () => assert.fail("text overlay must not access settings") });
+  env.game.actors = new Proxy({}, { get: () => assert.fail("text overlay must not access actors") });
+  env.game.items = new Proxy({}, { get: () => assert.fail("text overlay must not access items") });
+  await applyTranslations(env);
+  const result = env.game.i18n.translations.PF1;
+  assert.equal(result.LearnedAt, "Классы и особенности");
+  assert.equal(result.SpellSlotCost, "Количество расходуемых ячеек");
+  assert.equal(result.HitPoints, "Пункты здоровья");
+  assert.equal(result.CasterLevel, "Уровень заклинателя", "never rename caster level globally to Classes");
+  assert.equal(result.CasterLevelOffset, "Прежнее смещение УЗ");
+  assert.equal(result.HPShort, "ПЗ");
+  assert.equal(result.HitDie, "Прежняя подпись КЗ");
+  assert.equal(result.PCs, "PCs"); assert.equal(result.NPCs, "NPCs");
+  assert.equal(result.Application.Settings.Health.CanMaximizeHint,
+    "Учитывать кости здоровья этого типа в лимите костей с максимальным результатом.");
+  assert.equal(result.SpellComponents.Type.material.Label, "Реагент");
+  assert.equal(result.SpellComponents.Type.focus.Label, "Фокусирующий предмет");
+  assert.equal(result.SpellComponents.DFVariants.MDF, "Р/СФ");
+  assert.equal(result.SpellComponents.DFVariants.FDF, "Ф/СФ");
+  assert.equal(result.LevelUp.Health.None.Desc, "Кости здоровья не добавляются.");
+  assert.equal(result.Save, "Сохранить");
+});
+
+test("editorial terminology replaces old captions without revoking HP abbreviation or implementing the pending class-row label", async () => {
+  const glossary = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  const own = JSON.parse(await readFile(new URL("lang/overrides/phenomen.json", root)));
+  const hp = glossary.terms.filter(({ en }) => en === "Hit Points");
+  assert.equal(hp.length, 1, "full name and abbreviation describe one concept");
+  assert.equal(hp[0].ru, "Пункты здоровья"); assert.equal(hp[0].abbreviationRu, "ПЗ");
+  const changed = glossary.terms.filter(({ key }) => ["Class.base", "Class.npc", "Class.racial", "CanMaximize", "MaximizedLimit"]
+    .some((suffix) => key === `PF1.Application.Settings.Health.${suffix}`));
+  assert.equal(changed.length, 5);
+  for (const term of changed) {
+    assert.equal(term.status, "approved");
+    assert.equal(term.history.length, 1);
+    assert.equal(term.history[0].status, "superseded");
+    assert.equal(term.history[0].replacedBy, term.ru);
+    assert.notEqual(term.history[0].ru, term.ru);
+  }
+  const pending = glossary.contextReview.find(({ id }) => id === "UI-16-CL");
+  assert.equal(pending.approvedLabelRu, "Классы");
+  assert.equal(pending.status, "label-approved-implementation-pending");
+  assert.equal(own.PF1.CasterLevel, undefined);
 });
 
 test("level-up health restores the missing None description and localizes all twelve labels before use", async () => {
