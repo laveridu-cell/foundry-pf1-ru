@@ -618,7 +618,7 @@ const attackDialogBatch = {
   "PF1.WeaponHoldTypeTwoHanded": "Двумя руками",
   "PF1.WeaponHoldTypeOffhand": "Неведущей рукой",
   "PF1.ModifierAbbr": "Мод.",
-  "PF1.AmmunitionAbbr": "Боепр.",
+  "PF1.AmmunitionAbbr": "Боеприпас",
   "PF1.NotSelected": "Не выбрано",
   "PF1.ApplyToAll": "Применить ко всем",
   "PF1.MeasureTemplate": "Шаблон области",
@@ -656,9 +656,11 @@ test("attack dialog overlays all twenty approved captions while preserving Pheno
     Iterative: "Повторяющийся", CasterLevel: "Уровень заклинателя", SavingThrow: "Испытание",
     DamageBonusHint: "e.g. 1d4[Fire] + 2", HealBonus: "Heal Bonus",
     HealBonusHint: "e.g. 1d6 + 6[Incredible Healer]", AutomaticSpellSlots: "Ability Score Bonus Slots",
-    SpellPoints: "Существующий термин R-03", SpellLevelOffset: "Смещение круга заклинаний"
+    SpellPoints: "Существующий термин R-03", SpellLevelOffset: "Смещение круга заклинаний",
+    AmmunitionType: "Ammunition Type", DefaultAmmo: "Default Ammunition", AmmoType: { arrow: "Arrow" },
+    Splash: "Splash", BABOverride: "BAB Override"
   };
-  Object.assign(env.game.i18n.translations.PF1, preserved);
+  Object.assign(env.game.i18n.translations.PF1, structuredClone(preserved));
   env.game.i18n.translations.PF1.ExtraAttacks.FlurryFlavor = "Flurry";
   env.game.i18n.translations.CHAT = { RollPublic: "Публичный бросок", RollSelf: "Бросок для себя" };
   const chat = structuredClone(env.game.i18n.translations.CHAT);
@@ -669,7 +671,7 @@ test("attack dialog overlays all twenty approved captions while preserving Pheno
   await applyTranslations(env);
   assert.equal(env.game.i18n.translations, dictionary);
   for (const [key, expected] of Object.entries(attackDialogBatch)) assert.equal(atPath(dictionary, key), expected, key);
-  for (const [suffix, value] of Object.entries(preserved)) assert.equal(dictionary.PF1[suffix], value, suffix);
+  for (const [suffix, value] of Object.entries(preserved)) assert.deepEqual(dictionary.PF1[suffix], value, suffix);
   assert.equal(dictionary.PF1.ExtraAttacks.FlurryFlavor, "Flurry");
   assert.deepEqual(dictionary.CHAT, chat);
   assert.equal(dictionary.PF1.Save, "Сохранить");
@@ -757,7 +759,8 @@ test("attack batch has unique layers, approved contextual terms and intact forma
     assert.equal(policy.resolved_reviews.find(({ id }) => id === `A-18-0${number}`)?.status, "approved");
   }
   for (const key of ["PF1.SituationalBonus", "PF1.Iterative", "PF1.ExtraAttacks.FlurryFlavor", "PF1.Held",
-    "PF1.Haste", "PF1.PrimaryAttack", "PF1.DamageBonus", "PF1.HealBonus", "PF1.CasterLevel"]) {
+    "PF1.Haste", "PF1.PrimaryAttack", "PF1.DamageBonus", "PF1.HealBonus", "PF1.Splash", "PF1.BABOverride",
+    "PF1.CasterLevel"]) {
     assert.equal(atPath(own, key), undefined, key);
     assert.equal(atPath(corrections, key), undefined, key);
   }
