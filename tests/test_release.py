@@ -122,14 +122,19 @@ class ReleaseTests(unittest.TestCase):
         path.write_text(json.dumps(glossary))
         self.run_tool("validate.py")
 
-    def test_audit_materials_are_not_distributed(self):
+    def test_development_documents_are_not_distributed(self):
         audit = self.root / "docs/localization-audit/upstream/nested"
         audit.mkdir(parents=True, exist_ok=True)
         (audit / "source.json").write_text('{"not-for-distribution": "local audit only"}')
         self.run_tool("package.py")
         self.run_tool("check_release.py")
-        with ZipFile(self.root / "dist/foundry-pf1-ru.zip") as bundle:
+        archive = self.root / "dist/foundry-pf1-ru.zip"
+        with ZipFile(archive) as bundle:
             self.assertFalse(any(name.startswith("docs/localization-audit/") for name in bundle.namelist()))
+            self.assertNotIn("docs/system-issues.md", bundle.namelist())
+        with ZipFile(archive, "a") as bundle:
+            bundle.write(self.root / "docs/system-issues.md", "docs/system-issues.md")
+        self.run_tool("check_release.py", success=False)
 
 
 if __name__ == "__main__":
