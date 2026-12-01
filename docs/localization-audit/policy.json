@@ -223,7 +223,12 @@
     {"id": "R-05", "keys": ["PF1.ConcentrationNotes"]},
     {"id": "R-06", "keys": ["PF1.Tours.ActorSheet.AbilityScoresSection.Content", "PF1.Tours.ActorSheet.TooltipsWithDefinitions.Content", "PF1.Tours.ActorSheet.ItemsDetails.Title"]},
     {"id": "R-07", "keys": ["PF1.HelpSellMultiplier"]},
-    {"id": "ST-06", "keys": ["PF1.Bonus"]}
+    {"id": "ST-06", "keys": ["PF1.Bonus"]},
+    {"id": "SK-29-01", "keys": ["PF1.SavingThrowRoll"]},
+    {"id": "SK-29-02", "keys": ["PF1.Rolls.Check.Label"]},
+    {"id": "SK-29-03", "keys": ["PF1.AbilityDamage", "PF1.AbilityDrain", "PF1.AbilityPenalty"]},
+    {"id": "SK-29-04", "keys": ["PF1.SkillArt", "PF1.SkillLor"]},
+    {"id": "SK-29-05", "keys": ["PF1.Skill", "PF1.SkillBonusRankFormula", "PF1.BGUsed", "PF1.Transferred", "PF1.SETTINGS.VariantRules.BackgroundSkills", "PF1.SETTINGS.VariantRules.BackgroundSkillsHint", "PF1.SkillJournalHint"]}
   ],
   "resolved_reviews": [
     {
