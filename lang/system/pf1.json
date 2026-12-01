@@ -6,7 +6,7 @@
     "AbilityInt": "Интеллект",
     "AbilityWis": "Мудрость",
     "AbilityCha": "Харизма",
-    "SavingThrowRoll": "Испытание {save}",
+    "SavingThrowRoll": "Испытание ({save})",
     "Sheet": {
       "PC": "Персонаж игрока",
       "NPC": "Персонаж ведущего",
@@ -169,12 +169,18 @@
           "Label": "Вручную",
           "Desc": "Вы сами задаёте число ПЗ, получаемых за этот уровень."
         }
+      },
+      "FC": {
+        "Skill": {
+          "Label": "Пункт навыка"
+        }
       }
     },
     "Rolls": {
       "Check": {
         "Override": "Замена d20",
-        "OverrideHint": "напр. 2d20kl"
+        "OverrideHint": "напр. 2d20kl",
+        "Label": "Проверка"
       },
       "Bonus": "Модификатор броска",
       "BonusHint": "напр. 1d6[Inspiration] + 2[Aid] + 1"
@@ -203,7 +209,9 @@
     "Error": {
       "NoActorPermissionAlt": "У вас нет прав на управление актёром «{name}».",
       "CommandParse": "Не удалось разобрать команду чата.",
-      "NoSave": "Не удалось выполнить испытание. Возможно, актёр не поддерживает его."
+      "NoSave": "Не удалось выполнить испытание. Возможно, актёр не поддерживает его.",
+      "EmptySkillTag": "Тег навыка не может быть пустым",
+      "SkillTagAlreadyExists": "Тег навыка «{tag}» уже существует"
     },
     "DamageTypes": {
       "untyped": {
@@ -301,13 +309,38 @@
       "Chat": {
         "ObscureSaveDCs": "Скрывать СЛ",
         "ObscureSaveDCsHint": "Скрывает числовую СЛ на карточках чата от игроков."
+      },
+      "VariantRules": {
+        "BackgroundSkills": "Использовать фоновые навыки",
+        "BackgroundSkillsHint": "Включает альтернативные правила фоновых навыков"
       }
     },
     "EnrichedText": {
       "Errors": {
         "NoActors": "Не найдено подходящих актёров."
       }
-    }
+    },
+    "AbilityPlural": "Характеристики",
+    "ModifierOnly": "Только модификатор",
+    "CheckOnly": "Только для проверок",
+    "AbilityPenalty": "Штраф к характеристике",
+    "AbilityStrPen": "Штраф к Силе",
+    "AbilityDexPen": "Штраф к Ловкости",
+    "AbilityConPen": "Штраф к Выносливости",
+    "AbilityIntPen": "Штраф к Интеллекту",
+    "AbilityWisPen": "Штраф к Мудрости",
+    "AbilityChaPen": "Штраф к Харизме",
+    "Skill": "Навык",
+    "AddSkill": "Добавить навык",
+    "EditSkill": "Редактировать навык",
+    "DeleteSkill": "Удалить навык",
+    "SkillJournalHint": "Перетащите сюда журнал или его страницу, чтобы связать их с навыком.",
+    "SourceInfoSkillRank_ClassBase": "{className} (без бонуса)",
+    "SourceInfoSkillRank_ClassFC": "{className} (бонус избранного класса)",
+    "Transferred": "Перенесено",
+    "RollSkill": "Проверка навыка",
+    "BuffTarUntrainedSkills": "Неизученные навыки",
+    "ToggleSkillLock": "Заблокировать или разблокировать редактирование дополнительных полей навыков"
   },
   "TYPES": {
     "Actor": {
