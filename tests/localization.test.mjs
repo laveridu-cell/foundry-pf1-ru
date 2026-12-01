@@ -48,7 +48,7 @@ test("override replaces an existing key, preserves the base and real format plac
   assert.equal(original.PF1.Untouched, "Сохранено");
   assert.equal(original.CORE.Keep, "Базовый перевод");
   assert.equal(original.BABELE.CompendiumTranslations, "Переводы библиотек");
-  assert.equal(original.PF1.SavingThrowRoll.replace("{save}", "Воли"), "Испытание Воли");
+  assert.equal(original.PF1.SavingThrowRoll.replace("{save}", "Воля"), "Испытание (Воля)");
   assert.deepEqual(applied, manifest.languages.map(({ path }) => path));
 });
 
@@ -488,7 +488,7 @@ test("health settings keep eight explicit decisions after the five editorial rep
   assert.ok(healthTerms.every(({ approvedBy, status }) => approvedBy === "user" && status === "approved"));
   const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
   assert.deepEqual(Object.keys(system.PF1.Application.Settings), ["Health"]);
-  assert.deepEqual(Object.keys(system.PF1.LevelUp), ["Health"]);
+  assert.deepEqual(Object.keys(system.PF1.LevelUp), ["Health", "FC"]);
 });
 
 test("editorial overrides fix full labels while CasterLevel and unrelated health terminology stay contextual", async () => {
@@ -579,7 +579,10 @@ test("level-up health restores the missing None description and localizes all tw
   }
   assert.equal(dictionary.None.Desc, "Кости здоровья не добавляются.");
   assert.equal(dictionary.Auto.Desc.replace("{rate}", "50"), "ПЗ рассчитываются автоматически с заданным коэффициентом (50%).");
-  assert.deepEqual({ Summary: levelUp.Summary, Chat: levelUp.Chat, FC: levelUp.FC }, untouched);
+  assert.deepEqual({ Summary: levelUp.Summary, Chat: levelUp.Chat, FC: levelUp.FC }, {
+    ...untouched,
+    FC: { ...untouched.FC, Skill: { Label: "Пункт навыка" } }
+  });
   const settings = env.game.i18n.translations.PF1.Application.Settings.Health;
   const own = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
   assert.deepEqual(settings, own.PF1.Application.Settings.Health, "all 33 settings captions survive the new batch");
@@ -593,7 +596,7 @@ test("level-up health restores the missing None description and localizes all tw
 test("level-up health keeps localization suffixes distinct from option values and adds no user-approved terminology", async () => {
   const own = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
   const health = own.PF1.LevelUp.Health;
-  assert.deepEqual(Object.keys(own.PF1.LevelUp), ["Health"]);
+  assert.deepEqual(Object.keys(own.PF1.LevelUp), ["Health", "FC"]);
   assert.deepEqual(Object.keys(health), ["Label", "None", "Auto", "Static", "Maximized", "Roll", "Manual"]);
   const glossary = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
   assert.equal(glossary.terms.filter(({ key }) => key?.startsWith("PF1.LevelUp.Health.")).length, 0);
@@ -1064,6 +1067,161 @@ test("saving throw captions merge with base terms and format open and hidden DC 
   assert.equal(format("SavingThrowButtonLabel", { type: "Реакция", dc: 15 }), "Реакция (СЛ 15)");
   assert.equal(format("SavingThrowButtonLabelGMSensitive", { save: "Реакция", dc: 15 }), "Испытание (Реакция)");
   assert.deepEqual(env.game.pf1.config, originalConfig);
+});
+
+const skillAbilityBatch = {
+  "PF1.AbilityPlural": "Характеристики",
+  "PF1.ModifierOnly": "Только модификатор",
+  "PF1.CheckOnly": "Только для проверок",
+  "PF1.AbilityPenalty": "Штраф к характеристике",
+  "PF1.AbilityStrPen": "Штраф к Силе",
+  "PF1.AbilityDexPen": "Штраф к Ловкости",
+  "PF1.AbilityConPen": "Штраф к Выносливости",
+  "PF1.AbilityIntPen": "Штраф к Интеллекту",
+  "PF1.AbilityWisPen": "Штраф к Мудрости",
+  "PF1.AbilityChaPen": "Штраф к Харизме",
+  "PF1.SkillArt": "Творчество",
+  "PF1.Skill": "Навык",
+  "PF1.AddSkill": "Добавить навык",
+  "PF1.EditSkill": "Редактировать навык",
+  "PF1.DeleteSkill": "Удалить навык",
+  "PF1.Tag": "Тег",
+  "PF1.SkillJournalHint": "Перетащите сюда журнал или его страницу, чтобы связать их с навыком.",
+  "PF1.Error.EmptySkillTag": "Тег навыка не может быть пустым",
+  "PF1.Error.SkillTagAlreadyExists": "Тег навыка «{tag}» уже существует",
+  "PF1.SkillBonusRankFormula": "Формула дополнительных пунктов",
+  "PF1.SkillsPerLevel": "Пункты навыков за уровень",
+  "PF1.SourceInfoSkillRank_ClassBase": "{className} (без бонуса)",
+  "PF1.SourceInfoSkillRank_ClassFC": "{className} (бонус избранного класса)",
+  "PF1.LevelUp.FC.Skill.Label": "Пункт навыка",
+  "PF1.Transferred": "Перенесено",
+  "PF1.SETTINGS.VariantRules.BackgroundSkills": "Использовать фоновые навыки",
+  "PF1.SETTINGS.VariantRules.BackgroundSkillsHint": "Включает альтернативные правила фоновых навыков",
+  "PF1.BGUsed": "Использовано",
+  "PF1.RollSkill": "Проверка навыка",
+  "PF1.BuffTarAllAbilityChecks": "Все проверки характеристик",
+  "PF1.BuffTarUntrainedSkills": "Неизученные навыки",
+  "PF1.ToggleSkillLock": "Заблокировать или разблокировать редактирование дополнительных полей навыков",
+  "PF1.RT": "Об",
+  "PF1.RTTooltip": "Требуется обучение",
+  "PF1.SavingThrowRoll": "Испытание ({save})",
+  "PF1.Rolls.Check.Label": "Проверка"
+};
+
+const skillAbilityCorrections = {
+  "PF1.SkillArt": "Артистизм",
+  "PF1.Tag": "Тэг",
+  "PF1.SkillBonusRankFormula": "Бонусные пункты",
+  "PF1.SkillsPerLevel": "Навыки за уровень",
+  "PF1.BGUsed": "Фоновые использованы",
+  "PF1.BuffTarAllAbilityChecks": "Все проверки характеристики",
+  "PF1.RT": "Из",
+  "PF1.RTTooltip": "Требуется изучение"
+};
+
+const preservedSkillAbilityLabels = {
+  AbilityDamage: "Урон характеристике",
+  AbilityDrain: "Потеря характеристики",
+  AbilityScore: "Значение характеристики",
+  AbilityShortStr: "Сил",
+  AbilityShortDex: "Лвк",
+  AbilityShortCon: "Вын",
+  AbilityShortInt: "Инт",
+  AbilityShortWis: "Мдр",
+  AbilityShortCha: "Хар",
+  AbilityConMod: "Модификатор выносливости",
+  Damage: "Урон",
+  Drain: "Потеря",
+  Penalty: "Штраф",
+  SkillLor: "Предания",
+  SkillPrf: "Исполнение",
+  SkillKHi: "Знание (История)",
+  CS: "К",
+  CSTooltip: "Классовый навык",
+  ACP: "Штр",
+  ACPLong: "Штраф за доспехи",
+  ACPTooltip: "Штраф за доспехи",
+  MaxDexShort: "Макс. Лвк",
+  MaxDexterityModifier: "Макс. Лвк",
+  BuffTarBonusSkillRanks: "Дополнительные пункты навыков",
+  Used: "Использовано",
+  QuickActions: "Быстрые действия",
+  Base: "Базовый",
+  AbilityScoreLinks: "Расчета параметров",
+  AbilityBonus: "Ability Bonus",
+  Bonus: "Bonus"
+};
+
+test("skill and ability captions match all 36 approved decisions in their assigned layers", async () => {
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const glossary = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  const policy = JSON.parse(await readFile(new URL("docs/localization-audit/policy.json", root)));
+  const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
+  const overrides = JSON.parse(await readFile(new URL("lang/overrides/phenomen.json", root)));
+
+  assert.equal(Object.keys(skillAbilityBatch).length, 36);
+  assert.equal(Object.keys(skillAbilityCorrections).length, 8);
+  for (const [key, expected] of Object.entries(skillAbilityBatch)) {
+    const correction = Object.hasOwn(skillAbilityCorrections, key);
+    assert.equal(atPath(correction ? overrides : system, key), expected, key);
+    assert.equal(atPath(correction ? system : overrides, key), undefined, key);
+    const terms = glossary.terms.filter((term) => term.key === key);
+    assert.equal(terms.length, 1, key);
+    const [term] = terms;
+    assert.equal(term.en, fixtures.pf1.keys[key], key);
+    assert.equal(term.ru, expected, key);
+    assert.equal(term.approvedBy, "user", key);
+    assert.equal(term.status, "approved", key);
+    assert.equal(policy.approved_terms[key], expected, key);
+    const placeholders = /\{[^}]+\}/gu;
+    assert.deepEqual(expected.match(placeholders), fixtures.pf1.keys[key].match(placeholders), key);
+  }
+  for (const key of [...Object.keys(preservedSkillAbilityLabels), "QuickSkills"]) {
+    assert.equal(system.PF1[key], undefined, key);
+    assert.equal(overrides.PF1[key], undefined, key);
+  }
+  for (const id of ["R-01", "R-02", "R-03", "ST-06"]) {
+    assert.ok(policy.reviews.some((review) => review.id === id), id);
+  }
+});
+
+test("skill and ability overlays format names and keep the shared roll dialog, Phenomen labels and module namespace", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  for (const key of Object.keys(skillAbilityBatch)) {
+    setPath(dictionary, key, skillAbilityCorrections[key] ?? fixtures.pf1.keys[key]);
+  }
+  Object.assign(dictionary.PF1, preservedSkillAbilityLabels);
+  dictionary.PF1.Subtypes = { Item: { class: { base: { Single: "Base Class" } } } };
+  dictionary.LittleHelper = { QuickSkills: { Title: "Quick Skills" } };
+
+  await applyTranslations(env);
+
+  for (const [key, value] of Object.entries(skillAbilityBatch)) {
+    assert.equal(atPath(dictionary, key), value, key);
+  }
+  for (const [key, value] of Object.entries(preservedSkillAbilityLabels)) {
+    assert.equal(dictionary.PF1[key], value, key);
+  }
+
+  const format = (key, substitutions) => atPath(dictionary, key)
+    .replace(/\{([^}]+)\}/gu, (_, name) => substitutions[name]);
+  for (const save of ["Стойкость", "Реакция", "Воля"]) {
+    assert.equal(format("PF1.SavingThrowRoll", { save }), `Испытание (${save})`);
+  }
+  assert.equal(format("PF1.SavingThrowButtonLabel", { type: "Воля", dc: 15 }), "Воля (СЛ 15)");
+  assert.equal(format("PF1.SavingThrowButtonLabelGMSensitive", { save: "Воля" }), "Испытание (Воля)");
+  assert.equal(format("PF1.SourceInfoSkillRank_ClassBase", { className: "Воин (Fighter)" }), "Воин (Fighter) (без бонуса)");
+  assert.equal(format("PF1.SourceInfoSkillRank_ClassFC", { className: "Воин (Fighter)" }), "Воин (Fighter) (бонус избранного класса)");
+  assert.equal(format("PF1.Error.SkillTagAlreadyExists", { tag: "custom-skill" }), "Тег навыка «custom-skill» уже существует");
+  assert.equal(dictionary.PF1.Rolls.Check.Label, "Проверка");
+  assert.equal(dictionary.PF1.Check, "Проверка ({type})");
+  assert.equal(dictionary.PF1.Roll, "Бросок");
+  assert.equal(dictionary.PF1.Rolls.Check.OverrideHint, "напр. 2d20kl");
+  assert.equal(dictionary.PF1.Rolls.BonusHint, "напр. 1d6[Inspiration] + 2[Aid] + 1");
+  assert.equal(dictionary.PF1.Subtypes.Item.class.base.Single, "Base Class");
+  assert.equal(dictionary.LittleHelper.QuickSkills.Title, "Quick Skills");
 });
 
 test("English and other systems receive no overlay requests", async () => {
