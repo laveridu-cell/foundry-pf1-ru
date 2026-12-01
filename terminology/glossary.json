@@ -1,6 +1,6 @@
 {
   "source": "https://pathfinder.family/",
-  "entryNameFormat": "Русское название [English Name]",
+  "entryNameFormat": "Русское название (English Name)",
   "terms": [
     { "en": "Strength", "ru": "Сила", "key": "PF1.AbilityStr", "source": "https://pathfinder.family/ability" },
     { "en": "Dexterity", "ru": "Ловкость", "key": "PF1.AbilityDex", "source": "https://pathfinder.family/ability" },

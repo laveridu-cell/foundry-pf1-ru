@@ -122,6 +122,40 @@ class ReleaseTests(unittest.TestCase):
         path.write_text(json.dumps(glossary))
         self.run_tool("validate.py")
 
+    def test_compendium_names_use_parentheses_and_keep_original_keys(self):
+        path = self.root / "compendium/ru/example.records.json"
+        entries = {
+            "Fighter": {"name": "Воин (Fighter)"},
+            "Vermin": {
+                "name": "Вредитель (Vermin)",
+                "description": "<p>[[/r 1d4[Fire] + 1d6[Inspiration] + 2[Aid]]] @UUID[Item.example]{Пример}</p>",
+            },
+            "Toughness": {"name": "Живучесть (Toughness)"},
+            "Rogue (Unchained)": {"name": "Плут (Rogue (Unchained))"},
+        }
+        source = json.dumps({"entries": entries}, ensure_ascii=False).encode("utf-8")
+        path.write_bytes(source)
+
+        self.run_tool("validate.py")
+        self.run_tool("package.py")
+        with ZipFile(self.root / "dist/foundry-pf1-ru.zip") as bundle:
+            self.assertEqual(bundle.read("compendium/ru/example.records.json"), source)
+        self.assertEqual(path.read_bytes(), source)
+
+    def test_compendium_names_reject_square_bracket_separators_and_mismatched_originals(self):
+        path = self.root / "compendium/ru/example.records.json"
+        for original, name in [
+            ("Fighter", "Воин [Fighter]"),
+            ("Vermin", "Вредитель [Vermin]"),
+            ("Toughness", "Живучесть [Toughness]"),
+            ("Fighter", "Воин (Vermin)"),
+        ]:
+            with self.subTest(original=original, name=name):
+                path.write_text(json.dumps({"entries": {original: {"name": name}}}, ensure_ascii=False),
+                                encoding="utf-8")
+                result = self.run_tool("validate.py", success=False)
+                self.assertIn(f"Ожидается Русское название (English Name): {original}", result.stderr)
+
     def test_development_documents_are_not_distributed(self):
         audit = self.root / "docs/localization-audit/upstream/nested"
         audit.mkdir(parents=True, exist_ok=True)

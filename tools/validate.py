@@ -6,6 +6,7 @@ import re
 
 ROOT = Path(__file__).resolve().parents[1]
 IGNORED = {".git", "node_modules", "dist", "__pycache__"}
+ENTRY_NAME_FORMAT = "Русское название (English Name)"
 
 
 def require(condition, message):
@@ -120,7 +121,7 @@ def validate(tag=None):
 
     glossary = read_json(ROOT / "terminology/glossary.json")
     require(glossary["source"] == "https://pathfinder.family/", "Неверный источник терминологии")
-    require(glossary["entryNameFormat"] == "Русское название [English Name]", "Неверный формат названий")
+    require(glossary["entryNameFormat"] == ENTRY_NAME_FORMAT, "Неверный формат названий")
     seen_terms = set()
     for term in glossary["terms"]:
         require(all(isinstance(term.get(field), str) and term[field].strip() for field in ["en", "ru", "source"]),
@@ -153,10 +154,11 @@ def validate(tag=None):
         require(isinstance(data.get("entries"), dict), "Ожидается объект entries Babele")
         for original, entry in data["entries"].items():
             require(isinstance(entry, dict) and set(entry) <= {"name", "description"}, "Допустимы только имя и описание")
-            name = entry.get("name", "")
-            require(name.endswith(f" [{original}]") and re.search(r"[А-Яа-яЁё]", name),
-                    f"Ожидается Русское название [English Name]: {original}")
             require(all(isinstance(value, str) for value in entry.values()), "Значения Babele должны быть строками")
+            name = entry.get("name", "")
+            suffix = f" ({original})"
+            require(name.endswith(suffix) and re.search(r"[А-Яа-яЁё]", name.removesuffix(suffix)),
+                    f"Ожидается {ENTRY_NAME_FORMAT}: {original}")
     print(f"OK: {len(paths)} JSON, {len(languages)} файлов локализации, {len(final_translations)} реальных ключей")
     return manifest
 
