@@ -143,7 +143,9 @@ test("item and action overlays replace English labels without replacing unrelate
   }
   assert.equal(dictionary.TYPES.Item.thirdParty, "Другой модуль");
   assert.equal(dictionary.PF1.ActionTypes.thirdParty, "Другое действие");
-  assert.deepEqual(dictionary.PF1.Subtypes, subtypes);
+  const { buff, ...otherItemSubtypes } = dictionary.PF1.Subtypes.Item;
+  assert.ok(buff, "the approved buff categories are a separate subtree");
+  assert.deepEqual({ ...dictionary.PF1.Subtypes, Item: otherItemSubtypes }, subtypes);
   assert.deepEqual(dictionary.PF1.LimitedUses, limitedUses, "Consumable does not rename limited-use settings");
   assert.deepEqual(Object.fromEntries(["race", "buff", "consumable", "implant"].map((id) => [id, dictionary.TYPES.Item[id]])), {
     race: "Народ", buff: "Эффект", consumable: "Расходуемый предмет", implant: "Имплантат"
@@ -1239,7 +1241,7 @@ const chatCardsBatch = {
   "PF1.TouchAttackShort": "Атака касанием",
   "PF1.Harmless": "Безвредно",
   "PF1.Activation.standard.Single": "Стандартное действие",
-  "PF1.Time.Period.round.Label": "Раунды",
+  "PF1.Time.Period.round.Label": "Раунд(ов)",
   "PF1.EnhancementInline": "Усиление +{bonus}",
   "PF1.HalfBAB": "½ БМА",
   "PF1.CriticalConfirmation": "Подтверждение критического удара",
@@ -1284,8 +1286,6 @@ test("chat card captions match all 25 approved values, layers and placeholders",
     const placeholders = /\{[^}]+\}/gu;
     assert.deepEqual(expected.match(placeholders), upstream.match(placeholders), key);
   }
-  assert.equal(system.EFFECT, undefined);
-  assert.equal(overrides.EFFECT, undefined);
 });
 
 test("chat card captions format numbers and keep neighboring labels and deferred translations", async () => {
@@ -1304,8 +1304,6 @@ test("chat card captions format numbers and keep neighboring labels and deferred
     "PF1.Time.Period.minute.Label": "Minutes",
     "PF1.CasterLevel": "Уровень заклинателя",
     "LittleHelper.QuickSkills.Title": "Quick Skills",
-    "EFFECT.StatusHover": "Наведение",
-    "EFFECT.StatusBurrow": "Зарывание",
     "EFFECT.StatusFlying": "Полёт"
   };
   for (const [key, value] of Object.entries(preserved)) setPath(dictionary, key, value);
@@ -1325,6 +1323,193 @@ test("chat card captions format numbers and keep neighboring labels and deferred
   assert.equal(format("PF1.CombatInfo_Round", { round: 5 }), "Раунд 5");
   assert.equal(format("PF1.CLSchoolNotes", { school: "Преграждение" }), "Примечания к УЗ (Преграждение)");
   assert.equal(format("PF1.DCSchoolNotes", { school: "Преграждение" }), "Примечания к СЛ (Преграждение)");
+});
+
+const conditionLabels = {
+  "bleed": "Кровотечение",
+  "blind": "Слепота",
+  "confused": "Замешательство",
+  "cowering": "Оцепенение",
+  "dazed": "Ступор",
+  "dazzled": "Растерянность",
+  "dead": "Смерть",
+  "deaf": "Глухота",
+  "disabled": "Едва жив",
+  "dying": "При смерти",
+  "entangled": "Опутывание",
+  "exhausted": "Бессилие",
+  "fatigued": "Утомление",
+  "flatFooted": "Застигнут врасплох",
+  "frightened": "Испуг",
+  "grappled": "Захват",
+  "helpless": "Беспомощность",
+  "incorporeal": "Бестелесность",
+  "invisible": "Невидимость",
+  "nauseated": "Тошнота",
+  "panicked": "Паника",
+  "paralyzed": "Паралич",
+  "petrified": "Окаменение",
+  "pinned": "Обездвиживание",
+  "prone": "Распластан",
+  "shaken": "Потрясение",
+  "sickened": "Дезориентация",
+  "sleep": "Сон",
+  "squeezing": "Протискивание",
+  "stable": "Стабилизирован",
+  "staggered": "Ошеломление",
+  "stunned": "Шок",
+  "unconscious": "Без сознания",
+  "curse": "Проклятия",
+  "deathEffects": "Смертельные эффекты",
+  "disease": "Болезни",
+  "energyDrain": "Вытягивание жизни",
+  "fear": "Ужас",
+  "mindAffecting": "Воздействие на разум",
+  "moraleEffects": "Эффекты боевого духа",
+  "poison": "Яды",
+  "polymorph": "Эффекты полиморфизма"
+};
+
+const buffCategoryLabels = {
+  temp: "Временные",
+  spell: "Заклинания",
+  item: "Предметы",
+  feat: "Особенности",
+  perm: "Постоянные",
+  misc: "Прочие"
+};
+
+const movementLabels = {
+  StatusHover: "Парение",
+  StatusBurrow: "Рытьё"
+};
+
+test("condition and immunity labels match all 42 approvals without changing technical IDs", async () => {
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const glossary = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  const policy = JSON.parse(await readFile(new URL("docs/localization-audit/policy.json", root)));
+  const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
+  const overrides = JSON.parse(await readFile(new URL("lang/overrides/phenomen.json", root)));
+
+  assert.deepEqual(system.PF1.Condition, conditionLabels);
+  assert.equal(overrides.PF1.Condition, undefined);
+  const immunityOnly = ["curse", "deathEffects", "disease", "energyDrain", "fear",
+    "mindAffecting", "moraleEffects", "poison", "polymorph"];
+  const immunityAliases = {
+    confused: "confuse",
+    dazed: "daze",
+    dazzled: "dazzle",
+    fatigued: "fatigue",
+    paralyzed: "paralyze",
+    petrified: "petrify",
+    sickened: "sicken",
+    stunned: "stun"
+  };
+  const sharedImmunityIds = ["bleed", "blind", "deaf", "exhausted", "sleep"];
+  for (const [id, label] of Object.entries(conditionLabels)) {
+    const key = `PF1.Condition.${id}`;
+    const terms = glossary.terms.filter((term) => term.key === key);
+    assert.equal(terms.length, 1, key);
+    const [term] = terms;
+    assert.equal(term.en, fixtures.pf1.keys[key], key);
+    assert.equal(term.ru, label, key);
+    assert.equal(term.approvedBy, "user", key);
+    assert.equal(term.conditionId, immunityOnly.includes(id) ? undefined : id, key);
+    const expectedImmunityId = immunityOnly.includes(id) || sharedImmunityIds.includes(id) ? id : immunityAliases[id];
+    assert.equal(term.immunityId, expectedImmunityId, key);
+    assert.ok(term.grammaticalForms.length > 0 && term.reference.includes("PDF"), key);
+    assert.equal(policy.approved_terms[key], label, key);
+  }
+  assert.equal(Object.keys(conditionLabels).length - immunityOnly.length, 33);
+});
+
+test("buff category choices and reviewed captions localize while related labels stay separate", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const preserved = {
+    "PF1.Temporary": "Временный",
+    "PF1.Permanent": "Постоянный",
+    "PF1.ACFlatFooted": "Врасплох",
+    "PF1.SpellDescriptors.fear": "fear",
+    "PF1.Activation.round.Plural": "Rounds",
+    "PF1.Time.Period.round.Short": "rnds",
+    "PF1.Materials.Types.mithral": "Mithral",
+    "PF1.Movement.Mode.burrow": "Burrow",
+    "PF1.Movement.Mode.fly": "Fly",
+    "PF1.Movement.Mode.swim": "Swim",
+    "PF1.SkillSwm": "Плавание"
+  };
+  for (const [key, value] of Object.entries(preserved)) setPath(dictionary, key, value);
+  await applyTranslations(env);
+
+  const expected = Object.fromEntries(Object.entries(buffCategoryLabels).map(([id, label]) => [id, {
+    Single: label,
+    Plural: label
+  }]));
+  assert.deepEqual(dictionary.PF1.Subtypes.Item.buff, expected);
+  assert.equal(dictionary.PF1.Time.Period.round.Label, "Раунд(ов)");
+  assert.equal(dictionary.PF1.ContextNotes, "Ситуативные примечания");
+  assert.equal(dictionary.PF1.Condition.flatFooted, "Застигнут врасплох");
+  assert.equal(dictionary.PF1.Condition.fear, "Ужас");
+  assert.equal(dictionary.PF1.ConRes, "Устойчивость к состояниям");
+  assert.equal(dictionary.PF1.ConImm, "Иммунитет к состояниям");
+  assert.equal(dictionary.PF1.EnRes, "Устойчивость к энергии");
+  assert.equal(dictionary.PF1.DamImm, "Иммунитет к урону");
+  for (const [key, value] of Object.entries(preserved)) {
+    assert.equal(atPath(dictionary, key), value, key);
+  }
+});
+
+test("shared status captions reach the PF1 name cache only in Russian and keep neighboring EFFECT keys", async () => {
+  const systemPath = "lang/system/pf1.json";
+  const overridePath = "lang/overrides/phenomen.json";
+  const system = JSON.parse(await readFile(new URL(systemPath, root)));
+  const overrides = JSON.parse(await readFile(new URL(overridePath, root)));
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  assert.deepEqual(system.EFFECT, { StatusSwim: "Плавание" });
+  assert.deepEqual(overrides.EFFECT, movementLabels);
+  for (const path of [systemPath, overridePath]) {
+    const entry = manifest.languages.find((layer) => layer.path === path);
+    assert.equal(entry.lang, "ru");
+    assert.equal(entry.system, "pf1");
+  }
+
+  const registry = [
+    { id: "hover", name: "EFFECT.StatusHover", track: "movement", img: "icons/svg/wingfoot.svg" },
+    { id: "burrow", name: "EFFECT.StatusBurrow", track: "movement", img: "icons/svg/mole.svg" },
+    { id: "fly", name: "EFFECT.StatusFlying", track: "movement", img: "icons/svg/wing.svg" },
+    { id: "swim", name: "EFFECT.StatusSwim", track: "movement", img: "systems/pf1/icons/actions/swim.svg" }
+  ];
+  assert.equal(fixtures.pf1.keys["EFFECT.StatusSwim"], "Swimming");
+  const expectedCore = { StatusHover: "Hovering", StatusBurrow: "Burrowing", StatusFlying: "Flying" };
+  for (const [name, value] of Object.entries(expectedCore)) {
+    assert.equal(fixtures.foundry.keys[`EFFECT.${name}`], value);
+  }
+
+  for (const options of [{ lang: "ru", system: "pf1" }, { lang: "en", system: "pf1" }, { lang: "ru", system: "pf2e" }]) {
+    const env = environment(options);
+    const baseline = options.lang === "en" ? expectedCore : {
+      StatusHover: "Наведение", StatusBurrow: "Зарывание", StatusFlying: "Полёт"
+    };
+    const effect = { ...baseline, StatusSwim: "Swimming", StatusBlind: "Соседняя подпись" };
+    let wrapped;
+    installLocalization({ ...env, wrapper: { register: (_id, _target, fn) => { wrapped = fn; } } });
+    await wrapped(async () => { env.game.i18n.translations.EFFECT = structuredClone(effect); });
+    const dictionary = env.game.i18n.translations;
+    const scoped = options.lang === "ru" && options.system === "pf1";
+    assert.deepEqual(dictionary.EFFECT, scoped ? { ...effect, ...movementLabels, StatusSwim: "Плавание" } : effect);
+    assert.deepEqual(env.requested, scoped ? manifest.languages.map(({ path }) => path) : []);
+
+    // Model the registry localizing before the sheet reads its cache, and the HUD reading name keys.
+    const resolve = (key) => atPath(dictionary, key) ?? key;
+    const cached = registry.map((entry) => ({ ...entry, name: resolve(entry.name) }));
+    const hudLabels = registry.map(({ name }) => resolve(name));
+    const expectedNames = scoped
+      ? ["Парение", "Рытьё", "Полёт", "Плавание"]
+      : [baseline.StatusHover, baseline.StatusBurrow, baseline.StatusFlying, effect.StatusSwim];
+    assert.deepEqual(hudLabels, expectedNames);
+    assert.deepEqual(cached, registry.map((entry, index) => ({ ...entry, name: expectedNames[index] })));
+  }
 });
 
 test("English and other systems receive no overlay requests", async () => {

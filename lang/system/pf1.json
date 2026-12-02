@@ -360,7 +360,7 @@
     "Time": {
       "Period": {
         "round": {
-          "Label": "Раунды"
+          "Label": "Раунд(ов)"
         }
       }
     },
@@ -370,7 +370,84 @@
     "CombatInfo_Round": "Раунд {round}",
     "CLSchoolNotes": "Примечания к УЗ ({school})",
     "DCSchoolNotes": "Примечания к СЛ ({school})",
-    "DefenseDC": "СЛ защиты"
+    "DefenseDC": "СЛ защиты",
+    "Condition": {
+      "bleed": "Кровотечение",
+      "blind": "Слепота",
+      "confused": "Замешательство",
+      "cowering": "Оцепенение",
+      "dazed": "Ступор",
+      "dazzled": "Растерянность",
+      "dead": "Смерть",
+      "deaf": "Глухота",
+      "disabled": "Едва жив",
+      "dying": "При смерти",
+      "entangled": "Опутывание",
+      "exhausted": "Бессилие",
+      "fatigued": "Утомление",
+      "flatFooted": "Застигнут врасплох",
+      "frightened": "Испуг",
+      "grappled": "Захват",
+      "helpless": "Беспомощность",
+      "incorporeal": "Бестелесность",
+      "invisible": "Невидимость",
+      "nauseated": "Тошнота",
+      "panicked": "Паника",
+      "paralyzed": "Паралич",
+      "petrified": "Окаменение",
+      "pinned": "Обездвиживание",
+      "prone": "Распластан",
+      "shaken": "Потрясение",
+      "sickened": "Дезориентация",
+      "sleep": "Сон",
+      "squeezing": "Протискивание",
+      "stable": "Стабилизирован",
+      "staggered": "Ошеломление",
+      "stunned": "Шок",
+      "unconscious": "Без сознания",
+      "curse": "Проклятия",
+      "deathEffects": "Смертельные эффекты",
+      "disease": "Болезни",
+      "energyDrain": "Вытягивание жизни",
+      "fear": "Ужас",
+      "mindAffecting": "Воздействие на разум",
+      "moraleEffects": "Эффекты боевого духа",
+      "poison": "Яды",
+      "polymorph": "Эффекты полиморфизма"
+    },
+    "Subtypes": {
+      "Item": {
+        "buff": {
+          "temp": {
+            "Single": "Временные",
+            "Plural": "Временные"
+          },
+          "spell": {
+            "Single": "Заклинания",
+            "Plural": "Заклинания"
+          },
+          "item": {
+            "Single": "Предметы",
+            "Plural": "Предметы"
+          },
+          "feat": {
+            "Single": "Особенности",
+            "Plural": "Особенности"
+          },
+          "perm": {
+            "Single": "Постоянные",
+            "Plural": "Постоянные"
+          },
+          "misc": {
+            "Single": "Прочие",
+            "Plural": "Прочие"
+          }
+        }
+      }
+    }
+  },
+  "EFFECT": {
+    "StatusSwim": "Плавание"
   },
   "TYPES": {
     "Actor": {

@@ -34,6 +34,11 @@
     "EffectNotes": "Примечания к эффектам",
     "CriticalConfirmation": "Подтверждение критического удара",
     "InfoShort": "Сведения",
-    "CLNotes": "Примечания к УЗ"
+    "CLNotes": "Примечания к УЗ",
+    "ContextNotes": "Ситуативные примечания"
+  },
+  "EFFECT": {
+    "StatusHover": "Парение",
+    "StatusBurrow": "Рытьё"
   }
 }
