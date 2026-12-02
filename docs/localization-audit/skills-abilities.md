@@ -17,7 +17,7 @@ Foundry VTT 13, Pathfinder 1e 11.11 и русификатор 0.1.7. Вывод�
 
 ### Quick Skills и очередь модулей
 
-Описанная правая колонка сводки со списком навыков и шестерёнкой соответствует Koboldworks Little Helper 0.13.9, ID `koboldworks-pf1-little-helper`. Модуль добавляет `.lil-quick-skills` к вкладке, создаёт заголовок `LittleHelper.QuickSkills.Title` и помещает рядом шестерёнку действия `edit`. Для этого ключа утверждено «Основные навыки», перевод записан в очередь модуля. `PF1.QuickActions` остаётся «Быстрые действия». [Манифест][helper-manifest] · [Код колонки и шестерёнки][helper-skills] · [Словарь модуля][helper-lang].
+Описанная правая колонка сводки со списком навыков и шестерёнкой соответствует Koboldworks Little Helper 0.13.9, ID `koboldworks-pf1-little-helper`. Модуль добавляет `.lil-quick-skills` к вкладке, создаёт заголовок `LittleHelper.QuickSkills.Title` и помещает рядом шестерёнку действия `edit`. В задании №34 для этого ключа утверждено «Избранные навыки», перевод записан в очередь модуля. `PF1.QuickActions` остаётся «Быстрые действия». [Манифест][helper-manifest] · [Код колонки и шестерёнки][helper-skills] · [Словарь модуля][helper-lang].
 
 В том же модуле `LittleHelper.Warning.NoFCB` выводится рядом с заголовком классов. Для буквального Roll найден отдельный совпадающий по описанию элемент. Модуль добавляет к видимой карточке навыка, характеристики или испытания кнопку `.lil-roll-button[data-action="__lilReroll"]` с иконкой кости и буквальным `Roll`. DOM пользовательской карточки не проверен. Кнопка остаётся в очереди Little Helper независимо от перевода `PF1.Rolls.Check.Label`. [Предупреждение избранного класса][helper-fcb] · [Кнопка повтора][helper-roll] · [Очередь модулей](plan.md#очередь-локализации-модулей).
 
@@ -119,7 +119,7 @@ SYS-010 остаётся открытой. На скриншотах после 
 
 | Наблюдение | Проверенный ключ или граница поиска | Куда относится |
 | --- | --- | --- |
-| Quick Skills | `LittleHelper.QuickSkills.Title` даёт заголовок колонки со списком навыков и шестерёнкой. «Основные навыки» утверждены для будущей локализации модуля | Очередь Little Helper. [Код колонки][helper-skills] |
+| Quick Skills | `LittleHelper.QuickSkills.Title` даёт заголовок колонки со списком навыков и шестерёнкой. «Избранные навыки» утверждены в №34 для будущей локализации модуля | Очередь Little Helper. [Код колонки][helper-skills] |
 | Speed, Reach, Medium | `PF1.Movement.Speed`, `PF1.Reach`, `PF1.ActorSize.med` | Передвижение и размеры. [Сводка][summary-template] · [Настройки характеристик и параметров][attributes] |
 | Swim, Burrow, Fly | `PF1.Movement.Mode.swim`, `.burrow`, `.fly`. У навыков плавания и полёта свои `PF1.SkillSwm` и `PF1.SkillFly` | Передвижение и размеры, отдельно от проверок навыков. [Сводка][summary-template] |
 | Fly Maneuv., Average | `PF1.Movement.FlyManeuverability.Abbr` и `PF1.Movement.FlyManeuverability.Quality.average` | Передвижение и размеры. [Сводка][summary-template] |
@@ -284,7 +284,7 @@ SYS-010 остаётся открытой. На скриншотах после 
 
 | Ключ | EN | Phenomen | Наш слой | Итог №30 | Назначение | Источник терминологии | Другие контексты | Решение |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `LittleHelper.QuickSkills.Title` | Quick Skills | — | — | Основные навыки | Заголовок колонки на сводке | [Код Little Helper][helper-skills] | Управление списком в той же колонке | Очередь модуля |
+| `LittleHelper.QuickSkills.Title` | Quick Skills | — | — | Избранные навыки | Заголовок колонки на сводке | [Код Little Helper][helper-skills] | Управление списком в той же колонке | Очередь модуля |
 | `PF1.QuickActions` | Quick Actions | Быстрые действия | — | Сохранить | Быстрые действия предметов | [Словарь](../../terminology/glossary.json) | Сводка и обучение интерфейсу | Нет |
 | `PF1.Quickbar` | Quickbar | Quickbar | — | Отложить | Показывать предмет в сводке/HUD | [Лист][skill-list] · [Настройки][ability-settings] | Очередь эффектов и предметов | Отложено |
 | `PF1.QuickbarHint` | Display in token HUD and in summary quick actions. | Display in token HUD and in summary quick actions. | — | Отложить | Подсказка показа предмета | [Лист][skill-list] · [Настройки][ability-settings] | Предметы и сводка | Отложено |

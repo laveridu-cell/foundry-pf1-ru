@@ -1091,8 +1091,8 @@ const skillAbilityBatch = {
   "PF1.Error.SkillTagAlreadyExists": "Тег навыка «{tag}» уже существует",
   "PF1.SkillBonusRankFormula": "Формула дополнительных пунктов",
   "PF1.SkillsPerLevel": "Пункты навыков за уровень",
-  "PF1.SourceInfoSkillRank_ClassBase": "{className} (без бонуса)",
-  "PF1.SourceInfoSkillRank_ClassFC": "{className} (бонус избранного класса)",
+  "PF1.SourceInfoSkillRank_ClassBase": "{className} (Без бонуса)",
+  "PF1.SourceInfoSkillRank_ClassFC": "{className} (Бонус избранного класса)",
   "PF1.LevelUp.FC.Skill.Label": "Пункт навыка",
   "PF1.Transferred": "Перенесено",
   "PF1.SETTINGS.VariantRules.BackgroundSkills": "Использовать фоновые навыки",
@@ -1212,8 +1212,8 @@ test("skill and ability overlays format names and keep the shared roll dialog, P
   }
   assert.equal(format("PF1.SavingThrowButtonLabel", { type: "Воля", dc: 15 }), "Воля (СЛ 15)");
   assert.equal(format("PF1.SavingThrowButtonLabelGMSensitive", { save: "Воля" }), "Испытание (Воля)");
-  assert.equal(format("PF1.SourceInfoSkillRank_ClassBase", { className: "Воин (Fighter)" }), "Воин (Fighter) (без бонуса)");
-  assert.equal(format("PF1.SourceInfoSkillRank_ClassFC", { className: "Воин (Fighter)" }), "Воин (Fighter) (бонус избранного класса)");
+  assert.equal(format("PF1.SourceInfoSkillRank_ClassBase", { className: "Воин (Fighter)" }), "Воин (Fighter) (Без бонуса)");
+  assert.equal(format("PF1.SourceInfoSkillRank_ClassFC", { className: "Воин (Fighter)" }), "Воин (Fighter) (Бонус избранного класса)");
   assert.equal(format("PF1.Error.SkillTagAlreadyExists", { tag: "custom-skill" }), "Тег навыка «custom-skill» уже существует");
   assert.equal(dictionary.PF1.Rolls.Check.Label, "Проверка");
   assert.equal(dictionary.PF1.Check, "Проверка ({type})");
@@ -1222,6 +1222,109 @@ test("skill and ability overlays format names and keep the shared roll dialog, P
   assert.equal(dictionary.PF1.Rolls.BonusHint, "напр. 1d6[Inspiration] + 2[Aid] + 1");
   assert.equal(dictionary.PF1.Subtypes.Item.class.base.Single, "Base Class");
   assert.equal(dictionary.LittleHelper.QuickSkills.Title, "Quick Skills");
+});
+
+const chatCardsBatch = {
+  "PF1.FromSources": "Источники",
+  "PF1.SourceInfoSkillRank_ClassBase": "{className} (Без бонуса)",
+  "PF1.SourceInfoSkillRank_ClassFC": "{className} (Бонус избранного класса)",
+  "PF1.SkillTypeAdventure": "Основные",
+  "PF1.SpellResistanceNote": "Устойчивость к магии: {value}",
+  "PF1.Footnotes": "Примечания к действию",
+  "PF1.EffectNotes": "Примечания к эффектам",
+  "PF1.RangeNote": "Дистанция: {distance} {units}",
+  "PF1.MaxRangeNote": "Макс. дистанция: {distance} {units}",
+  "PF1.Distance.close": "Близкая",
+  "PF1.Distance.touch": "Касание",
+  "PF1.TouchAttackShort": "Атака касанием",
+  "PF1.Harmless": "Безвредно",
+  "PF1.Activation.standard.Single": "Стандартное действие",
+  "PF1.Time.Period.round.Label": "Раунды",
+  "PF1.EnhancementInline": "Усиление +{bonus}",
+  "PF1.HalfBAB": "½ БМА",
+  "PF1.CriticalConfirmation": "Подтверждение критического удара",
+  "PF1.InfoShort": "Сведения",
+  "PF1.AmmoRemaining": "Боеприпасов осталось: {quantity}",
+  "PF1.CombatInfo_Round": "Раунд {round}",
+  "PF1.CLSchoolNotes": "Примечания к УЗ ({school})",
+  "PF1.DCSchoolNotes": "Примечания к СЛ ({school})",
+  "PF1.DefenseDC": "СЛ защиты",
+  "PF1.CLNotes": "Примечания к УЗ"
+};
+
+const chatCardCorrections = {
+  "PF1.SkillTypeAdventure": "Приключенческие",
+  "PF1.EffectNotes": "Прим. Эффектов",
+  "PF1.CriticalConfirmation": "Подтверждение",
+  "PF1.InfoShort": "Инфо",
+  "PF1.CLNotes": "Прим. Уровня заклинателя "
+};
+
+test("chat card captions match all 25 approved values, layers and placeholders", async () => {
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const glossary = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  const policy = JSON.parse(await readFile(new URL("docs/localization-audit/policy.json", root)));
+  const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
+  const overrides = JSON.parse(await readFile(new URL("lang/overrides/phenomen.json", root)));
+
+  assert.equal(Object.keys(chatCardsBatch).length, 25);
+  for (const [key, expected] of Object.entries(chatCardsBatch)) {
+    const correction = Object.hasOwn(chatCardCorrections, key);
+    assert.equal(atPath(correction ? overrides : system, key), expected, key);
+    assert.equal(atPath(correction ? system : overrides, key), undefined, key);
+    const terms = glossary.terms.filter((term) => term.key === key);
+    assert.equal(terms.length, 1, key);
+    const [term] = terms;
+    const upstream = fixtures.pf1.keys[key];
+    assert.equal(term.en, upstream, key);
+    assert.equal(term.ru, expected, key);
+    assert.equal(term.approvedBy, "user", key);
+    assert.equal(term.status, "approved", key);
+    assert.equal(policy.approved_terms[key], expected, key);
+    const placeholders = /\{[^}]+\}/gu;
+    assert.deepEqual(expected.match(placeholders), upstream.match(placeholders), key);
+  }
+  assert.equal(system.EFFECT, undefined);
+  assert.equal(overrides.EFFECT, undefined);
+});
+
+test("chat card captions format numbers and keep neighboring labels and deferred translations", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  for (const key of Object.keys(chatCardsBatch)) {
+    setPath(dictionary, key, chatCardCorrections[key] ?? fixtures.pf1.keys[key]);
+  }
+  const preserved = {
+    "PF1.SkillTypeBackground": "Фоновые",
+    "PF1.FootnotesHint": "Notes printed at the bottom of a chat card only.",
+    "PF1.Distance.medium": "Medium",
+    "PF1.Activation.standard.Plural": "Standard Actions",
+    "PF1.Activation.round.Plural": "Rounds",
+    "PF1.Time.Period.minute.Label": "Minutes",
+    "PF1.CasterLevel": "Уровень заклинателя",
+    "LittleHelper.QuickSkills.Title": "Quick Skills",
+    "EFFECT.StatusHover": "Наведение",
+    "EFFECT.StatusBurrow": "Зарывание",
+    "EFFECT.StatusFlying": "Полёт"
+  };
+  for (const [key, value] of Object.entries(preserved)) setPath(dictionary, key, value);
+
+  await applyTranslations(env);
+
+  for (const [key, expected] of Object.entries({ ...chatCardsBatch, ...preserved })) {
+    assert.equal(atPath(dictionary, key), expected, key);
+  }
+  const format = (key, substitutions) => atPath(dictionary, key)
+    .replace(/\{([^}]+)\}/gu, (_, name) => substitutions[name]);
+  assert.equal(format("PF1.SpellResistanceNote", { value: 14 }), "Устойчивость к магии: 14");
+  assert.equal(format("PF1.RangeNote", { distance: 25, units: "фт." }), "Дистанция: 25 фт.");
+  assert.equal(format("PF1.MaxRangeNote", { distance: 120, units: "фт." }), "Макс. дистанция: 120 фт.");
+  assert.equal(format("PF1.EnhancementInline", { bonus: 2 }), "Усиление +2");
+  assert.equal(format("PF1.AmmoRemaining", { quantity: 0 }), "Боеприпасов осталось: 0");
+  assert.equal(format("PF1.CombatInfo_Round", { round: 5 }), "Раунд 5");
+  assert.equal(format("PF1.CLSchoolNotes", { school: "Преграждение" }), "Примечания к УЗ (Преграждение)");
+  assert.equal(format("PF1.DCSchoolNotes", { school: "Преграждение" }), "Примечания к СЛ (Преграждение)");
 });
 
 test("English and other systems receive no overlay requests", async () => {
