@@ -437,3 +437,7 @@ SYS-010 остаётся открытой. На скриншотах после 
 [helper-lang]: https://gitlab.com/koboldworks/pf1/little-helper/-/blob/4013365a4d4c152fba499ac234806714fc2c33f7/lang/en.json#L229
 [helper-fcb]: https://gitlab.com/koboldworks/pf1/little-helper/-/blob/4013365a4d4c152fba499ac234806714fc2c33f7/src/context/actor/missing-bits.mjs#L128
 [helper-roll]: https://gitlab.com/koboldworks/pf1/little-helper/-/blob/4013365a4d4c152fba499ac234806714fc2c33f7/src/context/chat/quick-same-roll.mjs#L58
+
+## Дополнение после проверки 0.1.8
+
+Основная визуальная проверка навыков и характеристик выполнена пользователем. Исключения перечислены в чек-листе. Для 0.1.9 согласованы регистр двух источников пунктов, «Основные» для Adventure и «Источники» для общего `PF1.FromSources`. Штатное поле формулы находится в шапке вкладки «Навыки». В проверенных исходниках Little Helper функция Discourage Sourceless скрывает пустое поле, это отдельный сценарий от SYS-013. [Подробности проверки](../manual-testing.md#результаты-пользовательской-проверки-018--задание-33) · [Поле формулы и ключи](chat-cards.md).
