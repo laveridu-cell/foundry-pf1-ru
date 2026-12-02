@@ -29,6 +29,11 @@
     "BGUsed": "Использовано",
     "BuffTarAllAbilityChecks": "Все проверки характеристик",
     "RT": "Об",
-    "RTTooltip": "Требуется обучение"
+    "RTTooltip": "Требуется обучение",
+    "SkillTypeAdventure": "Основные",
+    "EffectNotes": "Примечания к эффектам",
+    "CriticalConfirmation": "Подтверждение критического удара",
+    "InfoShort": "Сведения",
+    "CLNotes": "Примечания к УЗ"
   }
 }

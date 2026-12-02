@@ -335,12 +335,42 @@
     "EditSkill": "Редактировать навык",
     "DeleteSkill": "Удалить навык",
     "SkillJournalHint": "Перетащите сюда журнал или его страницу, чтобы связать их с навыком.",
-    "SourceInfoSkillRank_ClassBase": "{className} (без бонуса)",
-    "SourceInfoSkillRank_ClassFC": "{className} (бонус избранного класса)",
+    "SourceInfoSkillRank_ClassBase": "{className} (Без бонуса)",
+    "SourceInfoSkillRank_ClassFC": "{className} (Бонус избранного класса)",
     "Transferred": "Перенесено",
     "RollSkill": "Проверка навыка",
     "BuffTarUntrainedSkills": "Неизученные навыки",
-    "ToggleSkillLock": "Заблокировать или разблокировать редактирование дополнительных полей навыков"
+    "ToggleSkillLock": "Заблокировать или разблокировать редактирование дополнительных полей навыков",
+    "FromSources": "Источники",
+    "SpellResistanceNote": "Устойчивость к магии: {value}",
+    "Footnotes": "Примечания к действию",
+    "RangeNote": "Дистанция: {distance} {units}",
+    "MaxRangeNote": "Макс. дистанция: {distance} {units}",
+    "Distance": {
+      "close": "Близкая",
+      "touch": "Касание"
+    },
+    "TouchAttackShort": "Атака касанием",
+    "Harmless": "Безвредно",
+    "Activation": {
+      "standard": {
+        "Single": "Стандартное действие"
+      }
+    },
+    "Time": {
+      "Period": {
+        "round": {
+          "Label": "Раунды"
+        }
+      }
+    },
+    "EnhancementInline": "Усиление +{bonus}",
+    "HalfBAB": "½ БМА",
+    "AmmoRemaining": "Боеприпасов осталось: {quantity}",
+    "CombatInfo_Round": "Раунд {round}",
+    "CLSchoolNotes": "Примечания к УЗ ({school})",
+    "DCSchoolNotes": "Примечания к СЛ ({school})",
+    "DefenseDC": "СЛ защиты"
   },
   "TYPES": {
     "Actor": {
