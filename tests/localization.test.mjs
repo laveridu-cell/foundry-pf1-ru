@@ -127,11 +127,10 @@ test("item and action overlays replace English labels without replacing unrelate
     ActionTypes: { ...actions, thirdParty: "Другое действие" },
     Subtypes: { Item: { feat: { feat: "Черта из базового перевода" } } },
     SavingThrow: "Испытание",
-    LimitedUses: { Periods: { single: "Однократно из базового перевода" } }
+    LimitedUses: { Periods: { single: "Single Use", thirdParty: "Период другого модуля" } }
   });
   const dictionary = env.game.i18n.translations;
   const subtypes = structuredClone(dictionary.PF1.Subtypes);
-  const limitedUses = structuredClone(dictionary.PF1.LimitedUses);
   const sheets = originals("PF1.Sheet.");
   await applyTranslations(env);
   for (const [entries, target] of [[items, dictionary.TYPES.Item], [actions, dictionary.PF1.ActionTypes]]) {
@@ -146,7 +145,8 @@ test("item and action overlays replace English labels without replacing unrelate
   const { buff, ...otherItemSubtypes } = dictionary.PF1.Subtypes.Item;
   assert.ok(buff, "the approved buff categories are a separate subtree");
   assert.deepEqual({ ...dictionary.PF1.Subtypes, Item: otherItemSubtypes }, subtypes);
-  assert.deepEqual(dictionary.PF1.LimitedUses, limitedUses, "Consumable does not rename limited-use settings");
+  assert.equal(dictionary.PF1.LimitedUses.Periods.thirdParty, "Период другого модуля");
+  assert.equal(dictionary.PF1.LimitedUses.Periods.single, "Однократно");
   assert.deepEqual(Object.fromEntries(["race", "buff", "consumable", "implant"].map((id) => [id, dictionary.TYPES.Item[id]])), {
     race: "Народ", buff: "Эффект", consumable: "Расходуемый предмет", implant: "Имплантат"
   });
@@ -1510,6 +1510,132 @@ test("shared status captions reach the PF1 name cache only in Russian and keep n
     assert.deepEqual(hudLabels, expectedNames);
     assert.deepEqual(cached, registry.map((entry, index) => ({ ...entry, name: expectedNames[index] })));
   }
+});
+
+const effectEditorLabels = {
+  "PF1.Application.ChangeEditor.Label": "Редактор изменений",
+  "PF1.Application.ChangeEditor.Invalid": "Недопустимо",
+  "PF1.Application.ChangeEditor.Operator.Add": "Добавить",
+  "PF1.Application.ChangeEditor.Operator.AddVerb": "Добавить",
+  "PF1.Application.ChangeEditor.Operator.AddHint": "Добавить к значению цели результат вычисления формулы",
+  "PF1.Application.ChangeEditor.Operator.Set": "Заменить",
+  "PF1.Application.ChangeEditor.Operator.SetVerb": "Заменить",
+  "PF1.Application.ChangeEditor.Operator.SetHint": "Заменить значение цели результатом вычисления формулы",
+  "PF1.Application.ChangeEditor.Operator.InvalidHint": "Неизвестный оператор.",
+  "PF1.Application.ChangeEditor.Help.Link": "Сведения об изменениях",
+  "PF1.Application.ChangeEditor.Help.Value": "Значение",
+  "PF1.Application.ChangeEditor.Help.ValueHint": "Допустима формула без бросков костей и других случайных элементов.",
+  "PF1.Application.ChangeEditor.Help.Roll": "Бросок",
+  "PF1.Application.ChangeEditor.Help.RollHint": "Допустимы случайные элементы, например броски костей.",
+  "PF1.Application.ChangeEditor.Help.Simple": "Простая",
+  "PF1.Application.ChangeEditor.Help.SimpleHint": "Допустимы только числовые выражения без переменных и бросков костей.",
+  "PF1.Application.ChangeEditor.AsType": "Тип:",
+  "PF1.ChangePriority.Early": "Высокий",
+  "PF1.ChangePriority.Normal": "Обычный",
+  "PF1.ChangePriority.Late": "Низкий",
+  "PF1.Application.ChangeTargetSelector.Title": "Выбор цели изменения",
+  "PF1.Application.ChangeTargetSelector.InvalidChoice": "Вариант недоступен для текущего актёра.",
+  "PF1.Application.ContextNoteTargetSelector.Title": "Выбор цели ситуативного примечания",
+  "PF1.Warning.FormulaMustBeSimple": "Формула должна быть простой, без переменных, бросков костей и других нечисловых элементов.",
+  "PF1.Warning.FormulaMustBeDeterministic": "Формула не должна содержать бросков костей или других случайных элементов.",
+  "PF1.LimitedUses.Label": "Ограничение использования",
+  "PF1.DurationEndTiming": "Окончание эффекта",
+  "PF1.Time.Turn.Start": "Начало хода",
+  "PF1.Time.Turn.End": "Конец хода",
+  "PF1.Properties": "Свойства",
+  "PF1.Proficiency.Granted": "Ношение брони и обращение с оружием",
+  "PF1.Proficiency.Weapon.LabelPlural": "Обращение с оружием",
+  "PF1.Proficiency.Armor.LabelPlural": "Ношение брони",
+  "PF1.CreatureTypes.Plural": "Типы существ",
+  "PF1.Quickbar": "Панель быстрого доступа",
+  "PF1.QuickbarHint": "Показывать в HUD токена и в быстрых действиях на сводке.",
+  "PF1.LimitedUses.Periods.single": "Однократно",
+  "PF1.LimitedUses.Periods.round": "В раунд",
+  "PF1.LimitedUses.Periods.minute": "В минуту",
+  "PF1.LimitedUses.Periods.hour": "В час",
+  "PF1.LimitedUses.Periods.day": "В день",
+  "PF1.LimitedUses.Periods.week": "В неделю",
+  "PF1.LimitedUses.Periods.charges": "Заряды",
+  "PF1.SearchFilterPlaceholder": "Поиск…",
+  "PF1.Application.TraitSelector.NoCustomEntries": "Нет пользовательских записей.",
+  "PF1.Application.TraitSelector.CustomPlaceholder": "Добавить свою запись",
+  "PF1.Application.TraitSelector.CustomHint": "Добавляйте записи клавишей Enter или точкой с запятой (;). Двойное нажатие Backspace в пустом поле удаляет последнюю запись."
+};
+
+test("effect editor and shared forms use all 47 approved captions in the system layer", async () => {
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const glossary = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  const policy = JSON.parse(await readFile(new URL("docs/localization-audit/policy.json", root)));
+  const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
+  const overrides = JSON.parse(await readFile(new URL("lang/overrides/phenomen.json", root)));
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const entries = Object.entries(effectEditorLabels);
+
+  assert.equal(entries.length, 47);
+  for (const [key] of entries) {
+    const original = fixtures.pf1.keys[key];
+    assert.ok(original, key);
+    setPath(dictionary, key, original);
+  }
+  await applyTranslations(env);
+
+  for (const [key, expected] of entries) {
+    assert.equal(atPath(system, key), expected, key);
+    assert.equal(atPath(overrides, key), undefined, key);
+    assert.equal(atPath(dictionary, key), expected, key);
+    const terms = glossary.terms.filter((term) => term.key === key);
+    assert.equal(terms.length, 1, key);
+    assert.equal(terms[0].en, fixtures.pf1.keys[key], key);
+    assert.equal(terms[0].ru, expected, key);
+    assert.equal(terms[0].approvedBy, "user", key);
+    assert.equal(terms[0].status, "approved", key);
+    assert.equal(policy.approved_terms[key], expected, key);
+  }
+});
+
+test("effect editor captions preserve shared labels and match the operator and period IDs", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const preserved = {
+    "PF1.Value": "Стоимость",
+    "PF1.Unlimited": "Неограниченная",
+    "PF1.Infinite": "Infinite",
+    "PF1.Application.ChangeEditor.AddChange": "Add Change",
+    "PF1.BuffTarSpellEffect": "Spell Effect",
+    "PF1.ChangeFlags.SeeInDarkness": "See in darkness",
+    "PF1.Application.DamageResistanceSelector.DRTitle": "Damage Reduction Selection",
+    "PF1.ActiveFeedback.Deltas.Health": "{value} Hit Points",
+    "PF1.Proficiency.Weapon.simple": "Simple Weapons",
+    "PF1.Proficiency.Armor.light": "Light Armor",
+    "PF1.Time.Format": "{value} {unit}"
+  };
+  for (const [key, label] of Object.entries(preserved)) setPath(dictionary, key, label);
+
+  const editorKeys = {
+    add: ["PF1.Application.ChangeEditor.Operator.Add", "PF1.Application.ChangeEditor.Operator.AddVerb"],
+    set: ["PF1.Application.ChangeEditor.Operator.Set", "PF1.Application.ChangeEditor.Operator.SetVerb"]
+  };
+  const periodIds = ["", "single", "round", "minute", "hour", "day", "week", "charges"];
+  await applyTranslations(env);
+
+  assert.equal(dictionary.PF1.Application.ChangeEditor.Help.Value, "Значение");
+  const operators = Object.entries(editorKeys).map(([id, keys]) => [id, ...keys.map((key) => atPath(dictionary, key))]);
+  assert.deepEqual(operators, [["add", "Добавить", "Добавить"], ["set", "Заменить", "Заменить"]]);
+  assert.deepEqual(dictionary.PF1.ChangePriority, { Early: "Высокий", Normal: "Обычный", Late: "Низкий" });
+  assert.equal(`${dictionary.PF1.Application.ChangeEditor.AsType} ${dictionary.PF1.ModifierType.enhancement}`, "Тип: Усиление");
+  const options = Object.fromEntries(periodIds.map((id) => [id, id ? dictionary.PF1.LimitedUses.Periods[id] : dictionary.PF1.Unlimited]));
+  assert.deepEqual(options, {
+    "": "Неограниченная",
+    single: "Однократно",
+    round: "В раунд",
+    minute: "В минуту",
+    hour: "В час",
+    day: "В день",
+    week: "В неделю",
+    charges: "Заряды"
+  });
+  for (const [key, label] of Object.entries(preserved)) assert.equal(atPath(dictionary, key), label, key);
 });
 
 test("English and other systems receive no overlay requests", async () => {
