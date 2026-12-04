@@ -1,0 +1,171 @@
+/* PF1 11.11 full sheets. The list selects the breakpoint, not the browser window. */
+.pf1.sheet.actor[data-pf1-ru-layout] :is(
+  .tab.buffs > .buffs-body > .item-groups-list > .item-list,
+  .tab.combat > .combat-attacks > .attacks-body > .item-groups-list > .item-list,
+  .tab.features > .feats-body > .item-groups-list > .item-list,
+  .tab.spellbook > .spellbook-group > .item-groups-list > .item-list[data-type="spell"]
+) {
+  container: pf1-ru-list / inline-size;
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.buffs > .buffs-body > .item-groups-list > .item-list {
+  --pf1-ru-duration: 104px;
+  --pf1-ru-level: 60px;
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.combat > .combat-attacks > .attacks-body > .item-groups-list > .item-list {
+  --pf1-ru-range: 80px;
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.features > .feats-body > .item-groups-list > .item-list {
+  --pf1-ru-feature-usage: 120px;
+  --pf1-ru-feature-level: 60px;
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > .spellbook-group > .item-groups-list > .item-list[data-type="spell"] {
+  --pf1-ru-spell-activation: 112px;
+  --pf1-ru-spell-components: 80px;
+  --pf1-ru-spell-school: 96px;
+  --pf1-ru-spell-uses: 96px;
+  --pf1-ru-spell-controls: 120px;
+}
+
+.pf1.sheet.actor.character[data-pf1-ru-layout] .tab.spellbook > .spellbook-group > .item-groups-list > .item-list[data-type="spell"] {
+  --pf1-ru-spell-controls: 68px;
+}
+
+@container pf1-ru-list (min-width: 700px) {
+  .pf1.sheet.actor[data-pf1-ru-layout] .tab.buffs > .buffs-body > .item-groups-list > .item-list
+    > :is(li.item-list-header, li.item[data-item-id]) {
+    --pf1-ru-duration: 112px;
+    --pf1-ru-level: 64px;
+  }
+
+  .pf1.sheet.actor[data-pf1-ru-layout] .tab.combat > .combat-attacks > .attacks-body > .item-groups-list > .item-list
+    > :is(li.item-list-header, li.item[data-item-id]) {
+    --pf1-ru-range: 92px;
+  }
+
+  .pf1.sheet.actor[data-pf1-ru-layout] .tab.features > .feats-body > .item-groups-list > .item-list
+    > :is(li.item-list-header, li.item[data-item-id]) {
+    --pf1-ru-feature-usage: 160px;
+  }
+}
+
+/* The larger NPC controls consume 52 px more than the character controls. */
+@container pf1-ru-list (min-width: 720px) {
+  .pf1.sheet.actor.character[data-pf1-ru-layout] .tab.spellbook > .spellbook-group > .item-groups-list > .item-list[data-type="spell"]
+    > :is(li.item-list-header, li.item[data-item-id]) {
+    --pf1-ru-spell-activation: 160px;
+    --pf1-ru-spell-components: 88px;
+    --pf1-ru-spell-school: 112px;
+  }
+}
+
+@container pf1-ru-list (min-width: 772px) {
+  .pf1.sheet.actor.npc[data-pf1-ru-layout] .tab.spellbook > .spellbook-group > .item-groups-list > .item-list[data-type="spell"]
+    > :is(li.item-list-header, li.item[data-item-id]) {
+    --pf1-ru-spell-activation: 160px;
+    --pf1-ru-spell-components: 88px;
+    --pf1-ru-spell-school: 112px;
+  }
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] :is(
+  .tab.buffs > .buffs-body > .item-groups-list > .item-list,
+  .tab.combat > .combat-attacks > .attacks-body > .item-groups-list > .item-list,
+  .tab.features > .feats-body > .item-groups-list > .item-list,
+  .tab.spellbook > .spellbook-group > .item-groups-list > .item-list[data-type="spell"]
+) > :is(li.item-list-header, li.item[data-item-id]) > .item-name {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] :is(
+  .tab.buffs > .buffs-body > .item-groups-list > .item-list,
+  .tab.combat > .combat-attacks > .attacks-body > .item-groups-list > .item-list,
+  .tab.features > .feats-body > .item-groups-list > .item-list,
+  .tab.spellbook > .spellbook-group > .item-groups-list > .item-list[data-type="spell"]
+) > :is(li.item-list-header, li.item[data-item-id]) > .item-name > :is(h3, h4) {
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: normal;
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] :is(
+  .tab.buffs > .buffs-body > .item-groups-list > .item-list > :is(li.item-list-header, li.item[data-item-id]) > .item-duration,
+  .tab.buffs > .buffs-body > .item-groups-list > .item-list > :is(li.item-list-header, li.item[data-item-id]) > .item-level,
+  .tab.combat > .combat-attacks > .attacks-body > .item-groups-list > .item-list > :is(li.item-list-header, li.item[data-item-id]) > .item-range,
+  .tab.features > .feats-body > .item-groups-list > .item-list > :is(li.item-list-header, li.item[data-item-id]) > .item-usage,
+  .tab.spellbook > .spellbook-group > .item-groups-list > .item-list[data-type="spell"] > :is(li.item-list-header, li.item[data-item-id])
+    > :is(.spell-activation, .spell-components, .spell-school)
+) {
+  height: auto;
+  min-block-size: 24px;
+  min-inline-size: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: normal;
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.buffs > .buffs-body > .item-groups-list > .item-list
+  > :is(li.item-list-header, li.item[data-item-id]) > .item-duration {
+  flex: 0 0 var(--pf1-ru-duration);
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.buffs > .buffs-body > .item-groups-list > .item-list
+  > :is(li.item-list-header, li.item[data-item-id]) > .item-level {
+  flex: 0 0 var(--pf1-ru-level);
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.combat > .combat-attacks > .attacks-body > .item-groups-list > .item-list
+  > :is(li.item-list-header, li.item[data-item-id]) > .item-range {
+  flex: 0 0 var(--pf1-ru-range);
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.features > .feats-body > .item-groups-list > .item-list
+  > :is(li.item-list-header, li.item[data-item-id]) > .item-usage {
+  flex: 0 0 var(--pf1-ru-feature-usage);
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > .spellbook-group > .item-groups-list > .item-list[data-type="spell"]
+  > :is(li.item-list-header, li.item[data-item-id]) > .spell-activation {
+  flex: 0 0 var(--pf1-ru-spell-activation);
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > .spellbook-group > .item-groups-list > .item-list[data-type="spell"]
+  > :is(li.item-list-header, li.item[data-item-id]) > .spell-components {
+  flex: 0 0 var(--pf1-ru-spell-components);
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > .spellbook-group > .item-groups-list > .item-list[data-type="spell"]
+  > :is(li.item-list-header, li.item[data-item-id]) > .spell-school {
+  flex: 0 0 var(--pf1-ru-spell-school);
+}
+
+/* Reserve space only where the matching PF1 row lacks a cell. Keep expanded summaries full-width. */
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.features > .feats-body > .item-groups-list
+  > .item-list:has(> li.item-list-header > .item-feat-level)
+  > li.item[data-item-id]:not(:has(> .item-feat-level)) > .item-controls {
+  margin-inline-start: var(--pf1-ru-feature-level);
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.features > .feats-body > .item-groups-list
+  > .item-list:has(> li.item-list-header > .item-feat-level)
+  > li.item[data-item-id]:not(:has(> :is(.item-feat-level, .item-controls)))
+  > :is(.item-name, .item-type, .item-usage):nth-last-child(1 of :not(.item-summary)) {
+  margin-inline-end: var(--pf1-ru-feature-level);
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > .spellbook-group > .item-groups-list
+  > .item-list[data-type="spell"]:has(> li.item[data-item-id] > .spell-uses)
+  > li.item-list-header:not(:has(> .spell-uses)) > .item-actions {
+  margin-inline-start: var(--pf1-ru-spell-uses);
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > .spellbook-group > .item-groups-list
+  > .item-list[data-type="spell"]:has(> li.item-list-header > .item-controls)
+  > li.item[data-item-id]:not(:has(> .item-controls)) > .spell-school {
+  margin-inline-end: var(--pf1-ru-spell-controls);
+}

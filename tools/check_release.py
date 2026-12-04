@@ -4,15 +4,19 @@ from zipfile import BadZipFile, ZipFile
 
 from validate import ROOT, read_json, require, validate
 
+LAYOUT_FILES = ("scripts/actor-sheet-layout.mjs", "styles/actor-sheet-ru.css")
+
 
 def distribution_files():
     # The glossary and documentation cite this policy; keep those links usable in ZIPs.
-    files = [ROOT / "module.json", ROOT / "README.md", ROOT / "AGENTS.md"]
+    files = {ROOT / name for name in ("module.json", "README.md", "AGENTS.md", *LAYOUT_FILES)}
     audit = ROOT / "docs/localization-audit"
     system_issues = ROOT / "docs/system-issues.md"
     for directory in ["scripts", "lang", "compendium", "terminology", "docs"]:
-        files.extend(path for path in (ROOT / directory).rglob("*")
+        files.update(path for path in (ROOT / directory).rglob("*")
                      if path.is_file() and path != system_issues and not path.is_relative_to(audit))
+    for name in LAYOUT_FILES:
+        require((ROOT / name).is_file(), f"Отсутствует файл адаптации листа: {name}")
     return sorted(files)
 
 

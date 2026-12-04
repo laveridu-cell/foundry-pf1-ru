@@ -1924,10 +1924,15 @@ test("entrypoint registers Babele before nested init events can fire", async (t)
   } });
   const env = environment();
   let installed = false;
-  globalThis.Hooks = { once: (name, fn) => callbacks.set(name, fn) };
+  globalThis.Hooks = {
+    once: (name, fn) => callbacks.set(name, fn),
+    on: (name, fn) => callbacks.set(name, fn)
+  };
   globalThis.game = env.game;
   globalThis.foundry = { utils: env.utils };
-  globalThis.libWrapper = { register: () => { installed = true; } };
+  globalThis.libWrapper = { register: (_id, target) => {
+    if (target === "game.i18n.setLanguage") installed = true;
+  } };
   await import("../scripts/module.mjs");
   const registrations = [];
   callbacks.get("babele.init")({ register: (data) => registrations.push(data) });
