@@ -408,8 +408,18 @@
     },
     "Time": {
       "Period": {
+        "turn": {
+          "Short": "Ход"
+        },
         "round": {
-          "Label": "Раунд(ов)"
+          "Label": "Раунд(ов)",
+          "Short": "Раунд(ов)"
+        },
+        "minute": {
+          "Short": "Минут"
+        },
+        "hour": {
+          "Short": "Часов"
         }
       },
       "Turn": {
@@ -423,6 +433,25 @@
     "CombatInfo_Round": "Раунд {round}",
     "CLSchoolNotes": "Примечания к УЗ ({school})",
     "DCSchoolNotes": "Примечания к СЛ ({school})",
+    "Infinite": "Бессрочно",
+    "AddEntry": "Добавить запись",
+    "CasterLevelAbbr": "УЗ",
+    "ContentSource": {
+      "Missing": "Нет сведений об источнике"
+    },
+    "Movement": {
+      "Speed": "Скорость",
+      "Mode": {
+        "land": "Наземная",
+        "climb": "Лазание",
+        "swim": "Плавание",
+        "burrow": "Рытьё",
+        "fly": "Полёт"
+      }
+    },
+    "Sense": {
+      "darkvision": "Ночное зрение"
+    },
     "DefenseDC": "СЛ защиты",
     "Condition": {
       "bleed": "Кровотечение",
@@ -598,6 +627,14 @@
       "race": "Народ",
       "implant": "Имплантат",
       "container": "Контейнер"
+    }
+  },
+  "PF1RU": {
+    "LimitedUses": {
+      "Unlimited": "Неограниченно"
+    },
+    "ChangeTargets": {
+      "SkillGroup": "Группа навыков"
     }
   }
 }

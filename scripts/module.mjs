@@ -6,7 +6,10 @@ Hooks.once("init", () => {
   installLocalization({ game, utils: foundry.utils, wrapper: globalThis.libWrapper });
   installActorSheetLayout({
     game, hooks: Hooks, utils: foundry.utils, wrapper: globalThis.libWrapper,
-    getActorSheets: () => globalThis.pf1?.applications?.actor, document: globalThis.document
+    getActorSheets: () => globalThis.pf1?.applications?.actor,
+    getItemSheets: () => globalThis.pf1?.applications?.item,
+    getActionSheet: () => globalThis.pf1?.applications?.component?.ItemActionSheet,
+    document: globalThis.document
   });
 });
 

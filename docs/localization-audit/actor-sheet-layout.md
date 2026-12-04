@@ -278,3 +278,26 @@ Foundry 13 перешёл на Chromium 132 в Electron 34.2 и затем на 
 [task45-has-support]: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:has#browser_compatibility
 [task45-nth-support]: https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:nth-last-child#browser_compatibility
 [task48-name-overflow]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/less/apps.less#L292-298
+
+## Навыки и ситуативные примечания — задание №49
+
+### Изменения в CSS
+
+- **Навыки.** Штатная цепочка `.tab.skills > .skillset-body > .tab[data-group="skillset"] > .skills-list > li.skill` едина для обычного списка и вкладок основных и фоновых навыков. Колонка `.skill-acp` занимает `5.5em` вместо `4em`. Место берётся у гибкой колонки имени, которое теперь переносится. У строки сохраняется минимум `2em`, короткие строки остаются однострочными. Размер шрифта, имя флажка, прочие треки и порядок управления сохранены. [Разметка списка][task49-skill-front] · [Разметка строки][task49-skill-row] · [Штатная сетка][task49-skill-css].
+- **Примечания.** В общем шаблоне цель заголовка — `.tab.changes > .contextnotes-list > li.item-list-header > .item-target`. Цель строки находится в `.tab.changes > .contextnotes-list > .context-notes > li.context-note > .item-target > .context-note-target`. Штатная колонка шириной 160 px ограничивает подпись 156 px, а `white-space: nowrap`, `overflow: hidden` и высота 24 px обрезают длинный текст. Колонка теперь занимает 42% ширины списка с минимумом 124 px и максимумом 272 px. Высота растёт по содержимому, колонка выровнена с заголовком и место под управление зарезервировано также у наблюдателя. Поле текста остаётся гибким. [Общий шаблон][task49-notes] · [Штатный размер][task49-list-css] · [Стиль цели][task49-item-css].
+- **Область действия.** Листы предметов получают отдельный `data-pf1-ru-item-layout` для классов `ItemSheetPF` и `ItemSheetPF_Container`, при совпадении штатного шаблона и наличии общего списка примечаний. Проверка системы, активного модуля и русского клиента та же, что для полных листов актёров. Единственный маршрутный CSS обслуживает оба маркера. Стили «Эффектов», «Боя», «Особенностей» и книги заклинаний сохранены, включая путь через `.spellbooks-body`, пороги 720/772 px и ширины 144/56/96 и 160/64/112 px.
+
+### Проверка
+
+В Chromium отрисованы полные шаблоны PF1 11.11 с исходным Less и тестовыми данными. Для навыков проверены 24 сочетания полного листа персонажа и NPC, трёх ширин окна (672, 800, 1000 px), двух шрифтов и двух уровней доступа. При 13 px колонка увеличилась с 52 до 71,5 px. Подпись «Штраф» помещалась рядом с флажком без пересечения. Обычные и фоновые списки, длинный поднавык, блокировка и правила соседних колонок проверены.
+
+Для ситуативных примечаний проверены 72 сочетания девяти типов предметов, четырёх запрошенных ширин окна (580, 650, 760, 900 px) и двух уровней доступа. По фактической ширине списка получилось от 192,5 до 264,6 px для цели. «Атака заклинанием в ближнем бою» занимала одну или две строки. Границы колонки цели в заголовке и строке расходились на 1 px из-за штатных отступов и рамок. Поле ввода, выбор цели и кнопка удаления у владельца были доступны по координатам. Для повторного рендера проверено, что ввод `Проверка [[1d4[Test]]]` передаётся по прежнему имени поля и что цель `meleeSpell` и формула отдельного изменения сохраняются в тестовых данных. Запись документа и работа штатного селектора в самом Foundry требуют ручного сценария.
+
+Отдельно повторена матрица из 72 проверок книги заклинаний с фактической разметкой №48. Полная игровая регрессия, заполненные строки эффектов и пользовательский повтор книги остаются в очереди. [Ручная проверка](../manual-testing.md#результаты-проверки-0111--задание-49).
+
+[task49-skill-front]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/public/templates/actors/parts/actor-skills-front.hbs#L49
+[task49-skill-row]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/public/templates/actors/parts/actor-skills.hbs#L29
+[task49-skill-css]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/less/sheets/common/skill-list.less#L18
+[task49-notes]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/public/templates/items/parts/item-changes.hbs#L122
+[task49-list-css]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/less/sheets/common/item-list.less#L95
+[task49-item-css]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/less/items.less#L175

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { installActorSheetLayout } from "../scripts/actor-sheet-layout.mjs";
 
@@ -17,12 +18,36 @@ class ActorSheetPFNPC {
 
 class ActorSheetPFNPCLite extends ActorSheetPFNPC {}
 
+class ItemSheetPF {
+  item = { type: "buff" };
+  template = "systems/pf1/templates/items/buff.hbs";
+}
+
+class ItemSheetPF_Container extends ItemSheetPF {
+  item = { type: "container" };
+  template = "systems/pf1/templates/items/container.hbs";
+}
+
+class ItemActionSheet {
+  template = "systems/pf1/templates/apps/item-action.hbs";
+}
+
 function environment({ lang = "ru", system = "pf1", active = true } = {}) {
   const events = new Map();
   const links = new Set();
   const module = { active };
   const translations = { PF1: { Duration: "Длительность" } };
-  const game = { system: { id: system }, i18n: { lang, translations }, modules: new Map([[moduleId, module]]) };
+  const i18n = {
+    lang,
+    translations,
+    localize: (key) => ({
+      "PF1RU.LimitedUses.Unlimited": "Неограниченно",
+      "PF1RU.ChangeTargets.SkillGroup": "Группа навыков",
+      "PF1.Unlimited": "Unlimited",
+      "PF1.Infinite": "Infinite"
+    }[key] ?? key)
+  };
+  const game = { system: { id: system }, i18n, modules: new Map([[moduleId, module]]) };
   const hooks = { on: (name, fn) => events.set(name, fn), once: (name, fn) => events.set(name, fn) };
   const document = {
     createElement(tag) {
@@ -38,18 +63,24 @@ function environment({ lang = "ru", system = "pf1", active = true } = {}) {
       return `/foundry/${path}`;
     }
   };
-  let languageWrapper;
+  const wrappers = new Map();
   const wrapper = {
     register(id, path, fn, type) {
       assert.equal(id, moduleId);
-      assert.equal(path, "foundry.helpers.Localization.prototype.setLanguage");
       assert.equal(type, "WRAPPER");
-      languageWrapper = fn;
+      wrappers.set(path, fn);
     }
   };
   const getActorSheets = () => ({ ActorSheetPFCharacter, ActorSheetPFNPC });
-  installActorSheetLayout({ game, hooks, utils, wrapper, getActorSheets, document });
-  return { events, links, module, game, routes, languageWrapper };
+  const getItemSheets = () => ({ ItemSheetPF, ItemSheetPF_Container });
+  installActorSheetLayout({
+    game, hooks, utils, wrapper, getActorSheets, getItemSheets, getActionSheet: () => ItemActionSheet, document
+  });
+  return {
+    events, links, module, game, routes,
+    languageWrapper: wrappers.get("foundry.helpers.Localization.prototype.setLanguage"),
+    targetsWrapper: wrappers.get("pf1.utils.internal.getBuffTargetDictionary")
+  };
 }
 
 function root(isActorRoot = true) {
@@ -166,4 +197,110 @@ test("the session language change removes and restores the CSS after the languag
   await switchLanguage("ru");
   assert.equal(sheet.hasAttribute(marker), false);
   assert.equal(env.links.size, 0);
+});
+
+function itemWindow({ action = false, notes = !action } = {}) {
+  const win = root(false);
+  const period = { textContent: "Неограниченная", value: "", selected: true };
+  const maximum = { placeholder: "Бессрочно", value: "1d4[Uses] + @abilities.int.mod" };
+  const duration = { textContent: "Бессрочно", value: "" };
+  win.matches = (selector) => selector === (action ? ".pf1.sheet.item-action" : ".pf1.sheet.item");
+  win.querySelector = (selector) => ({
+    '.tab.changes > .contextnotes-list': notes ? {} : null,
+    [`select[name="${action ? "uses.self.per" : "system.uses.per"}"] > option[value=""]`]: period,
+    'input[name="system.uses.maxFormula"]': action ? null : maximum,
+    'select[name="system.duration.units"] > option[value=""]': duration
+  }[selector] ?? null);
+  return { win, period, maximum, duration };
+}
+
+test("item and action captions affect only limited-use fields and preserve selected values and the formula", async () => {
+  const env = environment();
+  const item = itemWindow();
+  const action = itemWindow({ action: true });
+  const itemSheet = new ItemSheetPF();
+  const actionSheet = new ItemActionSheet();
+  const renderItem = (content) => env.events.get("renderItemSheet")(itemSheet, [content.win]);
+  renderItem(item);
+  env.events.get("renderItemActionSheet")(actionSheet, [action.win]);
+  assert.equal(item.period.textContent, "Неограниченная");
+  env.events.get("i18nInit")();
+  assert.deepEqual(item.period, { textContent: "Неограниченно", value: "", selected: true });
+  assert.deepEqual(action.period, item.period);
+  assert.deepEqual(item.maximum, { placeholder: "Неограниченно", value: "1d4[Uses] + @abilities.int.mod" });
+  assert.deepEqual(item.duration, { textContent: "Бессрочно", value: "" });
+
+  const rerendered = itemWindow();
+  renderItem(rerendered);
+  assert.deepEqual(rerendered.period, item.period);
+  assert.equal(item.win.hasAttribute("data-pf1-ru-item-layout"), false);
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "en"; });
+  assert.equal(rerendered.period.textContent, "Unlimited");
+  assert.equal(rerendered.maximum.placeholder, "Infinite");
+  assert.equal(action.period.textContent, "Unlimited");
+});
+
+test("PF1 item context-note forms share the stylesheet and receive a separate scoped marker", () => {
+  const env = environment();
+  env.events.get("i18nInit")();
+  const actor = render(env, new ActorSheetPFCharacter());
+  const [originalLink] = env.links;
+  const item = new ItemSheetPF_Container();
+  const { win } = itemWindow();
+  env.events.get("renderItemSheet")(item, [win]);
+  assert.equal(win.hasAttribute("data-pf1-ru-item-layout"), true);
+  assert.equal(win.hasAttribute(marker), false);
+  assert.deepEqual([...env.links], [originalLink]);
+  assert.equal(actor.hasAttribute(marker), true);
+  env.events.get("closeItemSheet")(item);
+  assert.equal(win.hasAttribute("data-pf1-ru-item-layout"), false);
+  assert.deepEqual([...env.links], [originalLink]);
+
+  const subclass = new (class CustomSheet extends ItemSheetPF {})();
+  const customTemplate = new ItemSheetPF();
+  customTemplate.template = "modules/other/custom.hbs";
+  for (const sheet of [subclass, customTemplate]) {
+    const example = itemWindow();
+    env.events.get("renderItemSheet")(sheet, [example.win]);
+    assert.equal(example.win.hasAttribute("data-pf1-ru-item-layout"), false);
+    assert.equal(example.period.textContent, "Неограниченная");
+  }
+  const noNotes = itemWindow({ notes: false });
+  env.events.get("renderItemSheet")(new ItemSheetPF(), [noNotes.win]);
+  assert.equal(noNotes.win.hasAttribute("data-pf1-ru-item-layout"), false);
+  assert.equal(noNotes.period.textContent, "Неограниченно");
+});
+
+test("both PF1 target dictionaries relabel only the skill group and keep every target ID and item", () => {
+  const env = environment();
+  const base = [
+    { key: "skills", label: "PF1.Skills", items: [{ key: "skillAbility.dex" }] },
+    { key: "skill", label: "PF1.BuffTarSpecificSkill", items: [{ key: "skill.crf.art" }] }
+  ];
+  assert.equal(env.targetsWrapper(() => base), base);
+  env.events.get("i18nInit")();
+  const options = { actor: {}, item: {} };
+  for (const type of ["buffs", "contextNotes"]) {
+    const groups = env.targetsWrapper((...args) => {
+      assert.deepEqual(args, [type, options]);
+      return base;
+    }, type, options);
+    assert.equal(groups[0].label, "Группа навыков");
+    assert.equal(groups[0].key, "skills");
+    assert.equal(groups[0].items, base[0].items);
+    assert.equal(groups[1], base[1]);
+    assert.equal(base[0].label, "PF1.Skills");
+  }
+  env.game.i18n.lang = "en";
+  assert.equal(env.targetsWrapper(() => base), base);
+  env.game.i18n.lang = "ru";
+  env.module.active = false;
+  assert.equal(env.targetsWrapper(() => base), base);
+});
+
+test("the skill and context-note layout styles use separate full-sheet selectors and adaptive widths", () => {
+  const css = readFileSync(new URL("../styles/actor-sheet-ru.css", import.meta.url), "utf8");
+  assert.match(css, /\.pf1\.sheet\.actor\[data-pf1-ru-layout\] \.tab\.skills > \.skillset-body > \.tab\[data-group="skillset"\]\s+> \.skills-list > li\.skill \{\s+grid-template-columns: minmax\(0, 1fr\) 24px 3em repeat\(2, 4em\) 5\.5em repeat\(2, 4em\) 40px;/);
+  assert.match(css, /\.pf1\.sheet\.item\[data-pf1-ru-item-layout\] \.tab\.changes > \.contextnotes-list\s+:is\(li\.item-list-header, \.context-notes > li\.context-note\) > \.item-target \{\s+flex: 0 0 clamp\(124px, 42cqi, 272px\);/);
+  assert.match(css, /\.pf1\.sheet\.item\[data-pf1-ru-item-layout\][^{]*> \.context-note-target \{[^}]*white-space: normal;/);
 });

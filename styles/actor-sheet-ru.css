@@ -175,3 +175,64 @@
   > li.item[data-item-id]:not(:has(> .item-controls)) > .spell-school {
   margin-inline-end: var(--pf1-ru-spell-controls);
 }
+
+/* Keep the stock skill grid, with room for the localized armor penalty and its checkbox. */
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.skills > .skillset-body > .tab[data-group="skillset"]
+  > .skills-list > li.skill {
+  grid-template-columns: minmax(0, 1fr) 24px 3em repeat(2, 4em) 5.5em repeat(2, 4em) 40px;
+  height: auto;
+  min-block-size: 2em;
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.skills > .skillset-body > .tab[data-group="skillset"]
+  > .skills-list > li.skill > .skill-name {
+  min-inline-size: 0;
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.skills > .skillset-body > .tab[data-group="skillset"]
+  > .skills-list > li.skill > .skill-name > h4 {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: normal;
+}
+
+/* Item sheets have a separate marker and keep both context-note columns responsive. */
+.pf1.sheet.item[data-pf1-ru-item-layout] .tab.changes > .contextnotes-list {
+  container-type: inline-size;
+  inline-size: 100%;
+}
+
+.pf1.sheet.item[data-pf1-ru-item-layout] .tab.changes > .contextnotes-list > li.item-list-header {
+  column-gap: 0;
+}
+
+.pf1.sheet.item[data-pf1-ru-item-layout] .tab.changes > .contextnotes-list
+  > li.item-list-header:not(:has(> .controls))::after {
+  content: "";
+  flex: 0 0 1.5rem;
+}
+
+.pf1.sheet.item[data-pf1-ru-item-layout] .tab.changes > .contextnotes-list
+  :is(li.item-list-header, .context-notes > li.context-note) > .item-target {
+  flex: 0 0 clamp(124px, 42cqi, 272px);
+}
+
+.pf1.sheet.item[data-pf1-ru-item-layout] .tab.changes > .contextnotes-list
+  > .context-notes > li.context-note > .item-target > .context-note-target {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  height: auto;
+  min-block-size: 24px;
+  padding: 3px 4px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: normal;
+  align-content: center;
+}
+
+.pf1.sheet.item[data-pf1-ru-item-layout] .tab.changes > .contextnotes-list
+  > .context-notes > li.context-note > .item-name,
+.pf1.sheet.item[data-pf1-ru-item-layout] .tab.changes > .contextnotes-list
+  > .context-notes > li.context-note > .item-name > textarea {
+  min-inline-size: 0;
+}
