@@ -804,3 +804,8 @@ Reach вне дерева, Medium, Age Category, Adult, Auras, Humanoid, Negativ
 [task44-family-dr]: https://pathfinder.family/bestiary/appendix/universalMonsterRules?scroll=damageReduction
 [task44-family-er]: https://pathfinder.family/bestiary/appendix/universalMonsterRules?scroll=resistance
 [task44-material-magic]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/registry/materials.mjs#L1243-1255
+
+
+## Исправления редакторов после 0.1.11 — задание №49
+
+Пользователь предварительно проверил основную форму, операторы, проверенные режимы формул, приоритеты, деревья, флаги, примечания, защиты и всплывающий текст. Для длительности и лимитов, двух групп навыков, УЗ школ, пустого источника и добавления записи действуют точечные решения. Форма примечаний перераспределяет ширину между целью и текстом. Подпись «No Actions» найдена в `LittleHelper.Missing.Actions`, её одноимённый вариант в подсказках — в `LittleHelper.Warning.NoActions`. Кнопка Global Damage Settings остаётся в очереди Automate Damage. [Ключи и источники](post-release-0111.md#реализованные-подписи) · [Вёрстка](actor-sheet-layout.md#навыки-и-ситуативные-примечания--задание-49) · [Результаты пользователя](../manual-testing.md#результаты-проверки-0111--задание-49).

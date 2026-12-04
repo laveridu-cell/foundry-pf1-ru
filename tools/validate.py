@@ -7,6 +7,10 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 IGNORED = {".git", "node_modules", "dist", "__pycache__"}
 ENTRY_NAME_FORMAT = "Русское название (English Name)"
+CONTEXT_LABELS = {
+    "PF1RU.LimitedUses.Unlimited": "PF1.Unlimited",
+    "PF1RU.ChangeTargets.SkillGroup": "PF1.Skills",
+}
 
 
 def require(condition, message):
@@ -112,10 +116,14 @@ def validate(tag=None):
             require(entry.get("module"), f"Укажите ID дополнительного модуля: {path}")
         data = flatten(read_json(local_file(path)))
         for key, value in data.items():
-            require(key in originals, f"Ключ {key} не подтверждён в tests/fixtures/upstream-keys.json")
-            require(placeholders(value) == placeholders(originals[key]), f"Изменены подстановки: {key}")
+            source_key = CONTEXT_LABELS.get(key, key)
+            require(source_key in originals, f"Ключ {key} не подтверждён в tests/fixtures/upstream-keys.json")
+            if key in CONTEXT_LABELS:
+                require(path == "lang/system/pf1.json", f"Контекстная подпись вне системного слоя: {key}")
+            require(placeholders(value) == placeholders(originals[source_key]), f"Изменены подстановки: {key}")
         registered.add(path)
         final_translations.update(data)
+    require(CONTEXT_LABELS.keys() <= final_translations.keys(), "Отсутствуют контекстные подписи PF1RU")
     actual = {str(p.relative_to(ROOT)) for p in (ROOT / "lang").rglob("*.json")}
     require(actual == registered, "Все JSON-файлы lang/ должны быть зарегистрированы в манифесте")
 
@@ -159,7 +167,9 @@ def validate(tag=None):
             suffix = f" ({original})"
             require(name.endswith(suffix) and re.search(r"[А-Яа-яЁё]", name.removesuffix(suffix)),
                     f"Ожидается {ENTRY_NAME_FORMAT}: {original}")
-    print(f"OK: {len(paths)} JSON, {len(languages)} файлов локализации, {len(final_translations)} реальных ключей")
+    upstream_count = len(final_translations) - len(CONTEXT_LABELS)
+    print(f"OK: {len(paths)} JSON, {len(languages)} файлов локализации, "
+          f"{upstream_count} исходных и {len(CONTEXT_LABELS)} контекстных ключей")
     return manifest
 
 

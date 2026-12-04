@@ -1140,7 +1140,6 @@ const preservedSkillAbilityLabels = {
   SkillKHi: "Знание (История)",
   CS: "К",
   CSTooltip: "Классовый навык",
-  ACP: "Штр",
   ACPLong: "Штраф за доспехи",
   ACPTooltip: "Штраф за доспехи",
   MaxDexShort: "Макс. Лвк",
@@ -1206,6 +1205,7 @@ test("skill and ability overlays format names and keep the shared roll dialog, P
   for (const [key, value] of Object.entries(preservedSkillAbilityLabels)) {
     assert.equal(dictionary.PF1[key], value, key);
   }
+  assert.equal(dictionary.PF1.ACP, "Штраф");
 
   const format = (key, substitutions) => atPath(dictionary, key)
     .replace(/\{([^}]+)\}/gu, (_, name) => substitutions[name]);
@@ -1432,11 +1432,7 @@ test("buff category choices and reviewed captions localize while related labels 
     "PF1.ACFlatFooted": "Врасплох",
     "PF1.SpellDescriptors.fear": "fear",
     "PF1.Activation.round.Plural": "Rounds",
-    "PF1.Time.Period.round.Short": "rnds",
     "PF1.Materials.Types.mithral": "Mithral",
-    "PF1.Movement.Mode.burrow": "Burrow",
-    "PF1.Movement.Mode.fly": "Fly",
-    "PF1.Movement.Mode.swim": "Swim",
     "PF1.SkillSwm": "Плавание"
   };
   for (const [key, value] of Object.entries(preserved)) setPath(dictionary, key, value);
@@ -1448,6 +1444,10 @@ test("buff category choices and reviewed captions localize while related labels 
   }]));
   assert.deepEqual(dictionary.PF1.Subtypes.Item.buff, expected);
   assert.equal(dictionary.PF1.Time.Period.round.Label, "Раунд(ов)");
+  assert.equal(dictionary.PF1.Time.Period.round.Short, "Раунд(ов)");
+  assert.equal(dictionary.PF1.Movement.Mode.burrow, "Рытьё");
+  assert.equal(dictionary.PF1.Movement.Mode.fly, "Полёт");
+  assert.equal(dictionary.PF1.Movement.Mode.swim, "Плавание");
   assert.equal(dictionary.PF1.ContextNotes, "Ситуативные примечания");
   assert.equal(dictionary.PF1.Condition.flatFooted, "Застигнут врасплох");
   assert.equal(dictionary.PF1.Condition.fear, "Ужас");
@@ -1600,7 +1600,6 @@ test("effect editor captions preserve shared labels and match the operator and p
   const preserved = {
     "PF1.Value": "Стоимость",
     "PF1.Unlimited": "Неограниченная",
-    "PF1.Infinite": "Infinite",
     "PF1.Application.ChangeEditor.AddChange": "Add Change",
     "PF1.Proficiency.Weapon.simple": "Simple Weapons",
     "PF1.Proficiency.Armor.light": "Light Armor",
@@ -1620,9 +1619,12 @@ test("effect editor captions preserve shared labels and match the operator and p
   assert.deepEqual(operators, [["add", "Добавить", "Добавить"], ["set", "Заменить", "Заменить"]]);
   assert.deepEqual(dictionary.PF1.ChangePriority, { Early: "Высокий", Normal: "Обычный", Late: "Низкий" });
   assert.equal(`${dictionary.PF1.Application.ChangeEditor.AsType} ${dictionary.PF1.ModifierType.enhancement}`, "Тип: Усиление");
-  const options = Object.fromEntries(periodIds.map((id) => [id, id ? dictionary.PF1.LimitedUses.Periods[id] : dictionary.PF1.Unlimited]));
+  assert.equal(dictionary.PF1.Infinite, "Бессрочно");
+  const options = Object.fromEntries(periodIds.map((id) => [
+    id, id ? dictionary.PF1.LimitedUses.Periods[id] : dictionary.PF1RU.LimitedUses.Unlimited
+  ]));
   assert.deepEqual(options, {
-    "": "Неограниченная",
+    "": "Неограниченно",
     single: "Однократно",
     round: "В раунд",
     minute: "В минуту",
@@ -1632,6 +1634,46 @@ test("effect editor captions preserve shared labels and match the operator and p
     charges: "Заряды"
   });
   for (const [key, label] of Object.entries(preserved)) assert.equal(atPath(dictionary, key), label, key);
+});
+
+test("post-release captions use the existing PF1 keys and leave related full labels and other modules alone", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const preserved = {
+    "PF1.Time.Period.turn.Label": "Turn",
+    "PF1.Time.Period.minute.Label": "Minutes",
+    "PF1.Time.Period.hour.Label": "Hours",
+    "PF1.Unlimited": "Неограниченная",
+    "PF1.Skills": "Навыки",
+    "PF1.ACPLong": "Штраф за доспехи",
+    "PF1.ACPTooltip": "Штраф за доспехи",
+    "PF1.Sense.blindsense": "Blindsense",
+    "LittleHelper.Missing.Actions": "No Actions"
+  };
+  for (const [key, label] of Object.entries(preserved)) setPath(dictionary, key, label);
+
+  await applyTranslations(env);
+
+  const expected = {
+    "PF1.AddEntry": "Добавить запись",
+    "PF1.CasterLevelAbbr": "УЗ",
+    "PF1.ContentSource.Missing": "Нет сведений об источнике",
+    "PF1.Time.Period.turn.Short": "Ход",
+    "PF1.Time.Period.round.Short": "Раунд(ов)",
+    "PF1.Time.Period.minute.Short": "Минут",
+    "PF1.Time.Period.hour.Short": "Часов",
+    "PF1.Movement.Speed": "Скорость",
+    "PF1.ACP": "Штраф",
+    "PF1.Sense.darkvision": "Ночное зрение",
+    "PF1RU.ChangeTargets.SkillGroup": "Группа навыков",
+    "PF1RU.LimitedUses.Unlimited": "Неограниченно"
+  };
+  for (const [key, label] of Object.entries({ ...preserved, ...expected })) {
+    assert.equal(atPath(dictionary, key), label, key);
+  }
+  assert.deepEqual(dictionary.PF1.Movement.Mode, {
+    land: "Наземная", climb: "Лазание", swim: "Плавание", burrow: "Рытьё", fly: "Полёт"
+  });
 });
 
 const changeTargetLabels = {
@@ -1667,7 +1709,7 @@ const changeTargetLabels = {
     "PF1.BuffTarAllDamageRolls": "Все броски урона",
     "PF1.BuffTarMeleeAttack": "Броски атак в ближнем бою",
     "PF1.BuffTarRangedAttack": "Броски дистанционных атак",
-    "PF1.BuffTarSpecificSkill": "Определённый навык",
+    "PF1.BuffTarSpecificSkill": "Навык",
     "PF1.BuffTarAllSpeeds": "Все скорости",
     "PF1.AttackRollPlural": "Броски атаки",
     "PF1.WeaponDamage": "Урон оружием",
@@ -1725,7 +1767,7 @@ test("change target and flag captions match all 38 approvals in their assigned l
     ["Darkvision", "Ночное зрение"],
     ["See in Darkness", "Темновидение"]
   ]) {
-    const term = glossary.terms.find((row) => row.en === en && !row.key);
+    const term = glossary.terms.find((row) => row.en === en);
     assert.equal(term?.ru, ru);
     assert.equal(term?.approvedBy, "user");
   }
@@ -1736,7 +1778,6 @@ test("shared attack notes and flags resolve by their existing PF1 IDs without ch
   const dictionary = env.game.i18n.translations;
   const preserved = {
     ...changeTargetLabels.preserved,
-    "PF1.Sense.darkvision": "Darkvision",
     "PF1.Sense.seeInDark": "See in darkness",
     "PF1.Sense.lowlight": "Low-light",
     "PF1.Sense.seeInvis": "See Invisibility",
@@ -1754,6 +1795,7 @@ test("shared attack notes and flags resolve by their existing PF1 IDs without ch
   await applyTranslations(env);
 
   for (const [key, label] of Object.entries(preserved)) assert.equal(atPath(dictionary, key), label, key);
+  assert.equal(dictionary.PF1.Sense.darkvision, "Ночное зрение");
   for (const [key, label] of Object.entries({ ...changeTargetLabels.system, ...changeTargetLabels.overrides })) {
     assert.equal(atPath(dictionary, key), label, key);
   }

@@ -1,23 +1,39 @@
 import { MODULE_ID } from "./localization.mjs";
 
-const MARKER = "data-pf1-ru-layout";
-const WINDOW_SELECTOR = ".pf1.sheet.actor";
+const ACTOR_MARKER = "data-pf1-ru-layout";
+const ITEM_MARKER = "data-pf1-ru-item-layout";
+const ACTOR_WINDOW = ".pf1.sheet.actor";
+const ITEM_WINDOW = ".pf1.sheet.item";
+const ACTION_WINDOW = ".pf1.sheet.item-action";
+const ACTION_TEMPLATE = "systems/pf1/templates/apps/item-action.hbs";
+const UNLIMITED_USES = "PF1RU.LimitedUses.Unlimited";
 const CSS_PATH = `modules/${MODULE_ID}/styles/actor-sheet-ru.css`;
 const TEMPLATES = {
   ActorSheetPFCharacter: "systems/pf1/templates/actors/character-sheet.hbs",
   ActorSheetPFNPC: "systems/pf1/templates/actors/npc-sheet.hbs"
 };
 
-export function installActorSheetLayout({ game, hooks, utils, wrapper, getActorSheets, document }) {
+function sheetRoot(sheet, html, selector) {
+  const pending = html?.[0];
+  if (pending?.matches?.(selector)) return pending;
+  const root = sheet.element?.[0];
+  if (root?.matches?.(selector)) return root;
+}
+
+export function installActorSheetLayout({
+  game, hooks, utils, wrapper, getActorSheets, getItemSheets, getActionSheet, document
+}) {
   const isActive = () => game.system.id === "pf1" && game.modules.get(MODULE_ID)?.active;
   if (!isActive()) return;
 
   const roots = new Map();
+  const usageForms = new Map();
   let localeReady = false;
   let stylesheet;
+  const isRussian = () => localeReady && isActive() && game.i18n.lang === "ru";
 
   function refresh() {
-    const enabled = localeReady && isActive() && game.i18n.lang === "ru";
+    const enabled = isRussian();
     if (enabled && roots.size) {
       if (!stylesheet) {
         stylesheet = document.createElement("link");
@@ -30,30 +46,70 @@ export function installActorSheetLayout({ game, hooks, utils, wrapper, getActorS
       stylesheet = undefined;
     }
 
-    for (const root of roots.values()) root.toggleAttribute(MARKER, enabled);
+    for (const { root, marker } of roots.values()) root.toggleAttribute(marker, enabled);
+
+    for (const form of usageForms.values()) {
+      if (!enabled && !form.localized) continue;
+      if (form.period) {
+        form.period.textContent = game.i18n.localize(enabled ? UNLIMITED_USES : "PF1.Unlimited");
+      }
+      if (form.maximum) {
+        form.maximum.placeholder = game.i18n.localize(enabled ? UNLIMITED_USES : "PF1.Infinite");
+      }
+      form.localized = enabled;
+    }
+  }
+
+  function trackRoot(sheet, root, marker) {
+    const previous = roots.get(sheet);
+    if (previous && previous.root !== root) previous.root.removeAttribute(previous.marker);
+    if (root) roots.set(sheet, { root, marker });
+    else roots.delete(sheet);
+  }
+
+  function trackUsage(sheet, root, periodName, maximumName) {
+    const period = root?.querySelector(`select[name="${periodName}"] > option[value=""]`);
+    const maximum = maximumName && root?.querySelector(`input[name="${maximumName}"]`);
+    if (period || maximum) {
+      const previous = usageForms.get(sheet);
+      const localized = previous?.localized && previous.period === period && previous.maximum === maximum;
+      usageForms.set(sheet, { period, maximum, localized });
+    } else usageForms.delete(sheet);
   }
 
   hooks.on("renderActorSheet", (sheet, html) => {
-    const previousRoot = roots.get(sheet);
-    const pending = html?.[0];
-    const root = pending?.matches?.(WINDOW_SELECTOR) ? pending : sheet.element?.[0];
     const classes = getActorSheets();
     const fullSheet = Object.entries(TEMPLATES).some(([name, template]) =>
       sheet.constructor === classes?.[name] && sheet.template === template
     );
-
-    if (previousRoot && (previousRoot !== root || !fullSheet)) previousRoot.removeAttribute(MARKER);
-    if (fullSheet && root?.matches?.(WINDOW_SELECTOR)) roots.set(sheet, root);
-    else roots.delete(sheet);
-
+    trackRoot(sheet, fullSheet ? sheetRoot(sheet, html, ACTOR_WINDOW) : undefined, ACTOR_MARKER);
     refresh();
   });
 
-  hooks.on("closeActorSheet", (sheet) => {
-    roots.get(sheet)?.removeAttribute(MARKER);
-    roots.delete(sheet);
+  hooks.on("renderItemSheet", (sheet, html) => {
+    const classes = getItemSheets();
+    const stockClass = [classes?.ItemSheetPF, classes?.ItemSheetPF_Container].includes(sheet.constructor);
+    const stockTemplate = `systems/pf1/templates/items/${sheet.item?.type}.hbs`;
+    const root = stockClass && sheet.template === stockTemplate ? sheetRoot(sheet, html, ITEM_WINDOW) : undefined;
+    trackRoot(sheet, root?.querySelector(".tab.changes > .contextnotes-list") ? root : undefined, ITEM_MARKER);
+    trackUsage(sheet, root, "system.uses.per", "system.uses.maxFormula");
     refresh();
   });
+
+  hooks.on("renderItemActionSheet", (sheet, html) => {
+    const root = sheet.constructor === getActionSheet() && sheet.template === ACTION_TEMPLATE ?
+      sheetRoot(sheet, html, ACTION_WINDOW) : undefined;
+    trackUsage(sheet, root, "uses.self.per");
+    refresh();
+  });
+
+  for (const name of ["ActorSheet", "ItemSheet", "ItemActionSheet"]) {
+    hooks.on(`close${name}`, (sheet) => {
+      trackRoot(sheet);
+      usageForms.delete(sheet);
+      refresh();
+    });
+  }
 
   hooks.once("i18nInit", () => {
     localeReady = true;
@@ -66,5 +122,13 @@ export function installActorSheetLayout({ game, hooks, utils, wrapper, getActorS
     const result = await wrapped(...args);
     if (this === game.i18n) refresh();
     return result;
+  }, "WRAPPER");
+
+  // Both PF1 target pickers use this dictionary. Keep the original groups and item IDs.
+  wrapper.register(MODULE_ID, "pf1.utils.internal.getBuffTargetDictionary", function (wrapped, ...args) {
+    const categories = wrapped(...args);
+    if (!isRussian()) return categories;
+    return categories.map((category) => category.key === "skills" ?
+      { ...category, label: game.i18n.localize("PF1RU.ChangeTargets.SkillGroup") } : category);
   }, "WRAPPER");
 }
