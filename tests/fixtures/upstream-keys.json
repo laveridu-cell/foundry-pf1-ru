@@ -437,7 +437,27 @@
       "PF1.CheckFlags": "Flags",
       "PF1.MeleeSpell": "Melee Spell",
       "PF1.RangedWeapon": "Ranged Weapon",
-      "PF1.RangedSpell": "Ranged Spell"
+      "PF1.RangedSpell": "Ranged Spell",
+      "PF1.Application.DamageResistanceSelector.DRTitle": "Damage Reduction Selection",
+      "PF1.Application.DamageResistanceSelector.ERTitle": "Energy Resistance Selection",
+      "PF1.Application.DamageResistanceSelector.DamageAmount": "Amount",
+      "PF1.Application.DamageResistanceSelector.Bypassed": "Bypassed by",
+      "PF1.Application.DamageResistanceSelector.Resisted": "Against",
+      "PF1.Application.DamageResistanceSelector.CombinationType": "Operator",
+      "PF1.Application.DamageResistanceSelector.CombinationOr": "or",
+      "PF1.Application.DamageResistanceSelector.CombinationAnd": "and",
+      "PF1.Application.DamageResistanceSelector.CombinationFormattedOr": "{type1} or {type2}",
+      "PF1.Application.DamageResistanceSelector.CombinationFormattedAnd": "{type1} and {type2}",
+      "PF1.ActiveFeedback.Deltas.Health": "{value} Hit Points",
+      "PF1.ActiveFeedback.Deltas.Nonlethal": "{value} Nonlethal",
+      "PF1.ActiveFeedback.Deltas.TempHP": "{value} Temp. HP",
+      "PF1.ActiveFeedback.Deltas.Wounds": "{value} Wounds",
+      "PF1.ActiveFeedback.Deltas.Vigor": "{value} Vigor",
+      "PF1.ActiveFeedback.Deltas.TempVigor": "{value} Temp. Vigor",
+      "PF1.ActiveFeedback.Deltas.AbilityDrain": "{value} {ability} Drain",
+      "PF1.ActiveFeedback.Deltas.AbilityDamage": "{value} {ability} Damage",
+      "PF1.ActiveFeedback.Deltas.AbilityPenalty": "{value} {ability} Penalty",
+      "PF1.ActiveFeedback.Deltas.NegativeLevel": "{value} Negative Level"
     }
   },
   "babele": {
