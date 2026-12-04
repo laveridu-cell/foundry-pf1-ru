@@ -1,8 +1,13 @@
+import { installActorSheetLayout } from "./actor-sheet-layout.mjs";
 import { installLocalization, registerCompendiums } from "./localization.mjs";
 
 Hooks.once("init", () => {
   if (game.system.id !== "pf1") return;
   installLocalization({ game, utils: foundry.utils, wrapper: globalThis.libWrapper });
+  installActorSheetLayout({
+    game, hooks: Hooks, utils: foundry.utils, wrapper: globalThis.libWrapper,
+    getActorSheets: () => globalThis.pf1?.applications?.actor, document: globalThis.document
+  });
 });
 
 // Babele emits this during its init hook, before it reads packs on ready.

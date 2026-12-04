@@ -170,6 +170,25 @@ class ReleaseTests(unittest.TestCase):
             bundle.write(self.root / "docs/system-issues.md", "docs/system-issues.md")
         self.run_tool("check_release.py", success=False)
 
+    def test_sheet_layout_is_distributed_with_only_the_required_stylesheet(self):
+        extra_style = self.root / "styles/example.css"
+        extra_style.write_text("/* local development only */")
+        self.run_tool("package.py")
+        archive = self.root / "dist/foundry-pf1-ru.zip"
+        with ZipFile(archive) as bundle:
+            names = bundle.namelist()
+            self.assertEqual([name for name in names if name.startswith("styles/")], ["styles/actor-sheet-ru.css"])
+            self.assertIn("scripts/actor-sheet-layout.mjs", names)
+            self.assertIn(b'from "./actor-sheet-layout.mjs"', bundle.read("scripts/module.mjs"))
+        for path in ("styles/actor-sheet-ru.css", "scripts/actor-sheet-layout.mjs"):
+            with self.subTest(path=path):
+                source = self.root / path
+                original = source.read_bytes()
+                source.unlink()
+                self.run_tool("check_release.py", success=False)
+                self.run_tool("package.py", success=False)
+                source.write_bytes(original)
+
 
 if __name__ == "__main__":
     unittest.main()

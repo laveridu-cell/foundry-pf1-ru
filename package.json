@@ -7,7 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "check": "python3 tools/validate.py && node --check scripts/module.mjs && node --check scripts/localization.mjs",
+    "check": "python3 tools/validate.py && node --check scripts/module.mjs && node --check scripts/localization.mjs && node --check scripts/actor-sheet-layout.mjs",
     "test": "node --test tests/*.test.mjs && python3 -m unittest discover -s tests -p 'test_*.py'",
     "build": "python3 tools/package.py",
     "bump": "python3 tools/bump_version.py",
