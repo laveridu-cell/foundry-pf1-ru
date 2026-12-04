@@ -1602,8 +1602,6 @@ test("effect editor captions preserve shared labels and match the operator and p
     "PF1.Unlimited": "Неограниченная",
     "PF1.Infinite": "Infinite",
     "PF1.Application.ChangeEditor.AddChange": "Add Change",
-    "PF1.Application.DamageResistanceSelector.DRTitle": "Damage Reduction Selection",
-    "PF1.ActiveFeedback.Deltas.Health": "{value} Hit Points",
     "PF1.Proficiency.Weapon.simple": "Simple Weapons",
     "PF1.Proficiency.Armor.light": "Light Armor",
     "PF1.Time.Format": "{value} {unit}"
@@ -1785,6 +1783,90 @@ test("shared attack notes and flags resolve by their existing PF1 IDs without ch
   assert.equal(dictionary.PF1.BuffTarUntrainedSkills, "Неизученные навыки");
   assert.equal(dictionary.PF1.ContextNotes, "Ситуативные примечания");
   assert.equal(dictionary.PF1.Application.ChangeEditor.Operator.Set, "Заменить");
+});
+
+test("damage resistance selectors keep the operator labels and both formatted conditions", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
+  const originals = "PF1.Application.DamageResistanceSelector";
+  const expected = {
+    DRTitle: "Настройка снижения урона",
+    ERTitle: "Настройка устойчивости к энергии",
+    DamageAmount: "Величина",
+    Bypassed: "Преодолевается",
+    Resisted: "Против",
+    CombinationType: "Оператор",
+    CombinationOr: "или",
+    CombinationAnd: "и",
+    CombinationFormattedOr: "{type1} или {type2}",
+    CombinationFormattedAnd: "{type1} и {type2}"
+  };
+  for (const key of Object.keys(expected)) setPath(dictionary, `${originals}.${key}`, fixtures.pf1.keys[`${originals}.${key}`]);
+  dictionary.PF1.Materials = { Types: { silver: "Silver", magic: "Magic", adamantine: "Adamantine" } };
+  await applyTranslations(env);
+
+  assert.deepEqual(atPath(system, originals), expected);
+  const labels = atPath(dictionary, originals);
+  assert.deepEqual(labels, expected);
+  for (const key of Object.keys(expected)) {
+    assert.deepEqual(labels[key].match(/\{\w+\}/g), fixtures.pf1.keys[`${originals}.${key}`].match(/\{\w+\}/g), key);
+  }
+  // The selector uses boolean keys, and PF1's formatter receives registry labels as arguments.
+  const options = { true: labels.CombinationOr, false: labels.CombinationAnd };
+  assert.deepEqual(options, { true: "или", false: "и" });
+  const forms = { true: labels.CombinationFormattedOr, false: labels.CombinationFormattedAnd };
+  const condition = (operator) => forms[operator].replace("{type1}", dictionary.PF1.Materials.Types.silver)
+    .replace("{type2}", dictionary.PF1.Materials.Types.magic);
+  assert.equal(condition(true), "Silver или Magic");
+  assert.equal(condition(false), "Silver и Magic");
+  assert.equal(dictionary.PF1.Materials.Types.adamantine, "Adamantine");
+  assert.equal(dictionary.PF1.DamageTypes.fire.Label, "Огонь");
+});
+
+test("scrolling feedback keeps signed amounts and names of abilities in the supplied form", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
+  const originals = "PF1.ActiveFeedback.Deltas";
+  const expected = {
+    Health: "{value} ПЗ",
+    Nonlethal: "{value} нелетального урона",
+    TempHP: "{value} врем. ПЗ",
+    Wounds: "{value} пунктов ран",
+    Vigor: "{value} энергии",
+    TempVigor: "{value} врем. энергии",
+    AbilityDrain: "{value} ({ability}, потеря)",
+    AbilityDamage: "{value} ({ability}, урон)",
+    AbilityPenalty: "{value} ({ability}, штраф)",
+    NegativeLevel: "{value} (отрицательные уровни)"
+  };
+  for (const key of Object.keys(expected)) setPath(dictionary, `${originals}.${key}`, fixtures.pf1.keys[`${originals}.${key}`]);
+  Object.assign(dictionary.PF1, { Wounds: "Wounds", Vigor: "Vigor" });
+  await applyTranslations(env);
+
+  assert.deepEqual(atPath(system, originals), expected);
+  const labels = atPath(dictionary, originals);
+  assert.deepEqual(labels, expected);
+  for (const key of Object.keys(expected)) {
+    assert.deepEqual(labels[key].match(/\{\w+\}/g), fixtures.pf1.keys[`${originals}.${key}`].match(/\{\w+\}/g), key);
+  }
+  const formatDelta = new Intl.NumberFormat("ru", { signDisplay: "always" }).format;
+  const render = (key, delta) => labels[key].replace("{value}", formatDelta(delta))
+    .replace("{ability}", dictionary.PF1.AbilityCon);
+  assert.equal(render("Health", -2), "-2 ПЗ");
+  assert.equal(render("Nonlethal", 2), "+2 нелетального урона");
+  assert.equal(render("AbilityDamage", 2), "+2 (Выносливость, урон)");
+  assert.equal(render("AbilityDrain", -1), "-1 (Выносливость, потеря)");
+  assert.equal(render("AbilityPenalty", 1), "+1 (Выносливость, штраф)");
+  assert.equal(render("NegativeLevel", -1), "-1 (отрицательные уровни)");
+  assert.deepEqual([1, 2, 5].map((delta) => render("Wounds", delta)), [
+    "+1 пунктов ран", "+2 пунктов ран", "+5 пунктов ран"
+  ]);
+  assert.equal(dictionary.PF1.Wounds, "Wounds");
+  assert.equal(dictionary.PF1.Vigor, "Vigor");
 });
 
 test("English and other systems receive no overlay requests", async () => {

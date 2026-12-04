@@ -176,6 +176,18 @@
         "NoCustomEntries": "Нет пользовательских записей.",
         "CustomPlaceholder": "Добавить свою запись",
         "CustomHint": "Добавляйте записи клавишей Enter или точкой с запятой (;). Двойное нажатие Backspace в пустом поле удаляет последнюю запись."
+      },
+      "DamageResistanceSelector": {
+        "DRTitle": "Настройка снижения урона",
+        "ERTitle": "Настройка устойчивости к энергии",
+        "DamageAmount": "Величина",
+        "Bypassed": "Преодолевается",
+        "Resisted": "Против",
+        "CombinationType": "Оператор",
+        "CombinationOr": "или",
+        "CombinationAnd": "и",
+        "CombinationFormattedOr": "{type1} или {type2}",
+        "CombinationFormattedAnd": "{type1} и {type2}"
       }
     },
     "LevelUp": {
@@ -546,6 +558,20 @@
       "LowLightVision": "Сумеречное зрение",
       "SeeInvisibility": "Видение невидимого",
       "SeeInDarkness": "Темновидение"
+    },
+    "ActiveFeedback": {
+      "Deltas": {
+        "Health": "{value} ПЗ",
+        "Nonlethal": "{value} нелетального урона",
+        "TempHP": "{value} врем. ПЗ",
+        "Wounds": "{value} пунктов ран",
+        "Vigor": "{value} энергии",
+        "TempVigor": "{value} врем. энергии",
+        "AbilityDrain": "{value} ({ability}, потеря)",
+        "AbilityDamage": "{value} ({ability}, урон)",
+        "AbilityPenalty": "{value} ({ability}, штраф)",
+        "NegativeLevel": "{value} (отрицательные уровни)"
+      }
     }
   },
   "EFFECT": {
