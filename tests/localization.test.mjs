@@ -1602,8 +1602,6 @@ test("effect editor captions preserve shared labels and match the operator and p
     "PF1.Unlimited": "Неограниченная",
     "PF1.Infinite": "Infinite",
     "PF1.Application.ChangeEditor.AddChange": "Add Change",
-    "PF1.BuffTarSpellEffect": "Spell Effect",
-    "PF1.ChangeFlags.SeeInDarkness": "See in darkness",
     "PF1.Application.DamageResistanceSelector.DRTitle": "Damage Reduction Selection",
     "PF1.ActiveFeedback.Deltas.Health": "{value} Hit Points",
     "PF1.Proficiency.Weapon.simple": "Simple Weapons",
@@ -1636,6 +1634,157 @@ test("effect editor captions preserve shared labels and match the operator and p
     charges: "Заряды"
   });
   for (const [key, label] of Object.entries(preserved)) assert.equal(atPath(dictionary, key), label, key);
+});
+
+const changeTargetLabels = {
+  "system": {
+    "PF1.BuffTarWeaponAttack": "Броски атак оружием",
+    "PF1.BuffTarSpellAttack": "Броски атак заклинаниями",
+    "PF1.BuffTarNaturalAttack": "Броски естественных атак",
+    "PF1.BuffTarThrownAttack": "Броски атак метательным оружием",
+    "PF1.BuffTarReach": "Природная зона досягаемости",
+    "PF1.BuffTarSpellEffect": "Эффект заклинания",
+    "PF1.CriticalHitPlural": "Критические удары",
+    "PF1.MeleeWeaponDamage": "Урон оружием ближнего боя",
+    "PF1.RangedWeaponDamage": "Урон дистанционным оружием",
+    "PF1.ThrownWeaponDamage": "Урон метательным оружием",
+    "PF1.AllRangedDamage": "Весь дистанционный урон",
+    "PF1.AllMeleeDamage": "Весь урон в ближнем бою",
+    "PF1.NaturalAttackDamage": "Урон естественными атаками",
+    "PF1.Defense": "Защита",
+    "PF1.SpellDC": "СЛ заклинаний",
+    "PF1.EnabledCheckFlags": "Активные флаги",
+    "PF1.ChangeFlags.ImmuneToMoraleEffects": "Иммунитет к эффектам боевого духа",
+    "PF1.ChangeFlags.LoseDexToAC": "Потеря бонуса Ловкости к КБ",
+    "PF1.ChangeFlags.NoMediumEncumbrance": "Полная скорость при средней нагрузке",
+    "PF1.ChangeFlags.NoHeavyEncumbrance": "Полная скорость при тяжёлой нагрузке",
+    "PF1.ChangeFlags.MediumArmorFullSpeed": "Полная скорость в средней броне",
+    "PF1.ChangeFlags.HeavyArmorFullSpeed": "Полная скорость в тяжёлой броне",
+    "PF1.ChangeFlags.LowLightVision": "Сумеречное зрение",
+    "PF1.ChangeFlags.SeeInvisibility": "Видение невидимого",
+    "PF1.ChangeFlags.SeeInDarkness": "Темновидение"
+  },
+  "overrides": {
+    "PF1.BuffTarAllAttackRolls": "Все броски атаки",
+    "PF1.BuffTarAllDamageRolls": "Все броски урона",
+    "PF1.BuffTarMeleeAttack": "Броски атак в ближнем бою",
+    "PF1.BuffTarRangedAttack": "Броски дистанционных атак",
+    "PF1.BuffTarSpecificSkill": "Определённый навык",
+    "PF1.BuffTarAllSpeeds": "Все скорости",
+    "PF1.AttackRollPlural": "Броски атаки",
+    "PF1.WeaponDamage": "Урон оружием",
+    "PF1.SpellDamage": "Урон заклинаниями",
+    "PF1.CheckFlags": "Флаги",
+    "PF1.MeleeSpell": "Атака заклинанием в ближнем бою",
+    "PF1.RangedWeapon": "Дистанционное оружие",
+    "PF1.RangedSpell": "Дистанционная атака заклинанием"
+  },
+  "preserved": {
+    "PF1.BuffTarACGeneric": "Общий",
+    "PF1.BuffTarACArmor": "Броня",
+    "PF1.BuffTarACShield": "Щит",
+    "PF1.BuffTarACNatural": "Естественная броня",
+    "PF1.BuffTarACTouch": "Касание",
+    "PF1.BuffTarACFlatFooted": "Врасплох",
+    "PF1.Melee": "Ближний бой",
+    "PF1.MeleeWeapon": "Оружие ближнего боя",
+    "PF1.Ranged": "Дистанционный бой"
+  }
+};
+
+test("change target and flag captions match all 38 approvals in their assigned layers", async () => {
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const glossary = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  const policy = JSON.parse(await readFile(new URL("docs/localization-audit/policy.json", root)));
+  const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
+  const overrides = JSON.parse(await readFile(new URL("lang/overrides/phenomen.json", root)));
+
+  for (const [layer, otherLayer, expected, count] of [
+    [system, overrides, changeTargetLabels.system, 25],
+    [overrides, system, changeTargetLabels.overrides, 13]
+  ]) {
+    assert.equal(Object.keys(expected).length, count);
+    for (const [key, label] of Object.entries(expected)) {
+      assert.equal(atPath(layer, key), label, key);
+      assert.equal(atPath(otherLayer, key), undefined, key);
+      const terms = glossary.terms.filter((term) => term.key === key);
+      assert.equal(terms.length, 1, key);
+      assert.equal(terms[0].en, fixtures.pf1.keys[key], key);
+      assert.equal(terms[0].ru, label, key);
+      assert.equal(terms[0].approvedBy, "user", key);
+      assert.equal(terms[0].status, "approved", key);
+      assert.equal(policy.approved_terms[key], label, key);
+    }
+  }
+
+  for (const [key, label] of Object.entries(changeTargetLabels.preserved)) {
+    assert.equal(atPath(system, key), undefined, key);
+    assert.equal(atPath(overrides, key), undefined, key);
+    assert.equal(policy.approved_terms[key], label, key);
+  }
+  for (const [en, ru] of [
+    ["Low-light Vision", "Сумеречное зрение"],
+    ["Darkvision", "Ночное зрение"],
+    ["See in Darkness", "Темновидение"]
+  ]) {
+    const term = glossary.terms.find((row) => row.en === en && !row.key);
+    assert.equal(term?.ru, ru);
+    assert.equal(term?.approvedBy, "user");
+  }
+});
+
+test("shared attack notes and flags resolve by their existing PF1 IDs without changing adjacent contexts", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const preserved = {
+    ...changeTargetLabels.preserved,
+    "PF1.Sense.darkvision": "Darkvision",
+    "PF1.Sense.seeInDark": "See in darkness",
+    "PF1.Sense.lowlight": "Low-light",
+    "PF1.Sense.seeInvis": "See Invisibility",
+    "PF1.Reach": "Reach",
+    "PF1.SavingThrowPlural": "Испытания",
+    "PF1.Damage": "Урон",
+    "PF1.BuffTarAllSkills": "Все навыки"
+  };
+  for (const [key, label] of Object.entries(preserved)) setPath(dictionary, key, label);
+  setPath(dictionary, "PF1.AttackRollPlural", "Проверки атаки");
+  setPath(dictionary, "PF1.CheckFlags", "Метки");
+  setPath(dictionary, "PF1.MeleeSpell", "Заклинание ближнего боя");
+  setPath(dictionary, "PF1.RangedSpell", "Заклинание дистанционного боя");
+
+  await applyTranslations(env);
+
+  for (const [key, label] of Object.entries(preserved)) assert.equal(atPath(dictionary, key), label, key);
+  for (const [key, label] of Object.entries({ ...changeTargetLabels.system, ...changeTargetLabels.overrides })) {
+    assert.equal(atPath(dictionary, key), label, key);
+  }
+  const lookup = (entries) => entries.map(([id, key]) => [id, atPath(dictionary, `PF1.${key}`)]);
+  // IDs from the PF1 11.11 configuration. Resolve captions without remapping keys or conflating scopes.
+  assert.deepEqual(lookup([
+    ["attack", "BuffTarAllAttackRolls"], ["wattack", "BuffTarWeaponAttack"],
+    ["sattack", "BuffTarSpellAttack"], ["rdamage", "AllRangedDamage"], ["rwdamage", "RangedWeaponDamage"],
+    ["reach", "BuffTarReach"], ["meleeSpell", "MeleeSpell"], ["rangedSpell", "RangedSpell"],
+    ["spellEffect", "BuffTarSpellEffect"]
+  ]), [
+    ["attack", "Все броски атаки"], ["wattack", "Броски атак оружием"],
+    ["sattack", "Броски атак заклинаниями"], ["rdamage", "Весь дистанционный урон"], ["rwdamage", "Урон дистанционным оружием"],
+    ["reach", "Природная зона досягаемости"], ["meleeSpell", "Атака заклинанием в ближнем бою"],
+    ["rangedSpell", "Дистанционная атака заклинанием"], ["spellEffect", "Эффект заклинания"]
+  ]);
+  assert.deepEqual(lookup([
+    ["noMediumEncumbrance", "ChangeFlags.NoMediumEncumbrance"],
+    ["mediumArmorFullSpeed", "ChangeFlags.MediumArmorFullSpeed"],
+    ["lowLightVision", "ChangeFlags.LowLightVision"], ["seeInDarkness", "ChangeFlags.SeeInDarkness"]
+  ]), [
+    ["noMediumEncumbrance", "Полная скорость при средней нагрузке"],
+    ["mediumArmorFullSpeed", "Полная скорость в средней броне"],
+    ["lowLightVision", "Сумеречное зрение"], ["seeInDarkness", "Темновидение"]
+  ]);
+  assert.equal(dictionary.PF1.BuffTarAllAbilityChecks, "Все проверки характеристик");
+  assert.equal(dictionary.PF1.BuffTarUntrainedSkills, "Неизученные навыки");
+  assert.equal(dictionary.PF1.ContextNotes, "Ситуативные примечания");
+  assert.equal(dictionary.PF1.Application.ChangeEditor.Operator.Set, "Заменить");
 });
 
 test("English and other systems receive no overlay requests", async () => {

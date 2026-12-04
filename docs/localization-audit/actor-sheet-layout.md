@@ -106,6 +106,19 @@
 
 [Инвентарь][inventory] · [Ограничения слота и веса][list-usage] · [Сводка и скорости][summary] · [Стили сводки][summary-css] · [Характеристики][traits] · [Ширина заголовков свойств][traits-css] · [Навыки][skills] · [Стили навыков][skills-css].
 
+## Цели и флаги — наблюдения задания №43
+
+Риски ниже следуют из размеров и правил PF1 11.11. Переносы и обрезку предстоит воспроизвести на штатном интерфейсе. Длинные подписи сохраняют согласованную форму. [Таблица №43](effect-editor.md#реализация-задания-43).
+
+| Место | Штатное ограничение | Что проверить при адаптации |
+| --- | --- | --- |
+| Категоризованные селекторы целей и примечаний | Окно 480 px с изменяемым размером. В `.pf1-v2.categorized-item-picker` категории и цели имеют `flex: 4` и `flex: 6`. У списка целей отступ `1rem` и прокрутка, у пунктов размер текста 14 px и внутренние отступы. [Окно][task43-picker-size] · [Шаблон][task43-picker-view] · [Стили][task43-picker-css] | «Природная зона досягаемости», «Атака заклинанием в ближнем бою» и «Дистанционная атака заклинанием». Проверить перенос внутри пункта, значок недоступной цели и возможность выбрать каждую строку. |
+| Редактор изменения и строка изменения на предмете | Окно редактора 460 px с изменяемым размером. Кнопка `.change-target` имеет высоту поля, `white-space: nowrap` и `overflow: hidden`. В списке предмета строка `.changes-list .change` использует `min-content 1fr 1.5rem`. В `.details` цель делит строку с типом и приоритетом без переноса. [Окно][task43-editor-size] · [Стили редактора][task43-editor-css] · [Стили строк][task43-item-css] | Проверить длинные цели вместе с типом, видимым приоритетом и меню строки. Если ограничение воспроизводится, рассмотреть перенос в кнопке с адаптивной высотой и распределение места в `.details`. |
+| Строки ситуативных примечаний | В `.item-target` выделено 160 px, дочерняя `.context-note-target` занимает 156 px. Заголовок использует ту же колонку. [Шаблон][task43-item-view] · [Ширины][task43-note-css] | Для обеих атак заклинаниями сравнить перенос и ширину колонки. При перераспределении сохранять выравнивание заголовка, доступ к тексту примечания и кнопку удаления. |
+| Селектор и список флагов | Селектор флагов наследует окно выбора свойств шириной 320 px без изменения размера. У `.trait-list` есть прокрутка. Выбранные подписи выводятся как `.changeflags-list .flag-name` на листе предмета. [Наследование][task43-flag-picker] · [Окно][task43-trait-size] · [Стили][task43-trait-css] · [Список][task43-item-view] | Проверить «Иммунитет к эффектам боевого духа», «Полная скорость при тяжёлой нагрузке», вторую подпись нагрузки и обе подписи брони. Длинный текст может переноситься, сохраняя место для флажка. |
+
+Начать проверку с минимальной доступной, штатной и расширенной ширины при одинаковом масштабе русского клиента PF1. Для окон с фиксированной шириной проверить штатный размер и разные масштабы. Сравнить предметы на полном листе персонажа и NPC. Для возможного CSS использовать ограничение русским PF1, описанное выше, и целевые селекторы окон. Изменения ширин и сокращения проходят отдельное согласование. [Ручная проверка №43](../manual-testing.md#цели-изменений-флаги-и-ситуативные-примечания--задание-43).
+
 ## Сценарий визуальной проверки
 
 1. В копии мира Foundry VTT 13 / PF1 11.11 с русским языком открыть **штатный полный лист персонажа и NPC** на 0.1.10. Записать тему, масштаб, ширину окна и ширину проверяемого списка. Снять исходное состояние при штатной ширине 800 px, минимальной 672 px и на расширенном листе. Повторить на английском с теми же данными, масштабом и правами для сравнения исходной вёрстки.
@@ -151,3 +164,14 @@
 [traits-css]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/less/actors.less#L377-431
 [skills]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/public/templates/actors/parts/actor-skills-front.hbs
 [skills-css]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/less/sheets/actors/parts/skills.less#L16-33
+[task43-picker-size]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/applications/categorized-item-picker.mjs#L20-38
+[task43-picker-view]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/public/templates/widgets/categorized-item-picker.hbs
+[task43-picker-css]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/less/widgets/categorized-item-picker.less#L6-62
+[task43-editor-size]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/applications/change-editor.mjs#L12-34
+[task43-editor-css]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/less/apps/change-editor.less#L43-53
+[task43-item-css]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/less/sheets/items/parts/changes.less#L41-103
+[task43-item-view]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/public/templates/items/parts/item-changes.hbs
+[task43-note-css]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/less/sheets/common/item-list.less#L95-101
+[task43-flag-picker]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/applications/flag-selector.mjs#L9-20
+[task43-trait-size]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/applications/trait-selector.mjs#L22-34
+[task43-trait-css]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/less/apps/trait-selector.less#L13-19

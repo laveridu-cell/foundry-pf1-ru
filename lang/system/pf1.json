@@ -519,7 +519,34 @@
     },
     "Quickbar": "Панель быстрого доступа",
     "QuickbarHint": "Показывать в HUD токена и в быстрых действиях на сводке.",
-    "SearchFilterPlaceholder": "Поиск…"
+    "SearchFilterPlaceholder": "Поиск…",
+    "BuffTarWeaponAttack": "Броски атак оружием",
+    "BuffTarSpellAttack": "Броски атак заклинаниями",
+    "BuffTarNaturalAttack": "Броски естественных атак",
+    "BuffTarThrownAttack": "Броски атак метательным оружием",
+    "BuffTarReach": "Природная зона досягаемости",
+    "BuffTarSpellEffect": "Эффект заклинания",
+    "CriticalHitPlural": "Критические удары",
+    "MeleeWeaponDamage": "Урон оружием ближнего боя",
+    "RangedWeaponDamage": "Урон дистанционным оружием",
+    "ThrownWeaponDamage": "Урон метательным оружием",
+    "AllRangedDamage": "Весь дистанционный урон",
+    "AllMeleeDamage": "Весь урон в ближнем бою",
+    "NaturalAttackDamage": "Урон естественными атаками",
+    "Defense": "Защита",
+    "SpellDC": "СЛ заклинаний",
+    "EnabledCheckFlags": "Активные флаги",
+    "ChangeFlags": {
+      "ImmuneToMoraleEffects": "Иммунитет к эффектам боевого духа",
+      "LoseDexToAC": "Потеря бонуса Ловкости к КБ",
+      "NoMediumEncumbrance": "Полная скорость при средней нагрузке",
+      "NoHeavyEncumbrance": "Полная скорость при тяжёлой нагрузке",
+      "MediumArmorFullSpeed": "Полная скорость в средней броне",
+      "HeavyArmorFullSpeed": "Полная скорость в тяжёлой броне",
+      "LowLightVision": "Сумеречное зрение",
+      "SeeInvisibility": "Видение невидимого",
+      "SeeInDarkness": "Темновидение"
+    }
   },
   "EFFECT": {
     "StatusSwim": "Плавание"

@@ -35,7 +35,20 @@
     "CriticalConfirmation": "Подтверждение критического удара",
     "InfoShort": "Сведения",
     "CLNotes": "Примечания к УЗ",
-    "ContextNotes": "Ситуативные примечания"
+    "ContextNotes": "Ситуативные примечания",
+    "BuffTarAllAttackRolls": "Все броски атаки",
+    "BuffTarAllDamageRolls": "Все броски урона",
+    "BuffTarMeleeAttack": "Броски атак в ближнем бою",
+    "BuffTarRangedAttack": "Броски дистанционных атак",
+    "BuffTarSpecificSkill": "Определённый навык",
+    "BuffTarAllSpeeds": "Все скорости",
+    "AttackRollPlural": "Броски атаки",
+    "WeaponDamage": "Урон оружием",
+    "SpellDamage": "Урон заклинаниями",
+    "CheckFlags": "Флаги",
+    "MeleeSpell": "Атака заклинанием в ближнем бою",
+    "RangedWeapon": "Дистанционное оружие",
+    "RangedSpell": "Дистанционная атака заклинанием"
   },
   "EFFECT": {
     "StatusHover": "Парение",
