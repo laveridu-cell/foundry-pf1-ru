@@ -210,7 +210,7 @@
   .pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > :where(.spellbooks-body) > .spellbook-group > .item-groups-list
     > .item-list[data-type="spell"] > :is(li.item-list-header, li.item[data-item-id]) {
     --pf1-ru-spell-uses: 80px;
-    --pf1-ru-spell-activation: 96px;
+    --pf1-ru-spell-activation: 108px;
     --pf1-ru-spell-components: 48px;
     --pf1-ru-spell-controls: 64px;
   }

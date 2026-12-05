@@ -44,7 +44,11 @@ function environment({ lang = "ru", system = "pf1", active = true } = {}) {
       "PF1RU.LimitedUses.Unlimited": "Неограниченно",
       "PF1RU.ChangeTargets.SkillGroup": "Группа навыков",
       "PF1.Unlimited": "Unlimited",
-      "PF1.Infinite": "Infinite"
+      "PF1.Infinite": "Infinite",
+      "PF1.Level": "Уровень",
+      "PF1RU.Spell.Level": "Круг",
+      "PF1.Materials.Types.silver": "Серебро",
+      "PF1.Materials.Types.alchemicalSilver": "Алхимическое серебро"
     }[key] ?? key)
   };
   const game = { system: { id: system }, i18n, modules: new Map([[moduleId, module]]) };
@@ -79,7 +83,9 @@ function environment({ lang = "ru", system = "pf1", active = true } = {}) {
   return {
     events, links, module, game, routes,
     languageWrapper: wrappers.get("foundry.helpers.Localization.prototype.setLanguage"),
-    targetsWrapper: wrappers.get("pf1.utils.internal.getBuffTargetDictionary")
+    targetsWrapper: wrappers.get("pf1.utils.internal.getBuffTargetDictionary"),
+    entryWrapper: wrappers.get("pf1.applications.EntrySelector.prototype._preparePartContext"),
+    summaryWrapper: wrappers.get("pf1.applications.actor.ActorSheetPF.prototype.openItemSummary")
   };
 }
 
@@ -323,6 +329,7 @@ test("full Russian spellbooks give spell names a text-only tooltip and preserve 
   const native = makeHeading("Ступор (Daze)", "Original");
   const foundry = makeHeading("Сообщение (Message)", "", true);
   element.querySelectorAll = (selector) => {
+    if (selector.includes(".spellbook-header")) return [];
     assert.match(selector, /\.spellbooks-body.*\[data-type="spell"\].*h4$/);
     return [name, native, foundry];
   };
@@ -352,4 +359,84 @@ test("spellbook rules distinguish single-line entries from wrapping level headin
   assert.match(css, /> li\.item\[data-item-id\] > \.item-name > h4 \{[^}]*white-space: nowrap;[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;/);
   assert.match(css, /> li\.item-list-header > \.item-name > h3 \{[^}]*white-space: normal;[^}]*overflow-wrap: normal;/);
   assert.match(css, /@container pf1-ru-list \(width < 700px\) \{[\s\S]*--pf1-ru-spell-uses: 80px;/);
+});
+
+test("Russian spellbooks format only the read-only zero-circle counter and restore the original text", async () => {
+  const env = environment();
+  const element = root();
+  const infinite = { textContent: " Infinity " };
+  const finite = { textContent: "12" };
+  element.querySelectorAll = (selector) => {
+    if (selector.endsWith("h4")) return [];
+    assert.match(selector, /\.spellbook-header\[data-level="0"\].*spell-input-readonly/);
+    return [infinite, finite];
+  };
+  render(env, new ActorSheetPFNPC(), element);
+  env.events.get("i18nInit")();
+  assert.equal(infinite.textContent, "∞");
+  assert.equal(finite.textContent, "12");
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "en"; });
+  assert.equal(infinite.textContent, " Infinity ");
+});
+
+test("spell availability changes the column heading for spell data without mutating the entry context", async () => {
+  const env = environment();
+  env.events.get("i18nInit")();
+  const base = Object.freeze({ fields: Object.freeze(["TYPES.Item.class", "PF1.Level"]), entries: [["Wizard", 4]] });
+  for (const suffix of ["class", "domain", "subDomain", "bloodline", "other"]) {
+    const receiver = { document: { type: "spell" }, attribute: "system.learnedAt." + suffix };
+    const result = await env.entryWrapper.call(receiver, async () => base, "form");
+    assert.equal(result.fields[1], suffix === "other" ? "PF1.Level" : "PF1RU.Spell.Level");
+    assert.equal(result.entries, base.entries);
+  }
+  assert.equal(base.fields[1], "PF1.Level");
+  const actor = { document: { type: "class" }, attribute: "system.learnedAt.class" };
+  assert.equal(await env.entryWrapper.call(actor, async () => base, "form"), base);
+});
+
+test("rendered spell headers use Circle while the common and surrounding labels keep Level", async () => {
+  const env = environment();
+  env.events.get("i18nInit")();
+  const labels = [{ textContent: "Школа" }, { textContent: "Уровень" }, { textContent: "Сфера" }];
+  const header = { querySelectorAll: (selector) => selector === ":scope > p:first-child > strong" ? labels : [] };
+  const chat = { querySelector: (selector) => selector.endsWith(".spell-description:first-child") ? header : null };
+  env.events.get("renderChatMessagePF")({}, chat);
+  assert.deepEqual(labels.map((label) => label.textContent), ["Школа", "Круг", "Сфера"]);
+  assert.equal(env.game.i18n.localize("PF1.Level"), "Уровень");
+
+  labels[1].textContent = "Level";
+  const sheet = { actor: { items: new Map([["spellId", { type: "spell" }]]) } };
+  const row = { dataset: { itemId: "spellId" }, querySelector: () => header };
+  assert.equal(await env.summaryWrapper.call(sheet, async () => 3, row), 3);
+  assert.equal(labels[1].textContent, "Круг");
+  labels[1].textContent = "Уровень";
+  const spell = new ItemSheetPF();
+  spell.item = { type: "spell" };
+  spell.template = "systems/pf1/templates/items/spell.hbs";
+  const element = { matches: (selector) => selector === ".pf1.sheet.item",
+    querySelector: (selector) => selector.startsWith(".tab.description") ? header : null };
+  spell.element = [element];
+  env.events.get("renderItemSheet")(spell, spell.element);
+  assert.equal(labels[1].textContent, "Круг");
+});
+
+test("both silver IDs remain selectable in both DR fields with their own labels", () => {
+  const env = environment();
+  env.events.get("i18nInit")();
+  const makeOptions = (selectedValue) => ["silver", "alchemicalSilver"].map((value) => ({
+    value, selected: value === selectedValue, textContent: "Серебро"
+  }));
+  const options = [...makeOptions("silver"), ...makeOptions("alchemicalSilver")];
+  const html = { querySelectorAll(selector) {
+    assert.match(selector, /types0.*types1.*alchemicalSilver.*silver/);
+    return options;
+  } };
+  const hook = env.events.get("renderDamageResistanceSelector");
+  hook({ isDR: false }, html);
+  assert.ok(options.every((option) => option.textContent === "Серебро"));
+  hook({ isDR: true }, html);
+  assert.deepEqual(options.map((option) => [option.value, option.selected, option.textContent]), [
+    ["silver", true, "Серебро"], ["alchemicalSilver", false, "Алхимическое серебро"],
+    ["silver", false, "Серебро"], ["alchemicalSilver", true, "Алхимическое серебро"]
+  ]);
 });

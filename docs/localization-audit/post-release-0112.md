@@ -96,3 +96,9 @@
 [dr-migration]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/migration.mjs#L3135
 [parse]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/documents/actor/actor-pf.mjs#L3808
 [silver-item]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/packs/items/silver.plpoakvampchcvld.yaml#L7
+
+## Временное разграничение серебра в задании №54
+
+По последующему решению пользователя штатный редактор СУ показывает «Алхимическое серебро» для `alchemicalSilver`, а «Серебро» для `silver`. Подписи опций выбираются по техническим значениям в обоих полях `types0` и `types1`. При отсутствии второй записи опция сама не добавляется. Вне редактора остаётся обычное отображение коротких названий. Реестры и разбор СУ остаются прежними.
+
+На исходном шаблоне в Chromium проверены сохранённые пары ID в обоих порядках, составные условия «или» и «и» и неизменность выбранных значений и `FormData` после обновления подписей. Для английского языка и редактора устойчивости к энергии обработчик бездействует. Реальное сохранение в Foundry и поиск источника `silver` отдельно ожидают пользовательской проверки. [Сценарий](../manual-testing.md#книга-заклинаний-и-типы-действий--задание-54).

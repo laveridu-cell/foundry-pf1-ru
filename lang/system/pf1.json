@@ -397,13 +397,62 @@
     "MaxRangeNote": "Макс. дистанция: {distance} {units}",
     "Distance": {
       "close": "Близкая",
-      "touch": "Касание"
+      "touch": "Касание",
+      "personal": "На себя",
+      "medium": "Средняя",
+      "long": "Дальняя"
     },
     "TouchAttackShort": "Атака касанием",
     "Harmless": "Безвредно",
     "Activation": {
       "standard": {
         "Single": "Стандартное действие"
+      },
+      "swift": {
+        "Single": "Быстрое действие"
+      },
+      "move": {
+        "Single": "Сопутствующее действие"
+      },
+      "fullRound": {
+        "Single": "Действие полного хода"
+      },
+      "free": {
+        "Single": "Свободное действие"
+      },
+      "round": {
+        "Single": "Раунд",
+        "Plural": "Раунд(ов)"
+      },
+      "minute": {
+        "Single": "Минута",
+        "Plural": "Минут(а)"
+      },
+      "hour": {
+        "Single": "Час",
+        "Plural": "Час(ов)"
+      },
+      "special": {
+        "Single": "Особое",
+        "Plural": "Особое"
+      },
+      "passive": {
+        "Single": "Пассивно"
+      },
+      "action": {
+        "Single": "Действие"
+      },
+      "attack": {
+        "Single": "Атака"
+      },
+      "aoo": {
+        "Single": "Внеочередная атака"
+      },
+      "reaction": {
+        "Single": "Реакция"
+      },
+      "nonaction": {
+        "Single": "Без действия"
       }
     },
     "Time": {
@@ -699,7 +748,33 @@
     },
     "Info": {
       "NotFunctioning": "В настоящее время система не использует эту возможность"
-    }
+    },
+    "SpellLevels": {
+      "0": "0-й круг",
+      "1": "1-й круг",
+      "2": "2-й круг",
+      "3": "3-й круг",
+      "4": "4-й круг",
+      "5": "5-й круг",
+      "6": "6-й круг",
+      "7": "7-й круг",
+      "8": "8-й круг",
+      "9": "9-й круг"
+    },
+    "Special": "Особое",
+    "ByLevel": "По уровню",
+    "Spellbook": {
+      "Known": "Известно",
+      "OpenSlots": "Свободные ячейки"
+    },
+    "InitiallyPrepared": "Подготовлено на день",
+    "Preparation": "Подготовка",
+    "LeftToPrepare": "Можно подготовить заклинаний",
+    "CastsLeft": "Осталось применений",
+    "SpellsTotalEachDay": "Заклинаний в день",
+    "PreparePerDay": "Подготовка в день",
+    "CastPerDay": "Применений в день",
+    "SpellPoints": "Пункты заклинаний"
   },
   "EFFECT": {
     "StatusSwim": "Плавание"
@@ -733,6 +808,9 @@
     },
     "ChangeTargets": {
       "SkillGroup": "Группа навыков"
+    },
+    "Spell": {
+      "Level": "Круг"
     }
   },
   "TOKEN": {
