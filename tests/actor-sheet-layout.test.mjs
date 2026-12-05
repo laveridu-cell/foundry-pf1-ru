@@ -87,6 +87,7 @@ function root(isActorRoot = true) {
   const attributes = new Set();
   return {
     matches: (selector) => isActorRoot && selector === ".pf1.sheet.actor",
+    querySelectorAll: () => [],
     toggleAttribute(name, enabled) {
       if (enabled) attributes.add(name);
       else attributes.delete(name);
@@ -308,4 +309,47 @@ test("the skill and context-note layout styles use separate full-sheet selectors
 test("the speed group can wrap only on the marked full actor summary", () => {
   const css = readFileSync(new URL("../styles/actor-sheet-ru.css", import.meta.url), "utf8");
   assert.match(css, /\.pf1\.sheet\.actor\[data-pf1-ru-layout\] \.tab\.summary > \.attributes \{\s+flex-wrap: wrap;\s*\}/);
+});
+
+test("full Russian spellbooks give spell names a text-only tooltip and preserve existing tooltips", async () => {
+  const env = environment();
+  const sheet = new ActorSheetPFCharacter();
+  const element = root();
+  const makeHeading = (textContent, title = "", tooltip = false) => ({
+    textContent, title, closest() { return this.title || tooltip ? this : null; },
+    removeAttribute(name) { assert.equal(name, "title"); this.title = ""; }
+  });
+  const name = makeHeading("Свет (Light) <b>");
+  const native = makeHeading("Ступор (Daze)", "Original");
+  const foundry = makeHeading("Сообщение (Message)", "", true);
+  element.querySelectorAll = (selector) => {
+    assert.match(selector, /\.spellbooks-body.*\[data-type="spell"\].*h4$/);
+    return [name, native, foundry];
+  };
+  render(env, sheet, element);
+  assert.equal(name.title, "");
+  env.events.get("i18nInit")();
+  assert.equal(name.title, name.textContent);
+  assert.equal(native.title, "Original");
+  assert.equal(foundry.title, "");
+
+  name.textContent = "Починка (Mending)";
+  render(env, sheet, element);
+  assert.equal(name.title, name.textContent);
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "en"; });
+  assert.equal(name.title, "");
+  assert.equal(native.title, "Original");
+
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "ru"; });
+  assert.equal(name.title, name.textContent);
+  env.events.get("closeActorSheet")(sheet);
+  assert.equal(name.title, "");
+  assert.equal(native.title, "Original");
+});
+
+test("spellbook rules distinguish single-line entries from wrapping level headings and compact only narrow lists", () => {
+  const css = readFileSync(new URL("../styles/actor-sheet-ru.css", import.meta.url), "utf8");
+  assert.match(css, /> li\.item\[data-item-id\] > \.item-name > h4 \{[^}]*white-space: nowrap;[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;/);
+  assert.match(css, /> li\.item-list-header > \.item-name > h3 \{[^}]*white-space: normal;[^}]*overflow-wrap: normal;/);
+  assert.match(css, /@container pf1-ru-list \(width < 700px\) \{[\s\S]*--pf1-ru-spell-uses: 80px;/);
 });

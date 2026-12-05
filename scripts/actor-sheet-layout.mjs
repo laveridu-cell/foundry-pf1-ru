@@ -8,6 +8,9 @@ const ACTION_WINDOW = ".pf1.sheet.item-action";
 const ACTION_TEMPLATE = "systems/pf1/templates/apps/item-action.hbs";
 const UNLIMITED_USES = "PF1RU.LimitedUses.Unlimited";
 const CSS_PATH = `modules/${MODULE_ID}/styles/actor-sheet-ru.css`;
+const SPELL_NAMES = '.tab.spellbook > .spellbooks-body > .spellbook-group > .item-groups-list'
+  + ' > .item-list[data-type="spell"] > li.item[data-item-id] > .item-name > h4';
+const TOOLTIP_SELECTOR = "[title], [data-tooltip], [data-tooltip-extended]";
 const TEMPLATES = {
   ActorSheetPFCharacter: "systems/pf1/templates/actors/character-sheet.hbs",
   ActorSheetPFNPC: "systems/pf1/templates/actors/npc-sheet.hbs"
@@ -28,9 +31,27 @@ export function installActorSheetLayout({
 
   const roots = new Map();
   const usageForms = new Map();
+  const spellTitles = new WeakMap();
   let localeReady = false;
   let stylesheet;
   const isRussian = () => localeReady && isActive() && game.i18n.lang === "ru";
+
+  function syncSpellTitles(root, enabled) {
+    for (const heading of root.querySelectorAll(SPELL_NAMES)) {
+      const previous = spellTitles.get(heading);
+      if (previous !== undefined) {
+        if (heading.title === previous) heading.removeAttribute("title");
+        spellTitles.delete(heading);
+      }
+      if (enabled && !heading.closest(TOOLTIP_SELECTOR)) {
+        const title = heading.textContent.trim();
+        if (title) {
+          heading.title = title;
+          spellTitles.set(heading, title);
+        }
+      }
+    }
+  }
 
   function refresh() {
     const enabled = isRussian();
@@ -46,7 +67,10 @@ export function installActorSheetLayout({
       stylesheet = undefined;
     }
 
-    for (const { root, marker } of roots.values()) root.toggleAttribute(marker, enabled);
+    for (const { root, marker } of roots.values()) {
+      if (marker === ACTOR_MARKER && root.hasAttribute(marker) !== Boolean(enabled)) syncSpellTitles(root, enabled);
+      root.toggleAttribute(marker, enabled);
+    }
 
     for (const form of usageForms.values()) {
       if (!enabled && !form.localized) continue;
@@ -62,7 +86,10 @@ export function installActorSheetLayout({
 
   function trackRoot(sheet, root, marker) {
     const previous = roots.get(sheet);
-    if (previous && previous.root !== root) previous.root.removeAttribute(previous.marker);
+    if (previous && previous.root !== root) {
+      previous.root.removeAttribute(previous.marker);
+      if (previous.marker === ACTOR_MARKER) syncSpellTitles(previous.root, false);
+    }
     if (root) roots.set(sheet, { root, marker });
     else roots.delete(sheet);
   }
@@ -82,7 +109,9 @@ export function installActorSheetLayout({
     const fullSheet = Object.entries(TEMPLATES).some(([name, template]) =>
       sheet.constructor === classes?.[name] && sheet.template === template
     );
-    trackRoot(sheet, fullSheet ? sheetRoot(sheet, html, ACTOR_WINDOW) : undefined, ACTOR_MARKER);
+    const root = fullSheet ? sheetRoot(sheet, html, ACTOR_WINDOW) : undefined;
+    trackRoot(sheet, root, ACTOR_MARKER);
+    if (root?.hasAttribute(ACTOR_MARKER)) syncSpellTitles(root, isRussian());
     refresh();
   });
 
