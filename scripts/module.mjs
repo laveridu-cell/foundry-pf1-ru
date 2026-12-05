@@ -9,6 +9,7 @@ Hooks.once("init", () => {
     getActorSheets: () => globalThis.pf1?.applications?.actor,
     getItemSheets: () => globalThis.pf1?.applications?.item,
     getActionSheet: () => globalThis.pf1?.applications?.component?.ItemActionSheet,
+    getSensesSelector: () => globalThis.pf1?.applications?.SensesSelector,
     document: globalThis.document
   });
 });

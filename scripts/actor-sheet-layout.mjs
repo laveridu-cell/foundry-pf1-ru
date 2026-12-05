@@ -2,10 +2,14 @@ import { MODULE_ID } from "./localization.mjs";
 
 const ACTOR_MARKER = "data-pf1-ru-layout";
 const ITEM_MARKER = "data-pf1-ru-item-layout";
+const SENSES_MARKER = "data-pf1-ru-senses-layout";
 const ACTOR_WINDOW = ".pf1.sheet.actor";
 const ITEM_WINDOW = ".pf1.sheet.item";
 const ACTION_WINDOW = ".pf1.sheet.item-action";
 const ACTION_TEMPLATE = "systems/pf1/templates/apps/item-action.hbs";
+const SENSES_WINDOW = ".pf1-v2.senses-selector";
+const SENSES_TEMPLATE = "systems/pf1/templates/apps/senses-selector.hbs";
+const LITTLE_HELPER_ID = "koboldworks-pf1-little-helper";
 const UNLIMITED_USES = "PF1RU.LimitedUses.Unlimited";
 const SPELL_LEVEL = "PF1RU.Spell.Level";
 const CSS_PATH = `modules/${MODULE_ID}/styles/actor-sheet-ru.css`;
@@ -17,6 +21,10 @@ const SPELL_AVAILABILITY = new Set([
   "system.learnedAt.class", "system.learnedAt.domain", "system.learnedAt.subDomain", "system.learnedAt.bloodline"
 ]);
 const TOOLTIP_SELECTOR = "[title], [data-tooltip], [data-tooltip-extended]";
+const HELPER_TIP = ".lil-tooltip";
+const HELPER_KNOWN = "label.lil-spells-known";
+const SPELL_CLASS_LABEL = '.tab.details[data-tab="details"] .data-selector >'
+  + ' .entry-selector[data-for="system.learnedAt.class"] + label';
 const TEMPLATES = {
   ActorSheetPFCharacter: "systems/pf1/templates/actors/character-sheet.hbs",
   ActorSheetPFNPC: "systems/pf1/templates/actors/npc-sheet.hbs"
@@ -30,7 +38,7 @@ function sheetRoot(sheet, html, selector) {
 }
 
 export function installActorSheetLayout({
-  game, hooks, utils, wrapper, getActorSheets, getItemSheets, getActionSheet, document
+  game, hooks, utils, wrapper, getActorSheets, getItemSheets, getActionSheet, getSensesSelector, document
 }) {
   const isActive = () => game.system.id === "pf1" && game.modules.get(MODULE_ID)?.active;
   if (!isActive()) return;
@@ -39,18 +47,21 @@ export function installActorSheetLayout({
   const usageForms = new Map();
   const spellTitles = new WeakMap();
   const infinityCounters = new WeakMap();
+  const helperBooks = new WeakMap();
+  const classCaptions = new WeakMap();
   let localeReady = false;
   let stylesheet;
   const isRussian = () => localeReady && isActive() && game.i18n.lang === "ru";
 
-  function syncSpellbook(root, enabled) {
+  function syncSpellTitles(root, enabled, withHelper) {
     for (const heading of root.querySelectorAll(SPELL_NAMES)) {
       const previous = spellTitles.get(heading);
       if (previous !== undefined) {
         if (heading.title === previous) heading.removeAttribute("title");
         spellTitles.delete(heading);
       }
-      if (enabled && !heading.closest(TOOLTIP_SELECTOR)) {
+      const helperTip = withHelper && heading.parentElement.parentElement.querySelector(`:scope > ${HELPER_TIP}`);
+      if (enabled && !helperTip && !heading.closest(TOOLTIP_SELECTOR) && !heading.querySelector?.(TOOLTIP_SELECTOR)) {
         const title = heading.textContent.trim();
         if (title) {
           heading.title = title;
@@ -58,6 +69,65 @@ export function installActorSheetLayout({
         }
       }
     }
+  }
+
+  function clearHelperBook(root) {
+    const book = helperBooks.get(root);
+    if (!book) return;
+    book.observer.disconnect();
+    for (const [node, { original, rendered }] of book.edits) {
+      if (node.data === rendered) node.data = original;
+    }
+    helperBooks.delete(root);
+  }
+
+  function watchHelperBook(root) {
+    const edits = new Map();
+    const replacePrefix = (node, prefix, key) => {
+      if (node?.nodeType !== 3 || !node.data.startsWith(prefix)) return;
+      const rendered = game.i18n.localize(key) + node.data.slice(prefix.length);
+      if (node.data === rendered) return;
+      edits.set(node, { original: node.data, rendered });
+      node.data = rendered;
+    };
+    const sync = () => {
+      syncSpellTitles(root, true, true);
+      for (const label of root.querySelectorAll(`${SPELL_LIST} > .spellbook-header .lil-spell-details > ${HELPER_KNOWN}`)) {
+        if (/^Known:\s*\d+$/.test(label.firstChild?.data ?? "")) {
+          replacePrefix(label.firstChild, "Known", "PF1.Spellbook.Known");
+        }
+      }
+      for (const tip of root.querySelectorAll(`${SPELL_LIST} > li.item[data-item-id] > ${HELPER_TIP}`)) {
+        const material = tip.querySelector(":scope > ul.details > li.material > label");
+        if (material?.textContent === "Material") {
+          replacePrefix(material.firstChild, "Material", "PF1.SpellComponents.Type.material.Label");
+        }
+        const save = tip.querySelector(":scope > ul.details > li.save");
+        const caption = save?.querySelector(":scope > label");
+        if (caption && ["Save", game.i18n.localize("PF1.Save")].includes(caption.textContent)) {
+          replacePrefix(caption.firstChild, caption.textContent, "PF1.SavingThrow");
+        }
+        const prefix = save?.querySelector(":scope > .save.composite")?.firstChild;
+        if (prefix?.data === "DC ") replacePrefix(prefix, "DC", "PF1.DifficultyClass");
+      }
+    };
+    const helperNodes = `${HELPER_TIP}, ${HELPER_KNOWN}`;
+    const observer = new document.defaultView.MutationObserver((records) => {
+      if (isRussian() && records.some(({ target, addedNodes, removedNodes }) => target.closest?.(helperNodes)
+        || [...addedNodes, ...removedNodes].some((node) => node.matches?.(helperNodes) || node.querySelector?.(helperNodes)))) {
+        sync();
+      }
+    });
+    helperBooks.set(root, { observer, edits });
+    observer.observe(root, { childList: true, subtree: true });
+    // Little Helper can insert its controls in a later render hook.
+    sync();
+  }
+
+  function syncSpellbook(root, enabled) {
+    clearHelperBook(root);
+    if (enabled && game.modules.get(LITTLE_HELPER_ID)?.active) watchHelperBook(root);
+    else syncSpellTitles(root, enabled, false);
 
     for (const counter of root.querySelectorAll(CANTRIP_COUNTERS)) {
       if (enabled && counter.textContent.trim() === "Infinity") {
@@ -67,6 +137,22 @@ export function installActorSheetLayout({
         if (counter.textContent === "∞") counter.textContent = infinityCounters.get(counter);
         infinityCounters.delete(counter);
       }
+    }
+  }
+
+  function syncSpellClass(root, enabled) {
+    const label = root.querySelector?.(SPELL_CLASS_LABEL);
+    if (!label) return;
+    const previous = classCaptions.get(label);
+    if (enabled) {
+      const rendered = game.i18n.localize("TYPES.Item.class");
+      if (previous?.rendered !== label.textContent) {
+        classCaptions.set(label, { original: label.textContent, rendered });
+      }
+      label.textContent = rendered;
+    } else if (previous) {
+      if (label.textContent === previous.rendered) label.textContent = previous.original;
+      classCaptions.delete(label);
     }
   }
 
@@ -107,6 +193,7 @@ export function installActorSheetLayout({
 
     for (const { root, marker } of roots.values()) {
       if (marker === ACTOR_MARKER && root.hasAttribute(marker) !== Boolean(enabled)) syncSpellbook(root, enabled);
+      if (marker === ITEM_MARKER) syncSpellClass(root, enabled);
       root.toggleAttribute(marker, enabled);
     }
 
@@ -127,6 +214,7 @@ export function installActorSheetLayout({
     if (previous && previous.root !== root) {
       previous.root.removeAttribute(previous.marker);
       if (previous.marker === ACTOR_MARKER) syncSpellbook(previous.root, false);
+      if (previous.marker === ITEM_MARKER) syncSpellClass(previous.root, false);
     }
     if (root) roots.set(sheet, { root, marker });
     else roots.delete(sheet);
@@ -163,8 +251,17 @@ export function installActorSheetLayout({
       if (header) localizeSpellHeader(header);
       localizeSpellPreparation(root);
     }
-    trackRoot(sheet, root?.querySelector(".tab.changes > .contextnotes-list") ? root : undefined, ITEM_MARKER);
+    const layout = root && (["spell", "equipment"].includes(sheet.item.type) ||
+      root.querySelector(".tab.changes > .contextnotes-list"));
+    trackRoot(sheet, layout ? root : undefined, ITEM_MARKER);
     trackUsage(sheet, root, "system.uses.per", "system.uses.maxFormula");
+    refresh();
+  });
+
+  hooks.on("renderSensesSelector", (app, html) => {
+    const stock = app.constructor === getSensesSelector?.() && app.constructor.PARTS?.form?.template === SENSES_TEMPLATE;
+    const root = html?.matches?.(SENSES_WINDOW) ? html : app.element;
+    trackRoot(app, stock && root?.matches?.(SENSES_WINDOW) ? root : undefined, SENSES_MARKER);
     refresh();
   });
 
@@ -193,7 +290,7 @@ export function installActorSheetLayout({
     )) option.textContent = labels[option.value];
   });
 
-  for (const name of ["ActorSheet", "ItemSheet", "ItemActionSheet"]) {
+  for (const name of ["ActorSheet", "ItemSheet", "ItemActionSheet", "SensesSelector"]) {
     hooks.on(`close${name}`, (sheet) => {
       trackRoot(sheet);
       usageForms.delete(sheet);
