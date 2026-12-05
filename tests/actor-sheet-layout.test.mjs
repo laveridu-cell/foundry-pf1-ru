@@ -32,7 +32,11 @@ class ItemActionSheet {
   template = "systems/pf1/templates/apps/item-action.hbs";
 }
 
-function environment({ lang = "ru", system = "pf1", active = true } = {}) {
+class SensesSelector {
+  static PARTS = { form: { template: "systems/pf1/templates/apps/senses-selector.hbs" } };
+}
+
+function environment({ lang = "ru", system = "pf1", active = true, helper = false } = {}) {
   const events = new Map();
   const links = new Set();
   const module = { active };
@@ -48,13 +52,26 @@ function environment({ lang = "ru", system = "pf1", active = true } = {}) {
       "PF1.Prepared": "Подготовлено",
       "PF1.Level": "Уровень",
       "PF1RU.Spell.Level": "Круг",
+      "TYPES.Item.class": "Класс",
+      "PF1.Spellbook.Known": "Известно",
+      "PF1.SpellComponents.Type.material.Label": "Реагент",
+      "PF1.Save": "Сохранить",
+      "PF1.SavingThrow": "Испытание",
+      "PF1.DifficultyClass": "СЛ",
       "PF1.Materials.Types.silver": "Серебро",
       "PF1.Materials.Types.alchemicalSilver": "Алхимическое серебро"
     }[key] ?? key)
   };
   const game = { system: { id: system }, i18n, modules: new Map([[moduleId, module]]) };
+  if (helper) game.modules.set("koboldworks-pf1-little-helper", { active: true });
   const hooks = { on: (name, fn) => events.set(name, fn), once: (name, fn) => events.set(name, fn) };
+  const observers = new Set();
   const document = {
+    defaultView: { MutationObserver: class {
+      constructor(callback) { this.callback = callback; }
+      observe() { observers.add(this.callback); }
+      disconnect() { observers.delete(this.callback); }
+    } },
     createElement(tag) {
       assert.equal(tag, "link");
       return { remove() { links.delete(this); } };
@@ -79,10 +96,11 @@ function environment({ lang = "ru", system = "pf1", active = true } = {}) {
   const getActorSheets = () => ({ ActorSheetPFCharacter, ActorSheetPFNPC });
   const getItemSheets = () => ({ ItemSheetPF, ItemSheetPF_Container });
   installActorSheetLayout({
-    game, hooks, utils, wrapper, getActorSheets, getItemSheets, getActionSheet: () => ItemActionSheet, document
+    game, hooks, utils, wrapper, getActorSheets, getItemSheets, getActionSheet: () => ItemActionSheet,
+    getSensesSelector: () => SensesSelector, document
   });
   return {
-    events, links, module, game, routes,
+    events, links, module, game, routes, observers,
     languageWrapper: wrappers.get("foundry.helpers.Localization.prototype.setLanguage"),
     targetsWrapper: wrappers.get("pf1.utils.internal.getBuffTargetDictionary"),
     entryWrapper: wrappers.get("pf1.applications.EntrySelector.prototype._preparePartContext"),
@@ -359,7 +377,7 @@ test("spellbook rules distinguish single-line entries from wrapping level headin
   const css = readFileSync(new URL("../styles/actor-sheet-ru.css", import.meta.url), "utf8");
   assert.match(css, /> li\.item\[data-item-id\] > \.item-name > h4 \{[^}]*white-space: nowrap;[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;/);
   assert.match(css, /> li\.item-list-header > \.item-name > h3 \{[^}]*white-space: normal;[^}]*overflow-wrap: normal;/);
-  assert.match(css, /@container pf1-ru-list \(width < 700px\) \{[\s\S]*--pf1-ru-spell-uses: 80px;/);
+  assert.match(css, /--pf1-ru-spell-uses: 100px;/);
 });
 
 test("Russian spellbooks format only the read-only zero-circle counter and restore the original text", async () => {
@@ -414,7 +432,7 @@ test("rendered spell headers use Circle while the common and surrounding labels 
   const spell = new ItemSheetPF();
   spell.item = { type: "spell" };
   spell.template = "systems/pf1/templates/items/spell.hbs";
-  const element = { matches: (selector) => selector === ".pf1.sheet.item",
+  const element = { ...root(false), matches: (selector) => selector === ".pf1.sheet.item",
     querySelector: (selector) => selector.startsWith(".tab.description") ? header : null };
   spell.element = [element];
   env.events.get("renderItemSheet")(spell, spell.element);
@@ -460,7 +478,7 @@ test("the stock Russian spell sheet restores the prepared copy caption without c
       return null;
     }
   };
-  const element = { matches: (selector) => selector === ".pf1.sheet.item",
+  const element = { ...root(false), matches: (selector) => selector === ".pf1.sheet.item",
     querySelector: (selector) => selector === '.tab.details[data-tab="details"]' ? details : null };
   spell.element = [element];
   env.events.get("renderItemSheet")(spell, spell.element);
@@ -473,4 +491,93 @@ test("the stock Russian spell sheet restores the prepared copy caption without c
   checkboxCaption.textContent = " Prepared";
   env.events.get("renderItemSheet")(spell, spell.element);
   assert.equal(checkboxCaption.textContent, " Prepared");
+});
+
+test("Little Helper spell hints suppress duplicate titles and localize captions without touching their data", async () => {
+  const env = environment({ helper: true });
+  const element = root();
+  const text = (data) => ({ data, nodeType: 3 });
+  const label = (value) => ({ firstChild: text(value), get textContent() { return this.firstChild.data; } });
+  const known = label("Known: 4");
+  const material = label("Material");
+  const save = label("Сохранить");
+  const dc = text("DC ");
+  const type = text(" Воля");
+  const value = { textContent: "18" };
+  const roll = { firstChild: dc, childNodes: [dc, value, type] };
+  const tip = { querySelector: (selector) => selector.endsWith("li.material > label") ? material :
+    { querySelector: (nested) => nested.endsWith("> label") ? save : roll } };
+  let enhanced = false;
+  const name = {
+    textContent: "Ступор (Daze)", title: "", closest() { return this.title ? this : null; },
+    parentElement: { parentElement: { querySelector: () => enhanced ? tip : null } },
+    removeAttribute() { this.title = ""; }
+  };
+  const fallback = { ...name, parentElement: { parentElement: { querySelector: () => null } } };
+  element.querySelectorAll = (selector) => {
+    if (selector.endsWith("h4")) return [name, fallback];
+    if (selector.endsWith(".lil-spells-known")) return enhanced ? [known] : [];
+    if (selector.endsWith(".lil-tooltip")) return enhanced ? [tip] : [];
+    return [];
+  };
+  env.events.get("i18nInit")();
+  render(env, new ActorSheetPFCharacter(), element);
+  assert.equal(name.title, "Ступор (Daze)");
+  enhanced = true;
+  for (const observer of env.observers) observer([{ target: { closest: () => true } }]);
+  assert.equal(name.title, "");
+  assert.equal(fallback.title, "Ступор (Daze)");
+  assert.equal(known.textContent, "Известно: 4");
+  assert.equal(material.textContent, "Реагент");
+  assert.equal(save.textContent, "Испытание");
+  assert.equal(dc.data, "СЛ ");
+  assert.deepEqual(roll.childNodes, [dc, value, type]);
+  assert.equal(value.textContent, "18");
+  assert.equal(type.data, " Воля");
+  assert.equal(env.game.i18n.localize("PF1.Save"), "Сохранить");
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "en"; });
+  assert.equal(env.observers.size, 0);
+  assert.deepEqual([known.textContent, material.textContent, save.textContent, dc.data],
+    ["Known: 4", "Material", "Сохранить", "DC "]);
+  assert.equal(fallback.title, "");
+});
+
+test("only the stock spell availability class caption reuses the class item type label", async () => {
+  const env = environment();
+  const spell = new ItemSheetPF();
+  spell.item = { type: "spell" };
+  spell.template = "systems/pf1/templates/items/spell.hbs";
+  const caption = { textContent: "Уровень заклинателя" };
+  const element = { ...root(false), matches: () => true,
+    querySelector: (selector) => selector.includes('data-for="system.learnedAt.class"') ? caption : null };
+  env.events.get("i18nInit")();
+  env.events.get("renderItemSheet")(spell, [element]);
+  assert.equal(caption.textContent, "Класс");
+  assert.equal(element.hasAttribute("data-pf1-ru-item-layout"), true);
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "en"; });
+  assert.equal(caption.textContent, "Уровень заклинателя");
+  assert.equal(element.hasAttribute("data-pf1-ru-item-layout"), false);
+});
+
+test("the senses grid is limited to the stock selector and is removed when it closes", () => {
+  const env = environment();
+  const senses = new SensesSelector();
+  const element = { ...root(false), matches: (selector) => selector === ".pf1-v2.senses-selector" };
+  const renderSenses = env.events.get("renderSensesSelector");
+  env.events.get("i18nInit")();
+  renderSenses({}, element);
+  assert.equal(element.hasAttribute("data-pf1-ru-senses-layout"), false);
+  renderSenses(senses, element);
+  assert.equal(element.hasAttribute("data-pf1-ru-senses-layout"), true);
+  env.events.get("closeSensesSelector")(senses);
+  assert.equal(element.hasAttribute("data-pf1-ru-senses-layout"), false);
+});
+
+test("release layout changes are scoped to settings, senses, and the two exact item field groups", () => {
+  const css = readFileSync(new URL("../styles/actor-sheet-ru.css", import.meta.url), "utf8");
+  assert.match(css, /\.spellbook-info \{[\s\S]*\.spellPreparationMode.*\.casterType[\s\S]*\.lil-progression-table-button/);
+  assert.match(css, /\.stacked\.autoslots > label\.checkbox \{\s+flex-basis: 12\.5rem;\s+block-size: auto;/);
+  assert.match(css, /\[data-pf1-ru-senses-layout\][\s\S]*grid-template-columns: minmax\(0, 3fr\) minmax\(0, 2fr\)/);
+  assert.match(css, /\[data-pf1-ru-item-layout\][\s\S]*data-for="system.learnedAt.class"/);
+  assert.match(css, /\[data-pf1-ru-item-layout\][\s\S]*input\[name="system.spellFailure"\]/);
 });

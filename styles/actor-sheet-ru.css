@@ -27,7 +27,7 @@
   --pf1-ru-spell-activation: 144px;
   --pf1-ru-spell-components: 56px;
   --pf1-ru-spell-school: 96px;
-  --pf1-ru-spell-uses: 96px;
+  --pf1-ru-spell-uses: 100px;
   --pf1-ru-spell-controls: 120px;
 }
 
@@ -179,6 +179,11 @@
   flex: 0 0 var(--pf1-ru-spell-school);
 }
 
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > :where(.spellbooks-body) > .spellbook-group > .item-groups-list
+  > .item-list[data-type="spell"] > :is(li.item-list-header, li.item[data-item-id]) > .spell-uses {
+  flex-basis: var(--pf1-ru-spell-uses);
+}
+
 /* Reserve space only where the matching PF1 row lacks a cell. Keep expanded summaries full-width. */
 .pf1.sheet.actor[data-pf1-ru-layout] .tab.features > .feats-body > .item-groups-list
   > .item-list:has(> li.item-list-header > .item-feat-level)
@@ -209,7 +214,6 @@
 @container pf1-ru-list (width < 700px) {
   .pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > :where(.spellbooks-body) > .spellbook-group > .item-groups-list
     > .item-list[data-type="spell"] > :is(li.item-list-header, li.item[data-item-id]) {
-    --pf1-ru-spell-uses: 80px;
     --pf1-ru-spell-activation: 108px;
     --pf1-ru-spell-components: 48px;
     --pf1-ru-spell-controls: 64px;
@@ -219,11 +223,6 @@
     > .item-list[data-type="spell"]:not(:has(> li.item-list-header .item-create, > li.item[data-item-id] > .item-controls))
     > :is(li.item-list-header, li.item[data-item-id]) {
     --pf1-ru-spell-controls: 28px;
-  }
-
-  .pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > :where(.spellbooks-body) > .spellbook-group > .item-groups-list
-    > .item-list[data-type="spell"] > :is(li.item-list-header, li.item[data-item-id]) > .spell-uses {
-    flex-basis: var(--pf1-ru-spell-uses);
   }
 
   .pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > :where(.spellbooks-body) > .spellbook-group > .item-groups-list
@@ -357,6 +356,26 @@
     flex: 1 1 9rem;
   }
 
+  & .form-group:has(> .form-fields > select:is([name$=".spellPreparationMode"], [name$=".casterType"])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    & > .form-fields {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    & select {
+      flex: 1 1 0;
+      inline-size: 100%;
+    }
+
+    & .lil-progression-table-button {
+      flex: 0 0 auto;
+    }
+  }
+
   & :is(input:not([type="checkbox"]), select, textarea) {
     min-inline-size: 0;
     max-inline-size: 100%;
@@ -385,6 +404,21 @@
 
   & .stacked > label.checkbox {
     flex: 1 1 8rem;
+  }
+
+  & .stacked.autoslots {
+    flex-wrap: wrap;
+    row-gap: 5px;
+  }
+
+  & .stacked.autoslots > label.checkbox {
+    flex-basis: 12.5rem;
+    block-size: auto;
+    min-block-size: 1.35em;
+  }
+
+  & .stacked.autoslots > label.checkbox:has(> input[name$=".autoSpellLevels"]) {
+    flex-basis: 14.5rem;
   }
 
   & .help-text {
@@ -417,5 +451,54 @@
   & .spell-mod-formulas > :is(.ppdoffset, .cpdoffset) {
     inline-size: 100%;
     min-inline-size: 0;
+  }
+}
+
+.pf1.sheet.item[data-pf1-ru-item-layout] .tab.details[data-tab="details"] .form-group:has(
+  > .data-selector > .entry-selector[data-for="system.learnedAt.class"]
+) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 6px 12px;
+
+  & > .data-selector {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+}
+
+.pf1-v2.senses-selector[data-pf1-ru-senses-layout] .form-body > .form-group:has(
+  > .form-fields > input[name^="system.traits.senses."]
+) {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 4px 8px;
+
+  & > label {
+    min-inline-size: 0;
+    white-space: normal;
+  }
+}
+
+.pf1.sheet.item[data-pf1-ru-item-layout] .tab.details[data-tab="details"] .form-group:has(
+  > .form-fields > input[name="system.spellFailure"]
+) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+
+  & > label {
+    flex: 2 1 11rem;
+    min-inline-size: 0;
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+
+  & > .form-fields {
+    flex: 1 1 4rem;
   }
 }
