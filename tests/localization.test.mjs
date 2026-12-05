@@ -1640,14 +1640,13 @@ test("post-release captions use the existing PF1 keys and leave related full lab
   const env = environment();
   const dictionary = env.game.i18n.translations;
   const preserved = {
-    "PF1.Time.Period.turn.Label": "Turn",
     "PF1.Time.Period.minute.Label": "Minutes",
     "PF1.Time.Period.hour.Label": "Hours",
     "PF1.Unlimited": "Неограниченная",
     "PF1.Skills": "Навыки",
     "PF1.ACPLong": "Штраф за доспехи",
     "PF1.ACPTooltip": "Штраф за доспехи",
-    "PF1.Sense.blindsense": "Blindsense",
+    "PF1.Sense.seeInDark": "See in darkness",
     "LittleHelper.Missing.Actions": "No Actions"
   };
   for (const [key, label] of Object.entries(preserved)) setPath(dictionary, key, label);
@@ -1658,6 +1657,7 @@ test("post-release captions use the existing PF1 keys and leave related full lab
     "PF1.AddEntry": "Добавить запись",
     "PF1.CasterLevelAbbr": "УЗ",
     "PF1.ContentSource.Missing": "Нет сведений об источнике",
+    "PF1.Time.Period.turn.Label": "Ход",
     "PF1.Time.Period.turn.Short": "Ход",
     "PF1.Time.Period.round.Short": "Раунд(ов)",
     "PF1.Time.Period.minute.Short": "Минут",
@@ -1781,7 +1781,6 @@ test("shared attack notes and flags resolve by their existing PF1 IDs without ch
     "PF1.Sense.seeInDark": "See in darkness",
     "PF1.Sense.lowlight": "Low-light",
     "PF1.Sense.seeInvis": "See Invisibility",
-    "PF1.Reach": "Reach",
     "PF1.SavingThrowPlural": "Испытания",
     "PF1.Damage": "Урон",
     "PF1.BuffTarAllSkills": "Все навыки"
@@ -1796,6 +1795,7 @@ test("shared attack notes and flags resolve by their existing PF1 IDs without ch
 
   for (const [key, label] of Object.entries(preserved)) assert.equal(atPath(dictionary, key), label, key);
   assert.equal(dictionary.PF1.Sense.darkvision, "Ночное зрение");
+  assert.equal(dictionary.PF1.Reach, "Зона досягаемости");
   for (const [key, label] of Object.entries({ ...changeTargetLabels.system, ...changeTargetLabels.overrides })) {
     assert.equal(atPath(dictionary, key), label, key);
   }
@@ -1825,6 +1825,78 @@ test("shared attack notes and flags resolve by their existing PF1 IDs without ch
   assert.equal(dictionary.PF1.BuffTarUntrainedSkills, "Неизученные навыки");
   assert.equal(dictionary.PF1.ContextNotes, "Ситуативные примечания");
   assert.equal(dictionary.PF1.Application.ChangeEditor.Operator.Set, "Заменить");
+});
+
+test("reference labels keep the PF1 IDs for senses, flight, size, age, reach and spell schools", async () => {
+  const env = environment();
+  env.game.i18n.translations.PF1.DC = "СЛ";
+  await applyTranslations(env);
+  const dictionary = env.game.i18n.translations.PF1;
+  assert.deepEqual(dictionary.Sense, {
+    darkvision: "Ночное зрение",
+    tremorsense: "Виброчувствительность",
+    blindsense: "Слепое чутьё",
+    blindsight: "Слепозрение",
+    lifesense: "Чутьё на жизнь",
+    scent: "Нюх",
+    trueseeing: "Истинное зрение"
+  });
+  assert.deepEqual(dictionary.Movement.FlyManeuverability, {
+    Label: "Манёвренность",
+    Abbr: "Манёвренность",
+    Quality: { clumsy: "Скверная", poor: "Плохая", average: "Средняя", good: "Хорошая", perfect: "Безупречная" }
+  });
+  assert.deepEqual(dictionary.ActorSize, {
+    fine: "Крошечный", dim: "Миниатюрный", tiny: "Маленький", sm: "Небольшой", med: "Средний",
+    lg: "Крупный", huge: "Огромный", grg: "Гигантский", col: "Колоссальный"
+  });
+  assert.deepEqual(dictionary.AgeCategory, {
+    Base: "Возрастная категория", Physical: "Физическая возрастная категория", Mental: "Ментальная возрастная категория"
+  });
+  assert.deepEqual(dictionary.AgeCategories, {
+    young: "Юность", adult: "Совершеннолетие", middleAge: "Зрелость", old: "Пожилой возраст", venerable: "Старость"
+  });
+  assert.equal(dictionary.CarryStrength, "Сила для расчёта нагрузки");
+  assert.equal(dictionary.CarryMultiplier, "Множитель грузоподъёмности");
+  assert.equal(dictionary.Reach, "Зона досягаемости");
+  assert.equal(dictionary.BuffTarReach, "Природная зона досягаемости");
+  assert.equal(dictionary.ChangeFlags.LowLightVision, "Сумеречное зрение");
+  assert.equal(dictionary.ChangeFlags.SeeInvisibility, "Видение невидимого");
+  assert.equal(dictionary.ChangeFlags.SeeInDarkness, "Темновидение");
+
+  // The school registry in PF1 11.11 uses "trs" for the "tra" localization key.
+  const schools = { abj: "abj", con: "con", div: "div", enc: "enc", evo: "evo", ill: "ill", nec: "nec", trs: "tra", uni: "uni" };
+  const displayed = Object.fromEntries(Object.entries(schools).map(([id, key]) => [id, dictionary.SpellSchools[key]]));
+  assert.deepEqual(displayed, {
+    abj: "Преграждение", con: "Воплощение", div: "Прорицание", enc: "Очарование", evo: "Разрушение",
+    ill: "Иллюзия", nec: "Некромантия", trs: "Превращение", uni: "Универсализм"
+  });
+  assert.equal(dictionary.SpellSchools.trs, undefined);
+  assert.equal(`${dictionary.CasterLevelAbbr} (${displayed.trs})`, "УЗ (Превращение)");
+  assert.equal(`${dictionary.DC} (${displayed.trs})`, "СЛ (Превращение)");
+});
+
+test("character alignment names and picker captions are separate from damage bypass nouns and descriptors", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations.PF1;
+  const descriptors = { lawful: "lawful", chaotic: "chaotic", good: "good", evil: "evil", fear: "fear" };
+  dictionary.SpellDescriptors = { ...descriptors };
+  await applyTranslations(env);
+
+  const expected = {
+    lg: ["Принципиальный добрый", "ПД"], ng: ["Нейтральный добрый", "НД"], cg: ["Хаотичный добрый", "ХД"],
+    ln: ["Принципиальный нейтральный", "ПН"], tn: ["Нейтральный", "Н"], cn: ["Хаотичный нейтральный", "ХН"],
+    le: ["Принципиальный злой", "ПЗ"], ne: ["Нейтральный злой", "НЗ"], ce: ["Хаотичный злой", "ХЗ"]
+  };
+  const picker = Object.entries(dictionary.Alignments.Short).map(([value, label]) => ({ value, label }));
+  assert.deepEqual(picker, Object.entries(expected).map(([value, [, label]]) => ({ value, label })));
+  for (const [id, [label]] of Object.entries(expected)) assert.equal(dictionary.Alignments[id], label, id);
+
+  const bypass = { lawful: "l", chaotic: "c", good: "g", evil: "e" };
+  assert.deepEqual(Object.entries(bypass).map(([value, key]) => [value, dictionary.Alignments[key]]), [
+    ["lawful", "Принципиальность"], ["chaotic", "Хаос"], ["good", "Добро"], ["evil", "Зло"]
+  ]);
+  assert.deepEqual(dictionary.SpellDescriptors, descriptors);
 });
 
 test("damage resistance selectors keep the operator labels and both formatted conditions", async () => {
@@ -1861,10 +1933,39 @@ test("damage resistance selectors keep the operator labels and both formatted co
   const forms = { true: labels.CombinationFormattedOr, false: labels.CombinationFormattedAnd };
   const condition = (operator) => forms[operator].replace("{type1}", dictionary.PF1.Materials.Types.silver)
     .replace("{type2}", dictionary.PF1.Materials.Types.magic);
-  assert.equal(condition(true), "Silver или Magic");
-  assert.equal(condition(false), "Silver и Magic");
-  assert.equal(dictionary.PF1.Materials.Types.adamantine, "Adamantine");
+  assert.equal(condition(true), "Серебро или Магия");
+  assert.equal(condition(false), "Серебро и Магия");
+  assert.equal(dictionary.PF1.Materials.Types.adamantine, "Адамантин");
   assert.equal(dictionary.PF1.DamageTypes.fire.Label, "Огонь");
+});
+
+test("damage reduction uses short material labels with the same material IDs and boolean operators", async () => {
+  const env = environment();
+  await applyTranslations(env);
+  const dictionary = env.game.i18n.translations.PF1;
+  const materials = dictionary.Materials.Types;
+  assert.deepEqual(materials, {
+    adamantine: "Адамантин", silver: "Серебро", alchemicalSilver: "Алхимическое серебро",
+    coldIron: "Холодное железо", epic: "Эпическое оружие", magic: "Магия"
+  });
+  const options = {
+    alchemicalSilver: materials.silver, adamantine: materials.adamantine, magic: materials.magic,
+    good: dictionary.Alignments.g, evil: dictionary.Alignments.e
+  };
+  const selector = dictionary.Application.DamageResistanceSelector;
+  const format = (amount, id, secondId, operator) => {
+    const type1 = options[id];
+    if (!secondId) return `${amount}/${type1}`;
+    const caption = operator ? selector.CombinationFormattedOr : selector.CombinationFormattedAnd;
+    return `${amount}/${caption.replace("{type1}", type1).replace("{type2}", options[secondId])}`;
+  };
+  assert.deepEqual([
+    format(5, "alchemicalSilver"), format(10, "adamantine"), format(10, "magic"), format(10, "good"),
+    format(10, "evil"), format(10, "alchemicalSilver", "magic", true), format(10, "alchemicalSilver", "magic", false)
+  ], [
+    "5/Серебро", "10/Адамантин", "10/Магия", "10/Добро", "10/Зло", "10/Серебро или Магия", "10/Серебро и Магия"
+  ]);
+  assert.equal(options.silver, undefined);
 });
 
 test("scrolling feedback keeps signed amounts and names of abilities in the supplied form", async () => {

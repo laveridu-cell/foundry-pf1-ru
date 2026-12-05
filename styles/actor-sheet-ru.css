@@ -236,3 +236,8 @@
   > .context-notes > li.context-note > .item-name > textarea {
   min-inline-size: 0;
 }
+
+/* Move the speed group below health when both groups reach their minimum width. */
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.summary > .attributes {
+  flex-wrap: wrap;
+}

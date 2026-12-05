@@ -304,3 +304,8 @@ test("the skill and context-note layout styles use separate full-sheet selectors
   assert.match(css, /\.pf1\.sheet\.item\[data-pf1-ru-item-layout\] \.tab\.changes > \.contextnotes-list\s+:is\(li\.item-list-header, \.context-notes > li\.context-note\) > \.item-target \{\s+flex: 0 0 clamp\(124px, 42cqi, 272px\);/);
   assert.match(css, /\.pf1\.sheet\.item\[data-pf1-ru-item-layout\][^{]*> \.context-note-target \{[^}]*white-space: normal;/);
 });
+
+test("the speed group can wrap only on the marked full actor summary", () => {
+  const css = readFileSync(new URL("../styles/actor-sheet-ru.css", import.meta.url), "utf8");
+  assert.match(css, /\.pf1\.sheet\.actor\[data-pf1-ru-layout\] \.tab\.summary > \.attributes \{\s+flex-wrap: wrap;\s*\}/);
+});
