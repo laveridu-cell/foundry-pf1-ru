@@ -1301,7 +1301,6 @@ test("chat card captions format numbers and keep neighboring labels and deferred
     "PF1.Distance.medium": "Medium",
     "PF1.Activation.standard.Plural": "Standard Actions",
     "PF1.Activation.round.Plural": "Rounds",
-    "PF1.Time.Period.minute.Label": "Minutes",
     "PF1.CasterLevel": "Уровень заклинателя",
     "LittleHelper.QuickSkills.Title": "Quick Skills",
     "EFFECT.StatusFlying": "Полёт"
@@ -1313,6 +1312,7 @@ test("chat card captions format numbers and keep neighboring labels and deferred
   for (const [key, expected] of Object.entries({ ...chatCardsBatch, ...preserved })) {
     assert.equal(atPath(dictionary, key), expected, key);
   }
+  assert.equal(dictionary.PF1.Time.Period.minute.Label, "Минут(а)");
   const format = (key, substitutions) => atPath(dictionary, key)
     .replace(/\{([^}]+)\}/gu, (_, name) => substitutions[name]);
   assert.equal(format("PF1.SpellResistanceNote", { value: 14 }), "Устойчивость к магии: 14");
@@ -1640,13 +1640,10 @@ test("post-release captions use the existing PF1 keys and leave related full lab
   const env = environment();
   const dictionary = env.game.i18n.translations;
   const preserved = {
-    "PF1.Time.Period.minute.Label": "Minutes",
-    "PF1.Time.Period.hour.Label": "Hours",
     "PF1.Unlimited": "Неограниченная",
     "PF1.Skills": "Навыки",
     "PF1.ACPLong": "Штраф за доспехи",
     "PF1.ACPTooltip": "Штраф за доспехи",
-    "PF1.Sense.seeInDark": "See in darkness",
     "LittleHelper.Missing.Actions": "No Actions"
   };
   for (const [key, label] of Object.entries(preserved)) setPath(dictionary, key, label);
@@ -1657,11 +1654,11 @@ test("post-release captions use the existing PF1 keys and leave related full lab
     "PF1.AddEntry": "Добавить запись",
     "PF1.CasterLevelAbbr": "УЗ",
     "PF1.ContentSource.Missing": "Нет сведений об источнике",
-    "PF1.Time.Period.turn.Label": "Ход",
-    "PF1.Time.Period.turn.Short": "Ход",
+    "PF1.Time.Period.turn.Label": "Ход(ов)",
+    "PF1.Time.Period.turn.Short": "Ход(ов)",
     "PF1.Time.Period.round.Short": "Раунд(ов)",
-    "PF1.Time.Period.minute.Short": "Минут",
-    "PF1.Time.Period.hour.Short": "Часов",
+    "PF1.Time.Period.minute.Short": "Минут(а)",
+    "PF1.Time.Period.hour.Short": "Час(ов)",
     "PF1.Movement.Speed": "Скорость",
     "PF1.ACP": "Штраф",
     "PF1.Sense.darkvision": "Ночное зрение",
@@ -1778,9 +1775,7 @@ test("shared attack notes and flags resolve by their existing PF1 IDs without ch
   const dictionary = env.game.i18n.translations;
   const preserved = {
     ...changeTargetLabels.preserved,
-    "PF1.Sense.seeInDark": "See in darkness",
     "PF1.Sense.lowlight": "Low-light",
-    "PF1.Sense.seeInvis": "See Invisibility",
     "PF1.SavingThrowPlural": "Испытания",
     "PF1.Damage": "Урон",
     "PF1.BuffTarAllSkills": "Все навыки"
@@ -1839,7 +1834,9 @@ test("reference labels keep the PF1 IDs for senses, flight, size, age, reach and
     blindsight: "Слепозрение",
     lifesense: "Чутьё на жизнь",
     scent: "Нюх",
-    trueseeing: "Истинное зрение"
+    trueseeing: "Истинное зрение",
+    seeInvis: "Видение невидимого",
+    seeInDark: "Темновидение"
   });
   assert.deepEqual(dictionary.Movement.FlyManeuverability, {
     Label: "Манёвренность",
@@ -1874,6 +1871,33 @@ test("reference labels keep the PF1 IDs for senses, flight, size, age, reach and
   assert.equal(dictionary.SpellSchools.trs, undefined);
   assert.equal(`${dictionary.CasterLevelAbbr} (${displayed.trs})`, "УЗ (Превращение)");
   assert.equal(`${dictionary.DC} (${displayed.trs})`, "СЛ (Превращение)");
+});
+
+test("full and short periods agree without replacing casting time, and the senses editor uses existing keys", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const baseline = {
+    "PF1.Activation.round.Single": "Round",
+    "PF1.Activation.minute.Plural": "Minutes",
+    "PF1.Activation.hour.Plural": "Hours",
+    "PF1.Time.Format": "{value} {unit}",
+    "PF1.Unlimited": "Неограниченная",
+    "PF1.Distance.ftShort": "ft",
+    "PF1.Lbs": "Фунты"
+  };
+  for (const [k,v] of Object.entries(baseline)) setPath(dictionary,k,v);
+  await applyTranslations(env);
+  const expected = { turn:"Ход(ов)", round:"Раунд(ов)", minute:"Минут(а)", hour:"Час(ов)" };
+  for (const [id,label] of Object.entries(expected)) {
+    assert.deepEqual(dictionary.PF1.Time.Period[id], { Label:label, Short:label }, id);
+  }
+  for (const [k,v] of Object.entries(baseline)) assert.equal(atPath(dictionary,k),v,k);
+  assert.equal(dictionary.PF1.Infinite, "Бессрочно");
+  assert.equal(dictionary.PF1RU.LimitedUses.Unlimited, "Неограниченно");
+  assert.equal(dictionary.TOKEN.VisionLowLightMultiplier, "Множитель сумеречного зрения");
+  assert.equal(dictionary.PF1.Info.NotFunctioning, "В настоящее время система не использует эту возможность");
+  assert.equal(dictionary.PF1.Sense.seeInvis, "Видение невидимого");
+  assert.equal(dictionary.PF1.Sense.seeInDark, "Темновидение");
 });
 
 test("character alignment names and picker captions are separate from damage bypass nouns and descriptors", async () => {

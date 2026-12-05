@@ -409,18 +409,20 @@
     "Time": {
       "Period": {
         "turn": {
-          "Short": "Ход",
-          "Label": "Ход"
+          "Short": "Ход(ов)",
+          "Label": "Ход(ов)"
         },
         "round": {
           "Label": "Раунд(ов)",
           "Short": "Раунд(ов)"
         },
         "minute": {
-          "Short": "Минут"
+          "Short": "Минут(а)",
+          "Label": "Минут(а)"
         },
         "hour": {
-          "Short": "Часов"
+          "Short": "Час(ов)",
+          "Label": "Час(ов)"
         }
       },
       "Turn": {
@@ -468,7 +470,9 @@
       "blindsight": "Слепозрение",
       "lifesense": "Чутьё на жизнь",
       "scent": "Нюх",
-      "trueseeing": "Истинное зрение"
+      "trueseeing": "Истинное зрение",
+      "seeInvis": "Видение невидимого",
+      "seeInDark": "Темновидение"
     },
     "DefenseDC": "СЛ защиты",
     "Condition": {
@@ -692,6 +696,9 @@
         "epic": "Эпическое оружие",
         "magic": "Магия"
       }
+    },
+    "Info": {
+      "NotFunctioning": "В настоящее время система не использует эту возможность"
     }
   },
   "EFFECT": {
@@ -727,5 +734,8 @@
     "ChangeTargets": {
       "SkillGroup": "Группа навыков"
     }
+  },
+  "TOKEN": {
+    "VisionLowLightMultiplier": "Множитель сумеречного зрения"
   }
 }

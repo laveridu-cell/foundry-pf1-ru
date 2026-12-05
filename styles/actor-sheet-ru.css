@@ -132,7 +132,36 @@
 
 .pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > :where(.spellbooks-body) > .spellbook-group > .item-groups-list > .item-list[data-type="spell"]
   > li.item[data-item-id] > .item-name > h4 {
-  text-overflow: clip;
+  min-inline-size: 0;
+  white-space: nowrap;
+  overflow-wrap: normal;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > :where(.spellbooks-body) > .spellbook-group > .item-groups-list > .item-list[data-type="spell"]
+  > li.item-list-header > .item-name {
+  min-inline-size: 112px;
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > :where(.spellbooks-body) > .spellbook-group > .item-groups-list > .item-list[data-type="spell"]
+  > li.item-list-header > .item-name > h3 {
+  white-space: normal;
+  overflow-wrap: normal;
+  line-height: normal;
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > :where(.spellbooks-body) > .spellbook-group > .item-groups-list > .item-list[data-type="spell"]
+  > :is(li.item-list-header, li.item[data-item-id]) > :is(.spell-activation, .spell-components, .spell-school) {
+  overflow-wrap: normal;
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > :where(.spellbooks-body) > .spellbook-group > .item-groups-list > .item-list[data-type="spell"]
+  > li.item[data-item-id] > :is(.spell-activation, .spell-components, .spell-school) > span {
+  display: block;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > :where(.spellbooks-body) > .spellbook-group > .item-groups-list > .item-list[data-type="spell"]
@@ -174,6 +203,38 @@
   > .item-list[data-type="spell"]:has(> li.item-list-header > .item-controls)
   > li.item[data-item-id]:not(:has(> .item-controls)) > .spell-school {
   margin-inline-end: var(--pf1-ru-spell-controls);
+}
+
+/* Preserve the name column when counters and all five neighbouring cells are present. */
+@container pf1-ru-list (width < 700px) {
+  .pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > :where(.spellbooks-body) > .spellbook-group > .item-groups-list
+    > .item-list[data-type="spell"] > :is(li.item-list-header, li.item[data-item-id]) {
+    --pf1-ru-spell-uses: 80px;
+    --pf1-ru-spell-activation: 96px;
+    --pf1-ru-spell-components: 48px;
+    --pf1-ru-spell-controls: 64px;
+  }
+
+  .pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > :where(.spellbooks-body) > .spellbook-group > .item-groups-list
+    > .item-list[data-type="spell"]:not(:has(> li.item-list-header .item-create, > li.item[data-item-id] > .item-controls))
+    > :is(li.item-list-header, li.item[data-item-id]) {
+    --pf1-ru-spell-controls: 28px;
+  }
+
+  .pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > :where(.spellbooks-body) > .spellbook-group > .item-groups-list
+    > .item-list[data-type="spell"] > :is(li.item-list-header, li.item[data-item-id]) > .spell-uses {
+    flex-basis: var(--pf1-ru-spell-uses);
+  }
+
+  .pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > :where(.spellbooks-body) > .spellbook-group > .item-groups-list
+    > .item-list[data-type="spell"] > :is(li.item-list-header, li.item[data-item-id]) > .item-actions {
+    flex-basis: 26px;
+  }
+
+  .pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > :where(.spellbooks-body) > .spellbook-group > .item-groups-list
+    > .item-list[data-type="spell"] > :is(li.item-list-header, li.item[data-item-id]) > .item-controls {
+    flex-basis: var(--pf1-ru-spell-controls);
+  }
 }
 
 /* Keep the stock skill grid, with room for the localized armor penalty and its checkbox. */
