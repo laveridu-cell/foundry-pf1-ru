@@ -7,9 +7,15 @@ const ITEM_WINDOW = ".pf1.sheet.item";
 const ACTION_WINDOW = ".pf1.sheet.item-action";
 const ACTION_TEMPLATE = "systems/pf1/templates/apps/item-action.hbs";
 const UNLIMITED_USES = "PF1RU.LimitedUses.Unlimited";
+const SPELL_LEVEL = "PF1RU.Spell.Level";
 const CSS_PATH = `modules/${MODULE_ID}/styles/actor-sheet-ru.css`;
-const SPELL_NAMES = '.tab.spellbook > .spellbooks-body > .spellbook-group > .item-groups-list'
-  + ' > .item-list[data-type="spell"] > li.item[data-item-id] > .item-name > h4';
+const SPELL_LIST = '.tab.spellbook > .spellbooks-body > .spellbook-group > .item-groups-list > .item-list[data-type="spell"]';
+const SPELL_NAMES = `${SPELL_LIST} > li.item[data-item-id] > .item-name > h4`;
+const CANTRIP_COUNTERS = `${SPELL_LIST} > li.spellbook-header[data-level="0"] > .spell-uses`
+  + ' :is(.spell-input-readonly, span.spell-slots, span.spell-max)';
+const SPELL_AVAILABILITY = new Set([
+  "system.learnedAt.class", "system.learnedAt.domain", "system.learnedAt.subDomain", "system.learnedAt.bloodline"
+]);
 const TOOLTIP_SELECTOR = "[title], [data-tooltip], [data-tooltip-extended]";
 const TEMPLATES = {
   ActorSheetPFCharacter: "systems/pf1/templates/actors/character-sheet.hbs",
@@ -32,11 +38,12 @@ export function installActorSheetLayout({
   const roots = new Map();
   const usageForms = new Map();
   const spellTitles = new WeakMap();
+  const infinityCounters = new WeakMap();
   let localeReady = false;
   let stylesheet;
   const isRussian = () => localeReady && isActive() && game.i18n.lang === "ru";
 
-  function syncSpellTitles(root, enabled) {
+  function syncSpellbook(root, enabled) {
     for (const heading of root.querySelectorAll(SPELL_NAMES)) {
       const previous = spellTitles.get(heading);
       if (previous !== undefined) {
@@ -51,6 +58,23 @@ export function installActorSheetLayout({
         }
       }
     }
+
+    for (const counter of root.querySelectorAll(CANTRIP_COUNTERS)) {
+      if (enabled && counter.textContent.trim() === "Infinity") {
+        infinityCounters.set(counter, counter.textContent);
+        counter.textContent = "∞";
+      } else if (!enabled && infinityCounters.has(counter)) {
+        if (counter.textContent === "∞") counter.textContent = infinityCounters.get(counter);
+        infinityCounters.delete(counter);
+      }
+    }
+  }
+
+  function localizeSpellHeader(root) {
+    const level = [...root.querySelectorAll(":scope > p:first-child > strong")].find(
+      (label) => ["Level", game.i18n.localize("PF1.Level")].includes(label.textContent)
+    );
+    if (level) level.textContent = game.i18n.localize(SPELL_LEVEL);
   }
 
   function refresh() {
@@ -68,7 +92,7 @@ export function installActorSheetLayout({
     }
 
     for (const { root, marker } of roots.values()) {
-      if (marker === ACTOR_MARKER && root.hasAttribute(marker) !== Boolean(enabled)) syncSpellTitles(root, enabled);
+      if (marker === ACTOR_MARKER && root.hasAttribute(marker) !== Boolean(enabled)) syncSpellbook(root, enabled);
       root.toggleAttribute(marker, enabled);
     }
 
@@ -88,7 +112,7 @@ export function installActorSheetLayout({
     const previous = roots.get(sheet);
     if (previous && previous.root !== root) {
       previous.root.removeAttribute(previous.marker);
-      if (previous.marker === ACTOR_MARKER) syncSpellTitles(previous.root, false);
+      if (previous.marker === ACTOR_MARKER) syncSpellbook(previous.root, false);
     }
     if (root) roots.set(sheet, { root, marker });
     else roots.delete(sheet);
@@ -111,7 +135,7 @@ export function installActorSheetLayout({
     );
     const root = fullSheet ? sheetRoot(sheet, html, ACTOR_WINDOW) : undefined;
     trackRoot(sheet, root, ACTOR_MARKER);
-    if (root?.hasAttribute(ACTOR_MARKER)) syncSpellTitles(root, isRussian());
+    if (root?.hasAttribute(ACTOR_MARKER)) syncSpellbook(root, isRussian());
     refresh();
   });
 
@@ -120,6 +144,10 @@ export function installActorSheetLayout({
     const stockClass = [classes?.ItemSheetPF, classes?.ItemSheetPF_Container].includes(sheet.constructor);
     const stockTemplate = `systems/pf1/templates/items/${sheet.item?.type}.hbs`;
     const root = stockClass && sheet.template === stockTemplate ? sheetRoot(sheet, html, ITEM_WINDOW) : undefined;
+    if (isRussian() && root && sheet.item.type === "spell") {
+      const header = root.querySelector(".tab.description[data-tab=description] > .spell-description");
+      if (header) localizeSpellHeader(header);
+    }
     trackRoot(sheet, root?.querySelector(".tab.changes > .contextnotes-list") ? root : undefined, ITEM_MARKER);
     trackUsage(sheet, root, "system.uses.per", "system.uses.maxFormula");
     refresh();
@@ -130,6 +158,24 @@ export function installActorSheetLayout({
       sheetRoot(sheet, html, ACTION_WINDOW) : undefined;
     trackUsage(sheet, root, "uses.self.per");
     refresh();
+  });
+
+  hooks.on("renderChatMessagePF", (_message, html) => {
+    if (!isRussian()) return;
+    const header = html.querySelector(".pf1.chat-card > .card-content > .item-description > .spell-description:first-child");
+    if (header) localizeSpellHeader(header);
+  });
+
+  hooks.on("renderDamageResistanceSelector", (app, html) => {
+    if (!isRussian() || app.isDR !== true) return;
+    const labels = {
+      alchemicalSilver: game.i18n.localize("PF1.Materials.Types.alchemicalSilver"),
+      silver: game.i18n.localize("PF1.Materials.Types.silver")
+    };
+    for (const option of html.querySelectorAll(
+      'table tr.resistance select:is([data-index="types0"], [data-index="types1"])'
+      + ' > :is(option[value="alchemicalSilver"], option[value="silver"])'
+    )) option.textContent = labels[option.value];
   });
 
   for (const name of ["ActorSheet", "ItemSheet", "ItemActionSheet"]) {
@@ -160,4 +206,22 @@ export function installActorSheetLayout({
     return categories.map((category) => category.key === "skills" ?
       { ...category, label: game.i18n.localize("PF1RU.ChangeTargets.SkillGroup") } : category);
   }, "WRAPPER");
+
+  wrapper.register(MODULE_ID, "pf1.applications.EntrySelector.prototype._preparePartContext",
+    async function (wrapped, partId, ...args) {
+      const context = await wrapped(partId, ...args);
+      if (!isRussian() || partId !== "form" || this.document?.type !== "spell"
+        || !SPELL_AVAILABILITY.has(this.attribute) || context.fields?.[1] !== "PF1.Level") return context;
+      return { ...context, fields: [context.fields[0], SPELL_LEVEL, ...context.fields.slice(2)] };
+    }, "WRAPPER");
+
+  wrapper.register(MODULE_ID, "pf1.applications.actor.ActorSheetPF.prototype.openItemSummary",
+    async function (wrapped, row, ...args) {
+      const result = await wrapped(row, ...args);
+      if (isRussian() && this.actor.items.get(row.dataset.itemId)?.type === "spell") {
+        const header = row.querySelector(":scope > .item-summary > .description.identified > .spell-description");
+        if (header) localizeSpellHeader(header);
+      }
+      return result;
+    }, "WRAPPER");
 }

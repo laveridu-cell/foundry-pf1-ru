@@ -10,6 +10,7 @@ ENTRY_NAME_FORMAT = "Русское название (English Name)"
 CONTEXT_LABELS = {
     "PF1RU.LimitedUses.Unlimited": "PF1.Unlimited",
     "PF1RU.ChangeTargets.SkillGroup": "PF1.Skills",
+    "PF1RU.Spell.Level": "PF1.Level",
 }
 
 

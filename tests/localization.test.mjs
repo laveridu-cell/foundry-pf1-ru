@@ -350,9 +350,9 @@ test("awaited language loading exposes actor type labels before an i18nInit cons
   assert.equal(env.game.modules.get(MODULE_ID).api.localizationStatus().error, null);
 });
 
-test("approved skill points override the base while deferred R-01 R-02 R-03 stay untouched", async () => {
+test("approved skill points override the base while remaining R-01 R-02 R-03 captions stay untouched", async () => {
   const env = environment();
-  const unresolved = ["AbilityScoreLinks", "AutomaticSpellSlots", "UseSpellPoints", "SpellPoints", "SpellPointsMax", "SpellPointsCost"];
+  const unresolved = ["AbilityScoreLinks", "AutomaticSpellSlots", "UseSpellPoints", "SpellPointsMax", "SpellPointsCost"];
   for (const key of unresolved) env.game.i18n.translations.PF1[key] = `base:${key}`;
   env.game.i18n.translations.PF1.SkillRankPlural = "Пункты навыка";
   env.game.i18n.translations.PF1.BGSkillRanks = "Ранги фоновых навыков";
@@ -659,7 +659,7 @@ test("attack dialog overlays all twenty approved captions while preserving Pheno
     RollMode: "Режим бросков", Use: "Использовать",
     Iterative: "Повторяющийся", CasterLevel: "Уровень заклинателя", SavingThrow: "Испытание",
     AutomaticSpellSlots: "Ability Score Bonus Slots",
-    SpellPoints: "Существующий термин R-03", SpellLevelOffset: "Смещение круга заклинаний",
+    SpellPointsCost: "Существующий термин R-03", SpellLevelOffset: "Смещение круга заклинаний",
     AmmunitionType: "Ammunition Type", DefaultAmmo: "Default Ammunition", AmmoType: { arrow: "Arrow" },
     WeaponTypeSplash: "Жидкостное", BABOverride: "BAB Override"
   };
@@ -1298,9 +1298,7 @@ test("chat card captions format numbers and keep neighboring labels and deferred
   const preserved = {
     "PF1.SkillTypeBackground": "Фоновые",
     "PF1.FootnotesHint": "Notes printed at the bottom of a chat card only.",
-    "PF1.Distance.medium": "Medium",
     "PF1.Activation.standard.Plural": "Standard Actions",
-    "PF1.Activation.round.Plural": "Rounds",
     "PF1.CasterLevel": "Уровень заклинателя",
     "LittleHelper.QuickSkills.Title": "Quick Skills",
     "EFFECT.StatusFlying": "Полёт"
@@ -1313,6 +1311,7 @@ test("chat card captions format numbers and keep neighboring labels and deferred
     assert.equal(atPath(dictionary, key), expected, key);
   }
   assert.equal(dictionary.PF1.Time.Period.minute.Label, "Минут(а)");
+  assert.equal(dictionary.PF1.Distance.medium, "Средняя");
   const format = (key, substitutions) => atPath(dictionary, key)
     .replace(/\{([^}]+)\}/gu, (_, name) => substitutions[name]);
   assert.equal(format("PF1.SpellResistanceNote", { value: 14 }), "Устойчивость к магии: 14");
@@ -1431,7 +1430,6 @@ test("buff category choices and reviewed captions localize while related labels 
     "PF1.Permanent": "Постоянный",
     "PF1.ACFlatFooted": "Врасплох",
     "PF1.SpellDescriptors.fear": "fear",
-    "PF1.Activation.round.Plural": "Rounds",
     "PF1.Materials.Types.mithral": "Mithral",
     "PF1.SkillSwm": "Плавание"
   };
@@ -1877,9 +1875,6 @@ test("full and short periods agree without replacing casting time, and the sense
   const env = environment();
   const dictionary = env.game.i18n.translations;
   const baseline = {
-    "PF1.Activation.round.Single": "Round",
-    "PF1.Activation.minute.Plural": "Minutes",
-    "PF1.Activation.hour.Plural": "Hours",
     "PF1.Time.Format": "{value} {unit}",
     "PF1.Unlimited": "Неограниченная",
     "PF1.Distance.ftShort": "ft",
@@ -1892,6 +1887,7 @@ test("full and short periods agree without replacing casting time, and the sense
     assert.deepEqual(dictionary.PF1.Time.Period[id], { Label:label, Short:label }, id);
   }
   for (const [k,v] of Object.entries(baseline)) assert.equal(atPath(dictionary,k),v,k);
+  assert.equal(dictionary.PF1.Activation.round.Single, "Раунд");
   assert.equal(dictionary.PF1.Infinite, "Бессрочно");
   assert.equal(dictionary.PF1RU.LimitedUses.Unlimited, "Неограниченно");
   assert.equal(dictionary.TOKEN.VisionLowLightMultiplier, "Множитель сумеречного зрения");
@@ -2106,4 +2102,40 @@ test("entrypoint registers Babele before nested init events can fire", async (t)
   callbacks.get("init")();
   assert.equal(installed, true);
   assert.equal(registrations.length, 1);
+});
+
+test("spellbook terminology keeps the numeric circle IDs, shared levels, and independent casting times", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  Object.assign(dictionary.PF1, {
+    Level: "Уровень", SpellLevel: "Круг заклинания", HasCantrips: "Есть фокусы/молитвы",
+    SpellsKnown: "Заклинаний известно", Prepared: "Подготовлено", Unprepared: "Не подготовлено",
+    SpellPrepAtWill: "Неограниченно", Unlimited: "Неограниченная", SeeText: "См. текст",
+    Activation: { immediate: { Single: "Immediate" }, passive: { Plural: "Passive" } }
+  });
+  const spells = Object.freeze({ spell0: Infinity, spell1: 3 });
+  await applyTranslations(env);
+  assert.deepEqual(Object.entries(dictionary.PF1.SpellLevels), Array.from({ length: 10 },
+    (_, index) => [String(index), `${index}-й круг`]));
+  assert.equal(spells.spell0, Infinity);
+  assert.equal(dictionary.PF1.Level, "Уровень");
+  assert.equal(dictionary.PF1RU.Spell.Level, "Круг");
+  assert.equal(dictionary.PF1.ByLevel, "По уровню");
+  assert.equal(dictionary.PF1.Distance.medium, "Средняя");
+  assert.equal(dictionary.PF1.ActorSize.med, "Средний");
+  assert.equal(dictionary.PF1.Special, "Особое");
+  assert.equal(dictionary.PF1.CastsLeft, "Осталось применений");
+  assert.equal(dictionary.PF1.LeftToPrepare, "Можно подготовить заклинаний");
+  assert.equal(dictionary.PF1.InitiallyPrepared, "Подготовлено на день");
+  assert.equal(dictionary.PF1.SpellsTotalEachDay, "Заклинаний в день");
+  assert.equal(dictionary.PF1.SpellPoints, "Пункты заклинаний");
+  assert.equal(dictionary.PF1.Activation.immediate.Single, "Immediate");
+  assert.equal(dictionary.PF1.Activation.passive.Plural, "Passive");
+  assert.equal(dictionary.PF1.Activation.fullRound.Single, "Действие полного хода");
+  assert.deepEqual(dictionary.PF1.Activation.round, { Single: "Раунд", Plural: "Раунд(ов)" });
+  assert.deepEqual(dictionary.PF1.Activation.minute, { Single: "Минута", Plural: "Минут(а)" });
+  assert.deepEqual(dictionary.PF1.Activation.hour, { Single: "Час", Plural: "Час(ов)" });
+  assert.deepEqual(dictionary.PF1.Time.Period.minute, { Short: "Минут(а)", Label: "Минут(а)" });
+  assert.equal(dictionary.PF1.SpellPrepAtWill, "Неограниченно");
+  assert.equal(dictionary.PF1.Infinite, "Бессрочно");
 });
