@@ -264,8 +264,8 @@ test("spell components localize full names, abbreviations and combined labels wh
   assert.deepEqual(divineFocus, { 0: "", 1: "DF", 2: "MDF", 3: "FDF" });
   assert.equal(`${cached.material}/${cached.divineFocus}`, cachedVariants[2]);
   assert.equal(`${cached.focus}/${cached.divineFocus}`, cachedVariants[3]);
-  assert.equal(result.Label, "Spell Components");
-  assert.equal(result.Misc, "Misc Components");
+  assert.equal(result.Label, "Компоненты заклинаний");
+  assert.equal(result.Misc, "Прочие компоненты");
   assert.equal(result.thirdParty, "Чужая строка");
   assert.equal(result.Type.material.Label, "Реагент");
   assert.equal(result.Type.focus.Label, "Фокусирующий предмет");
@@ -273,11 +273,11 @@ test("spell components localize full names, abbreviations and combined labels wh
   assert.equal(result.Type.thought.Label, "Мысленный");
   assert.equal(result.Type.emotion.Label, "Эмоциональный");
   const overlay = JSON.parse(await readFile(new URL("lang/system/pf1.json", root))).PF1.SpellComponents;
-  assert.deepEqual(Object.keys(overlay), ["Type", "DFVariants"]);
+  assert.deepEqual(Object.keys(overlay), ["Type", "DFVariants", "Label", "Misc"]);
   assert.ok(Object.values(overlay.Type).every((fields) => Object.hasOwn(fields, "Abbr")));
   const glossary = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
   const terms = glossary.terms.filter(({ key = "" }) => key.startsWith("PF1.SpellComponents."));
-  assert.equal(terms.length, 19, "nine full captions, seven abbreviations, three dropdown labels");
+  assert.equal(terms.length, 21, "nine full captions, seven abbreviations, three dropdown labels and two section labels");
   assert.ok(terms.every(({ approvedBy, status }) => approvedBy === "user" && status === "approved"));
 });
 
@@ -350,9 +350,9 @@ test("awaited language loading exposes actor type labels before an i18nInit cons
   assert.equal(env.game.modules.get(MODULE_ID).api.localizationStatus().error, null);
 });
 
-test("approved skill points override the base while remaining R-01 R-02 R-03 captions stay untouched", async () => {
+test("approved skill points override the base while R-01 and R-02 captions stay untouched", async () => {
   const env = environment();
-  const unresolved = ["AbilityScoreLinks", "AutomaticSpellSlots", "UseSpellPoints", "SpellPointsMax", "SpellPointsCost"];
+  const unresolved = ["AbilityScoreLinks", "AutomaticSpellSlots"];
   for (const key of unresolved) env.game.i18n.translations.PF1[key] = `base:${key}`;
   env.game.i18n.translations.PF1.SkillRankPlural = "Пункты навыка";
   env.game.i18n.translations.PF1.BGSkillRanks = "Ранги фоновых навыков";
@@ -659,7 +659,7 @@ test("attack dialog overlays all twenty approved captions while preserving Pheno
     RollMode: "Режим бросков", Use: "Использовать",
     Iterative: "Повторяющийся", CasterLevel: "Уровень заклинателя", SavingThrow: "Испытание",
     AutomaticSpellSlots: "Ability Score Bonus Slots",
-    SpellPointsCost: "Существующий термин R-03", SpellLevelOffset: "Смещение круга заклинаний",
+    SpellLevelOffset: "Смещение круга заклинаний",
     AmmunitionType: "Ammunition Type", DefaultAmmo: "Default Ammunition", AmmoType: { arrow: "Arrow" },
     WeaponTypeSplash: "Жидкостное", BABOverride: "BAB Override"
   };
@@ -1429,7 +1429,6 @@ test("buff category choices and reviewed captions localize while related labels 
     "PF1.Temporary": "Временный",
     "PF1.Permanent": "Постоянный",
     "PF1.ACFlatFooted": "Врасплох",
-    "PF1.SpellDescriptors.fear": "fear",
     "PF1.Materials.Types.mithral": "Mithral",
     "PF1.SkillSwm": "Плавание"
   };
@@ -1916,7 +1915,9 @@ test("character alignment names and picker captions are separate from damage byp
   assert.deepEqual(Object.entries(bypass).map(([value, key]) => [value, dictionary.Alignments[key]]), [
     ["lawful", "Принципиальность"], ["chaotic", "Хаос"], ["good", "Добро"], ["evil", "Зло"]
   ]);
-  assert.deepEqual(dictionary.SpellDescriptors, descriptors);
+  assert.deepEqual(Object.fromEntries(Object.keys(descriptors).map(key => [key, dictionary.SpellDescriptors[key]])), {
+    lawful: "Принципиальность", chaotic: "Хаос", good: "Добро", evil: "Зло", fear: "Ужас"
+  });
 });
 
 test("damage resistance selectors keep the operator labels and both formatted conditions", async () => {
@@ -2129,7 +2130,7 @@ test("spellbook terminology keeps the numeric circle IDs, shared levels, and ind
   assert.equal(dictionary.PF1.InitiallyPrepared, "Подготовлено на день");
   assert.equal(dictionary.PF1.SpellsTotalEachDay, "Заклинаний в день");
   assert.equal(dictionary.PF1.SpellPoints, "Пункты заклинаний");
-  assert.equal(dictionary.PF1.Activation.immediate.Single, "Immediate");
+  assert.equal(dictionary.PF1.Activation.immediate.Single, "Прерывающее действие");
   assert.equal(dictionary.PF1.Activation.passive.Plural, "Passive");
   assert.equal(dictionary.PF1.Activation.fullRound.Single, "Действие полного хода");
   assert.deepEqual(dictionary.PF1.Activation.round, { Single: "Раунд", Plural: "Раунд(ов)" });
@@ -2138,4 +2139,60 @@ test("spellbook terminology keeps the numeric circle IDs, shared levels, and ind
   assert.deepEqual(dictionary.PF1.Time.Period.minute, { Short: "Минут(а)", Label: "Минут(а)" });
   assert.equal(dictionary.PF1.SpellPrepAtWill, "Неограниченно");
   assert.equal(dictionary.PF1.Infinite, "Бессрочно");
+});
+
+test("every pinned spell descriptor and subschool has its approved label and the original ID", async () => {
+  const env = environment();
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const dictionary = env.game.i18n.translations;
+  await applyTranslations(env);
+
+  const descriptors = {
+    acid: "Кислота", air: "Воздух", chaotic: "Хаос", cold: "Холод", curse: "Проклятие",
+    darkness: "Тьма", death: "Смерть", disease: "Болезнь", draconic: "Дракон", earth: "Земля",
+    electricity: "Электричество", emotion: "Эмоции", evil: "Зло", fear: "Ужас", fire: "Огонь",
+    force: "Сила", good: "Добро", languageDependent: "Язык", lawful: "Принципиальность", light: "Свет",
+    meditative: "Медитация", mindAffecting: "Воздействие на разум", pain: "Боль", poison: "Яд",
+    ruse: "Уловка", shadow: "Тень", sonic: "Звук", water: "Вода"
+  };
+  const schoolChoices = {
+    abj: {}, con: { calling: "Воззвание", creation: "Созидание", healing: "Исцеление",
+      summoning: "Призывание", teleportation: "Телепортация" },
+    div: { scrying: "Тайновидение" }, enc: { charm: "Обольщение", compulsion: "Принуждение" },
+    evo: {}, ill: { figment: "Фикция", glamer: "Морок", pattern: "Узор", phantasm: "Фантазм", shadow: "Тень" },
+    nec: { haunted: "Видения" }, trs: { polymorph: "Полиморфизм" }, uni: {}
+  };
+  assert.deepEqual(dictionary.PF1.SpellDescriptors, descriptors);
+  assert.deepEqual(dictionary.PF1.SpellSubschools, Object.assign({}, ...Object.values(schoolChoices)));
+  for (const [family, expected] of [["SpellDescriptors", descriptors], ["SpellSubschools", dictionary.PF1.SpellSubschools]]) {
+    const originalIds = Object.keys(fixtures.pf1.keys).filter(key => key.startsWith(`PF1.${family}.`))
+      .map(key => key.split(".").at(-1)).sort();
+    assert.deepEqual(Object.keys(expected).sort(), originalIds);
+  }
+  assert.equal(dictionary.PF1.SpellSchools.tra, "Превращение");
+  assert.equal(dictionary.PF1.SpellSchools.trs, undefined);
+});
+
+test("spell editor uses approved ASF, slot, spell-point and dismissible-duration captions", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  Object.assign(dictionary.PF1, {
+    AutomaticSpellSlots: "Автоматические ячейки заклинаний",
+    Prepared: "Подготовлено", AutoCalculateSpellSlots: "Авторасчёт ячеек заклинаний", Bloodline: "Наследие"
+  });
+  await applyTranslations(env);
+  for (const [key, value] of Object.entries({
+    LearnedAt: "Классы и особенности", Bloodline: "Наследие",
+    ArcaneSpellFailure: "Вероятность провала мистического заклинания", ArcaneSpellFailureAbbr: "ПМЗ",
+    Preparation: "Подготовка", Prepared: "Подготовлено", SpellPrepPrepared: "Подготовка",
+    SpellPrepSpontaneous: "Спонтанное сотворение",
+    SpellSlotCost: "Количество расходуемых ячеек", AutoCalculateSpellSlots: "Авторасчёт ячеек заклинаний",
+    AutomaticSpellSlots: "Автоматические ячейки заклинаний", SpellSlotAbilityBonus: "Бонус характеристики к ячейкам заклинаний",
+    DomainSlotValue: "Ячейки сферы/школы",
+    DomainSlotValueDesc: "Количество дополнительных ячеек заклинаний сферы или школы для каждого круга заклинаний",
+    SpellPoints: "Пункты заклинаний", UseSpellPoints: "Использовать пункты заклинаний",
+    SpellPointsMax: "Максимум пунктов заклинаний", SpellPointsCost: "Стоимость в пунктах заклинаний",
+    RestoredOnRest: "Восстанавливается при отдыхе", RestoreDailyUses: "Восстановить суточные применения",
+    Dismissable: "Прекращаемое", DismissableMark: "(П)"
+  })) assert.equal(dictionary.PF1[key], value, key);
 });

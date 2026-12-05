@@ -87,7 +87,9 @@
         "DF": "СФ",
         "MDF": "Р/СФ",
         "FDF": "Ф/СФ"
-      }
+      },
+      "Label": "Компоненты заклинаний",
+      "Misc": "Прочие компоненты"
     },
     "Application": {
       "Settings": {
@@ -453,6 +455,9 @@
       },
       "nonaction": {
         "Single": "Без действия"
+      },
+      "immediate": {
+        "Single": "Прерывающее действие"
       }
     },
     "Time": {
@@ -774,7 +779,61 @@
     "SpellsTotalEachDay": "Заклинаний в день",
     "PreparePerDay": "Подготовка в день",
     "CastPerDay": "Применений в день",
-    "SpellPoints": "Пункты заклинаний"
+    "SpellPoints": "Пункты заклинаний",
+    "SpellDescriptors": {
+      "acid": "Кислота",
+      "air": "Воздух",
+      "chaotic": "Хаос",
+      "cold": "Холод",
+      "curse": "Проклятие",
+      "darkness": "Тьма",
+      "death": "Смерть",
+      "disease": "Болезнь",
+      "draconic": "Дракон",
+      "earth": "Земля",
+      "electricity": "Электричество",
+      "emotion": "Эмоции",
+      "evil": "Зло",
+      "fear": "Ужас",
+      "fire": "Огонь",
+      "force": "Сила",
+      "good": "Добро",
+      "languageDependent": "Язык",
+      "lawful": "Принципиальность",
+      "light": "Свет",
+      "meditative": "Медитация",
+      "mindAffecting": "Воздействие на разум",
+      "pain": "Боль",
+      "poison": "Яд",
+      "ruse": "Уловка",
+      "shadow": "Тень",
+      "sonic": "Звук",
+      "water": "Вода"
+    },
+    "SpellSubschools": {
+      "calling": "Воззвание",
+      "creation": "Созидание",
+      "healing": "Исцеление",
+      "summoning": "Призывание",
+      "teleportation": "Телепортация",
+      "scrying": "Тайновидение",
+      "charm": "Обольщение",
+      "compulsion": "Принуждение",
+      "figment": "Фикция",
+      "glamer": "Морок",
+      "pattern": "Узор",
+      "phantasm": "Фантазм",
+      "shadow": "Тень",
+      "haunted": "Видения",
+      "polymorph": "Полиморфизм"
+    },
+    "Subschool": "Подшкола",
+    "DescriptorPlural": "Дескрипторы",
+    "Dismissable": "Прекращаемое",
+    "DismissableMark": "(П)",
+    "ArcaneSpellFailureAbbr": "ПМЗ",
+    "DomainSlotValue": "Ячейки сферы/школы",
+    "DomainSlotValueDesc": "Количество дополнительных ячеек заклинаний сферы или школы для каждого круга заклинаний"
   },
   "EFFECT": {
     "StatusSwim": "Плавание"

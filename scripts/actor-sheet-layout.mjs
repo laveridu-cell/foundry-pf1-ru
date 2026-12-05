@@ -77,6 +77,20 @@ export function installActorSheetLayout({
     if (level) level.textContent = game.i18n.localize(SPELL_LEVEL);
   }
 
+  function localizeSpellPreparation(root) {
+    const details = root.querySelector('.tab.details[data-tab="details"]');
+    if (!details) return;
+    const prepared = game.i18n.localize("PF1.Prepared");
+    // The spell form has either a numeric count or a checkbox for each prepared entry.
+    const count = details.querySelector('input[name="system.preparation.max"]');
+    const caption = count?.closest(".form-fields")?.parentElement?.querySelector(":scope > label");
+    if (caption) caption.textContent = prepared;
+
+    const checkbox = details.querySelector('label.checkbox > input[type="checkbox"][name="system.preparation.value"]');
+    const checkboxCaption = checkbox?.nextSibling;
+    if (checkboxCaption?.nodeType === 3) checkboxCaption.textContent = ` ${prepared}`;
+  }
+
   function refresh() {
     const enabled = isRussian();
     if (enabled && roots.size) {
@@ -147,6 +161,7 @@ export function installActorSheetLayout({
     if (isRussian() && root && sheet.item.type === "spell") {
       const header = root.querySelector(".tab.description[data-tab=description] > .spell-description");
       if (header) localizeSpellHeader(header);
+      localizeSpellPreparation(root);
     }
     trackRoot(sheet, root?.querySelector(".tab.changes > .contextnotes-list") ? root : undefined, ITEM_MARKER);
     trackUsage(sheet, root, "system.uses.per", "system.uses.maxFormula");

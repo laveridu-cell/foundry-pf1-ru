@@ -45,6 +45,7 @@ function environment({ lang = "ru", system = "pf1", active = true } = {}) {
       "PF1RU.ChangeTargets.SkillGroup": "Группа навыков",
       "PF1.Unlimited": "Unlimited",
       "PF1.Infinite": "Infinite",
+      "PF1.Prepared": "Подготовлено",
       "PF1.Level": "Уровень",
       "PF1RU.Spell.Level": "Круг",
       "PF1.Materials.Types.silver": "Серебро",
@@ -439,4 +440,37 @@ test("both silver IDs remain selectable in both DR fields with their own labels"
     ["silver", true, "Серебро"], ["alchemicalSilver", false, "Алхимическое серебро"],
     ["silver", false, "Серебро"], ["alchemicalSilver", true, "Алхимическое серебро"]
   ]);
+});
+
+test("the stock Russian spell sheet restores the prepared copy caption without changing either form input", async () => {
+  const env = environment();
+  env.events.get("i18nInit")();
+  const spell = new ItemSheetPF();
+  spell.item = { type: "spell" };
+  spell.template = "systems/pf1/templates/items/spell.hbs";
+
+  const countCaption = { textContent: "Подготовка" };
+  const checkboxCaption = { nodeType: 3, textContent: " Подготовка" };
+  const count = Object.freeze({ value: "2", closest: () => ({ parentElement: { querySelector: () => countCaption } }) });
+  const checkbox = Object.freeze({ checked: true, value: "1", nextSibling: checkboxCaption });
+  const details = {
+    querySelector(selector) {
+      if (selector === 'input[name="system.preparation.max"]') return count;
+      if (selector === 'label.checkbox > input[type="checkbox"][name="system.preparation.value"]') return checkbox;
+      return null;
+    }
+  };
+  const element = { matches: (selector) => selector === ".pf1.sheet.item",
+    querySelector: (selector) => selector === '.tab.details[data-tab="details"]' ? details : null };
+  spell.element = [element];
+  env.events.get("renderItemSheet")(spell, spell.element);
+  assert.equal(countCaption.textContent, "Подготовлено");
+  assert.equal(checkboxCaption.textContent, " Подготовлено");
+  assert.equal(count.value, "2");
+  assert.equal(checkbox.checked, true);
+
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "en"; });
+  checkboxCaption.textContent = " Prepared";
+  env.events.get("renderItemSheet")(spell, spell.element);
+  assert.equal(checkboxCaption.textContent, " Prepared");
 });
