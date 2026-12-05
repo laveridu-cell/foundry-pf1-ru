@@ -147,6 +147,8 @@
 
 ## Вопросы к следующей партии
 
+Эта очередь отражает итог №49. Окончательные решения и отложенные вопросы зафиксированы в [реализации №50](#реализация-задания-50).
+
 1. Утвердить шесть названий чувств и отдельно полную, краткую и пять качественных подписей манёвренности.
 2. Утвердить последовательность возрастных ступеней с учётом разночтения «Зрелость», девять размеров, два поля нагрузки и «Зона досягаемости».
 3. Утвердить девять названий школ. Отдельно исследовать подшколы, дескрипторы и прочие подписи книги заклинаний.
@@ -201,3 +203,128 @@
 [damage-form]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/public/templates/apps/damage-resistance-selector.hbs#L28
 [enhancement-config]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/config.mjs#L1028
 [materials]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/registry/materials.mjs#L241
+
+## Реализация задания №50
+
+Добавлен **71 первый перевод** штатного PF1 11.11. Сопоставлены 105 ключей партии опубликованной 0.1.11 и все 19 значений №49. В том числе сохранена более поздняя подпись «Навык» для `PF1.BuffTarSpecificSkill`. В новом наборе все английские подписи совпадали с закреплёнными значениями Phenomen. Возрастные формулировки в историческом разделе выше сохранены как кандидаты №49. Окончательная последовательность приведена ниже.
+
+### Числовые чувства и манёвренность
+
+| Ключ | Русская подпись |
+| --- | --- |
+| `PF1.Sense.darkvision` | Ночное зрение (реализовано в №49) |
+| `PF1.Sense.tremorsense` | Виброчувствительность |
+| `PF1.Sense.blindsense` | Слепое чутьё |
+| `PF1.Sense.blindsight` | Слепозрение |
+| `PF1.Sense.lifesense` | Чутьё на жизнь |
+| `PF1.Sense.scent` | Нюх |
+| `PF1.Sense.trueseeing` | Истинное зрение |
+| `PF1.Movement.FlyManeuverability.Label` | Манёвренность |
+| `PF1.Movement.FlyManeuverability.Abbr` | Манёвренность |
+| `PF1.Movement.FlyManeuverability.Quality.clumsy` | Скверная |
+| `PF1.Movement.FlyManeuverability.Quality.poor` | Плохая |
+| `PF1.Movement.FlyManeuverability.Quality.average` | Средняя |
+| `PF1.Movement.FlyManeuverability.Quality.good` | Хорошая |
+| `PF1.Movement.FlyManeuverability.Quality.perfect` | Безупречная |
+
+Подписи чувств совпадают с проверенными статьями. На характеристиках и в редакторе это семь расстояний, в дереве изменений — семь разных целей. Отдельные булевы поля и флаги «Сумеречное зрение», «Темновидение» и «Видение невидимого» сохраняют свои ключи и прежние согласованные подписи. «Слепое чутьё» определяет положение, «Слепозрение» отличается последствиями для взаимодействия с целью в заданном радиусе. Оба заголовка качества полёта используют единое «Манёвренность». Значения модификатора Полёта соответствуют прежнему ряду −8, −4, 0, +4, +8. [Словарные статьи](#чувства) · [Сводка и редактор][actor-summary] · [Таблица PF1 и книга](#скорости-и-манёвренность).
+
+### Размеры, возраст, нагрузка и досягаемость
+
+| Ключ | Русская подпись |
+| --- | --- |
+| `PF1.ActorSize.fine` | Крошечный |
+| `PF1.ActorSize.dim` | Миниатюрный |
+| `PF1.ActorSize.tiny` | Маленький |
+| `PF1.ActorSize.sm` | Небольшой |
+| `PF1.ActorSize.med` | Средний |
+| `PF1.ActorSize.lg` | Крупный |
+| `PF1.ActorSize.huge` | Огромный |
+| `PF1.ActorSize.grg` | Гигантский |
+| `PF1.ActorSize.col` | Колоссальный |
+| `PF1.AgeCategory.Base` | Возрастная категория |
+| `PF1.AgeCategory.Physical` | Физическая возрастная категория |
+| `PF1.AgeCategory.Mental` | Ментальная возрастная категория |
+| `PF1.AgeCategories.young` | Юность |
+| `PF1.AgeCategories.adult` | Совершеннолетие |
+| `PF1.AgeCategories.middleAge` | Зрелость |
+| `PF1.AgeCategories.old` | Пожилой возраст |
+| `PF1.AgeCategories.venerable` | Старость |
+| `PF1.CarryStrength` | Сила для расчёта нагрузки |
+| `PF1.CarryMultiplier` | Множитель грузоподъёмности |
+| `PF1.Reach` | Зона досягаемости |
+
+Для возрастных ступеней пользователь утвердил приоритет Family при расхождении. В таблице возрастных поправок Family подтверждены «Зрелость», «Пожилой возраст» и «Старость». «Совершеннолетие» есть в таблице начального возраста. «Юность» подтверждена отдельно в книге на печ. 109 / PDF 110. Девять размеров сверены по параметрам боя и штатной последовательности ключей. Эти подписи общие для актёров, размеров оружия и экипировки. [Family: возраст][family-age] · [Family: параметры боя][family-combat] · [Русская книга, возраст и размеры][ru-book] · [Штатный перечень][size-config].
+
+`carryStr` меняет эффективную Силу для таблицы переносимого веса, `carryMult` — множитель после выбора значения из таблицы. Записанная характеристика Силы остаётся прежней. `Reach` показывает рассчитанную ближнюю досягаемость на листе. `BuffTarReach` сохраняет подпись «Природная зона досягаемости» и охватывает также поле оружия с досягаемостью. [Числовой пример и поля](#возраст-размеры-нагрузка-и-зона-досягаемости).
+
+### Школы магии
+
+| ID | Ключ | Русская подпись |
+| --- | --- | --- |
+| `abj` | `PF1.SpellSchools.abj` | Преграждение |
+| `con` | `PF1.SpellSchools.con` | Воплощение |
+| `div` | `PF1.SpellSchools.div` | Прорицание |
+| `enc` | `PF1.SpellSchools.enc` | Очарование |
+| `evo` | `PF1.SpellSchools.evo` | Разрушение |
+| `ill` | `PF1.SpellSchools.ill` | Иллюзия |
+| `nec` | `PF1.SpellSchools.nec` | Некромантия |
+| `trs` | `PF1.SpellSchools.tra` | Превращение |
+| `uni` | `PF1.SpellSchools.uni` | Универсализм |
+
+Названия расходятся по одному справочнику в книгу, редактор, карточки и подсказки, фильтры библиотек и оба дерева целей. Например, `cl.school.trs` и `dc.school.trs` дают «УЗ (Превращение)» и «СЛ (Превращение)». Переводы подшкол и дескрипторов идут отдельной партией. [Места употребления и источники](#школы-магии).
+
+### Мировоззрения, признаки атак и условия СУ
+
+| ID | `PF1.Alignments.<id>` | `PF1.Alignments.Short.<id>` |
+| --- | --- | --- |
+| `lg` | Принципиальный добрый | ПД |
+| `ng` | Нейтральный добрый | НД |
+| `cg` | Хаотичный добрый | ХД |
+| `ln` | Принципиальный нейтральный | ПН |
+| `tn` | Нейтральный | Н |
+| `cn` | Хаотичный нейтральный | ХН |
+| `le` | Принципиальный злой | ПЗ |
+| `ne` | Нейтральный злой | НЗ |
+| `ce` | Хаотичный злой | ХЗ |
+
+Все девять пар повторно подтверждены в статье Pathfinder Family. На полном листе имя берётся из `pf1.config.alignments`. Короткий список берёт ключ как `value`, перевод как `label` и записывает `value` в `system.details.alignment`. В коде штатной PF1 11.11 у `alignmentsShort` один потребитель, селектор листа. Проверка не выявила английских сокращений в сохранённых значениях или условиях расчёта. [Мировоззрения Family][family-alignment] · [Настройка PF1][alignment-config-50] · [Сохранение выбора][alignment-picker-50].
+
+| ID условия | Ключ | Подпись |
+| --- | --- | --- |
+| `lawful` | `PF1.Alignments.l` | Принципиальность |
+| `chaotic` | `PF1.Alignments.c` | Хаос |
+| `good` | `PF1.Alignments.g` | Добро |
+| `evil` | `PF1.Alignments.e` | Зло |
+
+Четыре ключа обслуживают СУ, признаки мировоззрения предмета и действия, форму применения урона и метки карточки атаки. Во всех найденных местах это названия признаков. Существительные подходят для каждого из этих контекстов. `PF1.SpellDescriptors.*` использует отдельный справочник. Для будущей партии зафиксированы существительные «Добро», «Зло», «Принципиальность», «Хаос», «Огонь», «Холод», «Ужас». [СУ][damage-selector] · [Признаки предмета][item-alignment-50] · [Карточка атаки][action-alignment-50].
+
+### Материалы, сохранённые записи СУ и длительность
+
+| Ключ | Подпись | Штатное применение |
+| --- | --- | --- |
+| `PF1.Materials.Types.adamantine` | Адамантин | Материал и условие `adamantine` |
+| `PF1.Materials.Types.silver` | Серебро | Короткое имя материала `alchemicalSilver` в СУ |
+| `PF1.Materials.Types.alchemicalSilver` | Алхимическое серебро | Полное имя того же материала в свойствах оружия |
+| `PF1.Materials.Types.coldIron` | Холодное железо | Материал и условие `coldIron` |
+| `PF1.Materials.Types.epic` | Эпическое оружие | Условие `epic` |
+| `PF1.Materials.Types.magic` | Магия | Условие `magic` |
+| `PF1.Time.Period.turn.Label` | Ход | Полная подпись единицы, в штатном действии длительность составляет один ход |
+
+Различие короткого и полного имени проверено в реестре. `treatedAs` продолжает указывать на `alchemicalSilver` у трёх связанных материалов. Второй Silver остаётся в очереди до чтения ID опции из мира пользователя. [Материалы Family][family-materials-50] · [Реестр PF1][materials] · [Уточнение второго Silver](#условия-преодоления-су).
+
+Штатный формат PF1 вставляет подпись с заглавной буквы. При выполнении исходного форматтера на семи примерах получены `5/Серебро`, `10/Адамантин`, `10/Магия`, `10/Добро`, `10/Зло`, `10/Серебро или Магия`, `10/Серебро и Магия`. Поля повторного выбора используют те же ID, включая `alchemicalSilver`, и логические `true` и `false`. Сохранение и повторное открытие в настоящем мире входят в ручную проверку. [Формат записей][dr-format-50] · [Выбранные значения формы][damage-form].
+
+В штатной форме действия числовой ввод для `turn` скрыт, формирование подписи действия подставляет 1 и даёт «1 Ход». Полные `minute.Label` и `hour.Label` используются в списках, после произвольных чисел в длительностях, в формах отдыха и обогащённых подсказках. С общей неизменяемой подписью варианты «Минут» и «Часов» дали бы, например, «1 Минут» и «2 Часов». Поэтому эти полные подписи отложены. Полное «Раунд(ов)» и четыре короткие единицы уже действуют. [Длительность действия][action-duration-50] · [Форма действия][action-form-50] · [Подсказки][duration-text-50].
+
+Вёрстка правится только на сводке полного листа. Если здоровье и шесть ячеек скоростей по ширине не помещаются вместе, весь блок скоростей переносится ниже. Остальные подписи и колонки проверены в изолированной отрисовке штатных шаблонов. [Проверка вёрстки](actor-sheet-layout.md#общие-справочники--задание-50) · [Ручная проверка](../manual-testing.md#общие-справочники--задание-50).
+
+[alignment-config-50]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/config.mjs#L300
+[alignment-picker-50]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/applications/actor/actor-sheet.mjs#L3298
+[item-alignment-50]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/applications/item/item-sheet.mjs#L995
+[action-alignment-50]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/action-use/action-use.mjs#L1288
+[family-materials-50]: https://pathfinder.family/specialMaterials
+[dr-format-50]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/documents/actor/actor-pf.mjs#L3808
+[action-duration-50]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/components/action.mjs#L1220
+[action-form-50]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/applications/component/action-sheet.mjs#L129
+[duration-text-50]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/chat/text-enrichers.mjs#L147
