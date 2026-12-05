@@ -49,7 +49,16 @@
     "CheckFlags": "Флаги",
     "MeleeSpell": "Атака заклинанием в ближнем бою",
     "RangedWeapon": "Дистанционное оружие",
-    "RangedSpell": "Дистанционная атака заклинанием"
+    "RangedSpell": "Дистанционная атака заклинанием",
+    "ArcaneSpellFailure": "Вероятность провала мистического заклинания",
+    "SpellPrepPrepared": "Подготовка",
+    "SpellPrepSpontaneous": "Спонтанное сотворение",
+    "SpellSlotAbilityBonus": "Бонус характеристики к ячейкам заклинаний",
+    "UseSpellPoints": "Использовать пункты заклинаний",
+    "SpellPointsMax": "Максимум пунктов заклинаний",
+    "SpellPointsCost": "Стоимость в пунктах заклинаний",
+    "RestoredOnRest": "Восстанавливается при отдыхе",
+    "RestoreDailyUses": "Восстановить суточные применения"
   },
   "EFFECT": {
     "StatusHover": "Парение",

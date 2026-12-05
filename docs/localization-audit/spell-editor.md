@@ -5,6 +5,8 @@
 Источники — [русский «Сборник материалов по ролевой игре „Pathfinder“»][book], [Pathfinder Family, «Описание заклинаний»][family], [«Мистические заклинания»][arcane], [«Сакральные заклинания»][divine]. Сборник обозначает себя как ознакомительный перевод. В ссылках на страницы сначала идёт печатная, затем страница PDF. Разделы «Школа» и «Дескриптор» сверены по печ. 217–218 / PDF 218–219. Разделы «Наведение», «Длительность», «Испытания» и «Устойчивость к магии» находятся в разделе о магии, печ. 219–223 / PDF 220–224. При расширенных терминах отсутствие подтверждения указано в конкретной строке. [Происхождение источников](../licensing/SOURCES.md).
 
 
+Исследовательские таблицы ниже показывают значения и кандидатов задания №54. Применённые решения, источники расширенных терминов и отложенные вопросы приведены в [реализации задания №55](#реализация-задания-55).
+
 ## Поля редактора и действия
 
 | Ключ PF1 | English | Phenomen | Наш слой | Поле и потребитель | Решение или вариант для согласования |
@@ -150,3 +152,98 @@
 [roll-asf]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/action-use/action-use.mjs#L1143
 [descriptor]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/config.mjs#L2216
 [subschool]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/config.mjs#L2402
+
+## Реализация задания №55
+
+Полностью применены 28 дескрипторов и 15 подшкол. Строки `LearnedAt`, `Bloodline`, `Arcanist`, `SpellSlotCost`, `AutoCalculateSpellSlots`, `Preparation` и `SpellPoints` уже имели утверждённые подписи. «Подготовлено» из `PF1.Prepared` применяется в двух местах редактора отдельного заклинания, а `SpellPrepPrepared` подписывает выбор режима книги и класса «Подготовка». Коды режимов `prepared`, `spontaneous`, `hybrid` сохранены. [Подписи формы][spell] · [Настройки книги][ui-book].
+
+| Штатный ключ | До №55 | Итог | Категория |
+| --- | --- | --- | --- |
+| `PF1.SpellDescriptors.acid` | acid | Кислота | первый перевод |
+| `PF1.SpellDescriptors.air` | air | Воздух | первый перевод |
+| `PF1.SpellDescriptors.chaotic` | chaotic | Хаос | первый перевод |
+| `PF1.SpellDescriptors.cold` | cold | Холод | первый перевод |
+| `PF1.SpellDescriptors.curse` | curse | Проклятие | первый перевод |
+| `PF1.SpellDescriptors.darkness` | darkness | Тьма | первый перевод |
+| `PF1.SpellDescriptors.death` | death | Смерть | первый перевод |
+| `PF1.SpellDescriptors.disease` | disease | Болезнь | первый перевод |
+| `PF1.SpellDescriptors.draconic` | draconic | Дракон | первый перевод |
+| `PF1.SpellDescriptors.earth` | earth | Земля | первый перевод |
+| `PF1.SpellDescriptors.electricity` | electricity | Электричество | первый перевод |
+| `PF1.SpellDescriptors.emotion` | emotion | Эмоции | первый перевод |
+| `PF1.SpellDescriptors.evil` | evil | Зло | первый перевод |
+| `PF1.SpellDescriptors.fear` | fear | Ужас | первый перевод |
+| `PF1.SpellDescriptors.fire` | fire | Огонь | первый перевод |
+| `PF1.SpellDescriptors.force` | force | Сила | первый перевод |
+| `PF1.SpellDescriptors.good` | good | Добро | первый перевод |
+| `PF1.SpellDescriptors.languageDependent` | language-dependent | Язык | первый перевод |
+| `PF1.SpellDescriptors.lawful` | lawful | Принципиальность | первый перевод |
+| `PF1.SpellDescriptors.light` | light | Свет | первый перевод |
+| `PF1.SpellDescriptors.meditative` | meditative | Медитация | первый перевод |
+| `PF1.SpellDescriptors.mindAffecting` | mind-affecting | Воздействие на разум | первый перевод |
+| `PF1.SpellDescriptors.pain` | pain | Боль | первый перевод |
+| `PF1.SpellDescriptors.poison` | poison | Яд | первый перевод |
+| `PF1.SpellDescriptors.ruse` | ruse | Уловка | первый перевод |
+| `PF1.SpellDescriptors.shadow` | shadow | Тень | первый перевод |
+| `PF1.SpellDescriptors.sonic` | sonic | Звук | первый перевод |
+| `PF1.SpellDescriptors.water` | water | Вода | первый перевод |
+| `PF1.SpellSubschools.calling` | Calling | Воззвание | первый перевод |
+| `PF1.SpellSubschools.creation` | Creation | Созидание | первый перевод |
+| `PF1.SpellSubschools.healing` | Healing | Исцеление | первый перевод |
+| `PF1.SpellSubschools.summoning` | Summoning | Призывание | первый перевод |
+| `PF1.SpellSubschools.teleportation` | Teleportation | Телепортация | первый перевод |
+| `PF1.SpellSubschools.scrying` | Scrying | Тайновидение | первый перевод |
+| `PF1.SpellSubschools.charm` | Charm | Обольщение | первый перевод |
+| `PF1.SpellSubschools.compulsion` | Compulsion | Принуждение | первый перевод |
+| `PF1.SpellSubschools.figment` | Figment | Фикция | первый перевод |
+| `PF1.SpellSubschools.glamer` | Glamer | Морок | первый перевод |
+| `PF1.SpellSubschools.pattern` | Pattern | Узор | первый перевод |
+| `PF1.SpellSubschools.phantasm` | Phantasm | Фантазм | первый перевод |
+| `PF1.SpellSubschools.shadow` | Shadow | Тень | первый перевод |
+| `PF1.SpellSubschools.haunted` | Haunted | Видения | первый перевод |
+| `PF1.SpellSubschools.polymorph` | Polymorph | Полиморфизм | первый перевод |
+| `PF1.Subschool` | Subschool | Подшкола | первый перевод |
+| `PF1.DescriptorPlural` | Descriptors | Дескрипторы | первый перевод |
+| `PF1.SpellComponents.Label` | Spell Components | Компоненты заклинаний | первый перевод |
+| `PF1.SpellComponents.Misc` | Misc Components | Прочие компоненты | первый перевод |
+| `PF1.Dismissable` | Dismissable | Прекращаемое | первый перевод |
+| `PF1.DismissableMark` | (D) | (П) | первый перевод |
+| `PF1.ArcaneSpellFailure` | Провал мистич. заклинания | Вероятность провала мистического заклинания | исправление Phenomen |
+| `PF1.ArcaneSpellFailureAbbr` | ASF | ПМЗ | первый перевод |
+| `PF1.SpellPrepPrepared` | Подготовлено | Подготовка | исправление Phenomen |
+| `PF1.SpellPrepSpontaneous` | Спонтанно | Спонтанное сотворение | исправление Phenomen |
+| `PF1.SpellSlotAbilityBonus` | Характеристика бонусных ячеек заклинаний | Бонус характеристики к ячейкам заклинаний | исправление Phenomen |
+| `PF1.DomainSlotValue` | Domain/School Slots | Ячейки сферы/школы | первый перевод |
+| `PF1.DomainSlotValueDesc` | Number of bonus spell slots Domain/School spells have for each spell level. | Количество дополнительных ячеек заклинаний сферы или школы для каждого круга заклинаний | первый перевод |
+| `PF1.UseSpellPoints` | Использовать очки магии | Использовать пункты заклинаний | исправление Phenomen |
+| `PF1.SpellPointsMax` | Максимум очков магии | Максимум пунктов заклинаний | исправление Phenomen |
+| `PF1.SpellPointsCost` | Стоимость очков магии | Стоимость в пунктах заклинаний | исправление Phenomen |
+| `PF1.RestoredOnRest` | Восполнено во время отдыха | Восстанавливается при отдыхе | исправление Phenomen |
+| `PF1.RestoreDailyUses` | Восстановить ежедневный запас | Восстановить суточные применения | исправление Phenomen |
+| `PF1.Activation.immediate.Single` | Immediate | Прерывающее действие | первый перевод |
+
+### Источники и потребители
+
+Основные дескрипторы и подшколы сверены с разделами «Дескриптор», «Школы и подшколы» Pathfinder Family. В таблице — окончательные формулировки пользователя. В частности, `languageDependent` → «Язык», `lawful` → «Принципиальность», `fear` → «Ужас». Пользовательские решения применены и к тем дескрипторам, для которых источники используют прилагательное. Сопоставление `spellSubschoolsMap` исходное. При смене школы PF1 объединяет её варианты с уже сохранёнными подшколами. Это позволяет прочесть, проверить или удалить ранее выбранный тег. [Школы Pathfinder Family](https://pathfinder.family/rules/spell/schools) · [Дескрипторы][family] · [Реестр подшкол][subschool] · [Селектор и сохранённые значения][item-selector].
+
+| Подпись | Первичный источник | Краткий контекст |
+| --- | --- | --- |
+| Дракон | [Legacy of Dragons, PZO9470](https://aonprd.com/SpellDefinitions.aspx?ID=33) | Дескриптор определяет доступность отдельных заклинаний существам типа дракон с нужным числом расовых КЗ |
+| Уловка | [Ultimate Intrigue, PZO1134, стр. 192](https://aonprd.com/SpellDefinitions.aspx?ID=49) | Дескриптор обозначает заклинание, скрывающее свой действительный облик при опознании |
+| Медитация | [Divine Anthology](https://aonprd.com/SpellDefinitions.aspx?ID=45) | Заклинание с особым временем применения в ходе подготовки |
+| Видения | [Haunted Heroes Handbook](https://aonprd.com/SpellDefinitions.aspx?ID=53) | Подшкола некромантии с проявлениями, сходными с призрачными явлениями |
+
+Общие подписи подшколы и дескрипторов используются в редакторе и селекторах. Те же значения справочников попадают в теги, описание и его карточку, фильтры библиотек и расширенную подсказку школы. Формат `learnedAt` и контекстный «Круг» из №54 сохранены. [Карточка][header] · [Фильтры][filter] · [Подготовка названий][spell-data].
+
+### ПМЗ, ячейки и прекращение
+
+Полное название «Вероятность провала мистического заклинания» действует в настройке книги, поле экипировки и результате в чате. «ПМЗ» используется в книге, характеристиках и сводке предмета. Штатный `data-tooltip-extended="asf"` по-прежнему ведёт к списку активных источников. Процент и бросок 1d100 сохранены. Провал зависит от жестового компонента и флага используемой книги. Визуальный статус сокращения предварительный до прогона в Foundry. [Подсказка][asf] · [Бросок][roll-asf].
+
+Поле `domainSlotValue` задаёт число дополнительных ячеек сферы или школы. В зависимости от режима они учитываются как отдельная подготовка, известные доменные заклинания или применения. Конструктор `SpellbookSlots` обнуляет доменные ячейки нулевого круга. Формула величины бонуса `spellSlotAbilityBonusFormula` самостоятельна. В автоматической ветви у PF1 бонус прибавляется без чтения `autoSpellLevels`. Флаг проверяется в ручной ветви, хотя при выключенном авторасчёте он принудительно сбрасывается, а интерфейс его блокирует. Это существенное расхождение, поэтому «Дополнительные заклинания в день» остаётся утверждённым термином, подпись флажка сохранена и R-02 открыт. [Расчёт][actor] · [Ограничение нулевого круга][slot-model] · [R-02](review.md#r-02-источник-подтверждён-контекст-переключателя-не-закрыт).
+
+«Пункты заклинаний» и связанные подписи используют одну терминологию. Сохраняются формула максимума, стоимость и восстановление по `restoreFormula`. Соседние счётчики ячеек и применений самостоятельны. R-03 открыт до проверки механики. Флаг `duration.dismiss` добавляет «(П)» к обычной длительности, когда помета предусмотрена исходным формированием подписи. Это возможность досрочного прекращения своей магии. Техническое поле и правила развеивания остались прежними. [Форма отдыха][rest] · [Активация][activation] · [Формирование срока][action-duration].
+
+[item-selector]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/applications/item/item-sheet.mjs#L2079
+[spell-data]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/documents/item/item-spell.mjs#L845
+[slot-model]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/documents/actor/utils/spellbook.mjs#L79
+[action-duration]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/components/action.mjs#L1291
