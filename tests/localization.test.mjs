@@ -85,6 +85,31 @@ test("sheet batch overlays ten English labels and keeps third-party sheet entrie
   assert.equal(original.ThirdPartySheet, "Чужой лист");
 });
 
+test("the PF1 language overlay covers the 68 source IDs and preserves third-party entries", async () => {
+  const { pf1 } = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const prefix = "PF1.Language.";
+  const english = Object.fromEntries(Object.entries(pf1.keys)
+    .filter(([key]) => key.startsWith(prefix))
+    .map(([key, label]) => [key.slice(prefix.length), label]));
+  assert.equal(Object.keys(english).length, 68);
+
+  const glossary = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  const approved = Object.fromEntries(glossary.terms
+    .filter(({ key }) => key?.startsWith(prefix))
+    .map(({ key, ru, status }) => {
+      assert.equal(status, "approved", key);
+      return [key.slice(prefix.length), ru];
+    }));
+  assert.deepEqual(Object.keys(approved).sort(), Object.keys(english).sort());
+
+  const env = environment();
+  const extra = { customSignals: "Сигналы экипажа", yithian: "Yithian" };
+  env.game.i18n.translations.PF1.Language = { ...english, ...extra };
+  await applyTranslations(env);
+  assert.deepEqual(env.game.i18n.translations.PF1.Language, { ...approved, ...extra });
+  assert.equal(new Set(Object.values(approved)).size, 68);
+});
+
 test("actor creation types use TYPES.Actor independently of sheet labels and preserve IDs and third-party items", async () => {
   const env = environment();
   const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
