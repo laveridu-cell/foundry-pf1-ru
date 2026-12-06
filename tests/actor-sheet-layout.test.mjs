@@ -55,6 +55,7 @@ function environment({ lang = "ru", system = "pf1", active = true, helper = fals
       "PF1RU.Spell.Progression.High": "Высокая",
       "PF1RU.Spell.Progression.Medium": "Средняя",
       "PF1RU.Spell.Progression.Low": "Низкая",
+      "PF1RU.Features.Count": "Количество",
       "PF1.Time.Period.round.Label": "Раунд(ов)",
       "PF1.Time.Period.minute.Label": "Минут(а)",
       "TYPES.Item.class": "Класс",
@@ -548,6 +549,27 @@ test("Little Helper spell hints suppress duplicate titles and localize captions 
   assert.deepEqual([known.textContent, material.textContent, save.textContent, dc.data],
     ["Known: 4", "Material", "Сохранить", "DC "]);
   assert.equal(fallback.title, "");
+});
+
+test("Little Helper feature counts change only the caption on a Russian full sheet", async () => {
+  const env = environment({ helper: true });
+  const element = root();
+  const count = { firstChild: { data: "Count: 123", nodeType: 3 } };
+  const empty = { firstChild: { data: "Count: 0", nodeType: 3 } };
+  const custom = { firstChild: { data: "Count: custom", nodeType: 3 } };
+  element.querySelectorAll = (selector) => selector === ".tab.features > .feats-body > .item-groups-list > .item-list"
+    + " > .item-list-header > .item-name > .lil-right-justify > label.lil-feats-possessed"
+    ? [count, empty, custom] : [];
+  env.events.get("i18nInit")();
+  render(env, new ActorSheetPFNPCLite(), element);
+  assert.equal(count.firstChild.data, "Count: 123");
+  render(env, new ActorSheetPFNPC(), element);
+  assert.equal(count.firstChild.data, "Количество: 123");
+  assert.equal(empty.firstChild.data, "Количество: 0");
+  assert.equal(custom.firstChild.data, "Count: custom");
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "en"; });
+  assert.equal(count.firstChild.data, "Count: 123");
+  assert.equal(empty.firstChild.data, "Count: 0");
 });
 
 test("only the stock spell availability class caption reuses the class item type label", async () => {

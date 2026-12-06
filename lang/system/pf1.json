@@ -623,6 +623,62 @@
             "Single": "Прочие",
             "Plural": "Прочие"
           }
+        },
+        "attack": {
+          "weapon": {
+            "Plural": "Атаки оружием"
+          },
+          "natural": {
+            "Plural": "Естественные атаки"
+          },
+          "ability": {
+            "Plural": "Классовые способности"
+          },
+          "racialAbility": {
+            "Plural": "Способности народа"
+          },
+          "item": {
+            "Plural": "Предметы"
+          },
+          "misc": {
+            "Plural": "Разное"
+          }
+        },
+        "loot": {
+          "gear": {
+            "Plural": "Снаряжение",
+            "Single": "Снаряжение"
+          },
+          "ammo": {
+            "Plural": "Боеприпасы",
+            "Single": "Боеприпасы"
+          },
+          "misc": {
+            "Plural": "Разное"
+          },
+          "tradeGoods": {
+            "Plural": "Вещи на продажу"
+          }
+        },
+        "feat": {
+          "classFeat": {
+            "Plural": "Классовые особенности"
+          },
+          "feat": {
+            "Plural": "Черты"
+          },
+          "trait": {
+            "Plural": "Штрихи"
+          },
+          "racial": {
+            "Plural": "Особенности народа"
+          },
+          "template": {
+            "Plural": "Шаблоны"
+          },
+          "misc": {
+            "Plural": "Разное"
+          }
         }
       }
     },
@@ -655,7 +711,20 @@
       }
     },
     "CreatureTypes": {
-      "Plural": "Типы существ"
+      "Plural": "Типы существ",
+      "aberration": "Аберрация",
+      "animal": "Животное",
+      "construct": "Конструкция",
+      "dragon": "Дракон",
+      "fey": "Фея",
+      "humanoid": "Гуманоид",
+      "magicalBeast": "Волшебный зверь",
+      "monstrousHumanoid": "Гуманоидное чудовище",
+      "ooze": "Жижа",
+      "outsider": "Потустороннее существо",
+      "plant": "Растение",
+      "undead": "Нежить",
+      "vermin": "Вредитель"
     },
     "Quickbar": "Панель быстрого доступа",
     "QuickbarHint": "Показывать в HUD токена и в быстрых действиях на сводке.",
@@ -887,7 +956,54 @@
     "Offsets": "Поправки",
     "QuickCombat": "Вкладка Бой",
     "CastsPerDayUsedFormula": "Формула расхода суточных применений",
-    "Psychic": "Психическое сотворение"
+    "Psychic": "Психическое сотворение",
+    "Aura": {
+      "Plural": "Ауры"
+    },
+    "NegativeLevels": "Отрицательные уровни",
+    "Language": {
+      "common": "Всеобщий",
+      "varisian": "Варисийский"
+    },
+    "Currency": {
+      "Label": "Валюта",
+      "Abbr": {
+        "pp": "пм.",
+        "gp": "зм.",
+        "sp": "см.",
+        "cp": "мм."
+      },
+      "Inline": {
+        "pp": "{value} пм.",
+        "gp": "{value} зм.",
+        "sp": "{value} см.",
+        "cp": "{value} мм."
+      }
+    },
+    "ArmorOrShield": "Доспехи и щиты",
+    "InventoryEquipment": "Экипировка",
+    "BonusCarryMultiplier": "Дополнительный множитель грузоподъёмности",
+    "CarryLabel": "Нагрузка: {lbs} фнт.",
+    "CarryLabelKg": "Нагрузка: {kg} кг",
+    "TotalItemValue": "Общая стоимость предметов: {gp} зм., {sp} см., {cp} мм.",
+    "AbilityTypes": {
+      "ex": {
+        "Label": "Экстраординарная",
+        "Short": "Экс"
+      },
+      "su": {
+        "Label": "Сверхъестественная",
+        "Short": "Св"
+      },
+      "sp": {
+        "Label": "Псевдозаклинание",
+        "Short": "Пс"
+      },
+      "na": {
+        "Label": "Естественная",
+        "Short": "Ест"
+      }
+    }
   },
   "EFFECT": {
     "StatusSwim": "Плавание"
@@ -902,7 +1018,7 @@
     },
     "Item": {
       "weapon": "Оружие",
-      "equipment": "Снаряжение",
+      "equipment": "Экипировка",
       "consumable": "Расходуемый предмет",
       "loot": "Добыча",
       "class": "Класс",
@@ -929,6 +1045,9 @@
         "Medium": "Средняя",
         "Low": "Низкая"
       }
+    },
+    "Features": {
+      "Count": "Количество"
     }
   },
   "TOKEN": {
