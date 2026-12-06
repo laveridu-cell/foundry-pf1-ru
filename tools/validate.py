@@ -14,6 +14,7 @@ CONTEXT_LABELS = {
     "PF1RU.Spell.Progression.High": "PF1.High",
     "PF1RU.Spell.Progression.Medium": "PF1.Medium",
     "PF1RU.Spell.Progression.Low": "PF1.Low",
+    "PF1RU.Features.Count": "LittleHelper.Count",
 }
 
 

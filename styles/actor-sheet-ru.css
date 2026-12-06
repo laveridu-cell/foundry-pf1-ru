@@ -302,6 +302,70 @@
   flex-wrap: wrap;
 }
 
+/* Stock category filters can wrap as whole buttons beside the search field. */
+.pf1.sheet.actor[data-pf1-ru-layout] :is(.tab.combat, .tab.inventory, .tab.features) > .inventory-filters {
+  gap: 4px 8px;
+
+  & > .item-list-search {
+    flex: 0 1 clamp(116px, 23%, 156px);
+    min-inline-size: 0;
+
+    & > .search-input {
+      inline-size: 100%;
+      min-inline-size: 0;
+    }
+  }
+
+  & > .filter-list {
+    flex: 1 1 0;
+    min-inline-size: 0;
+    align-self: center;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+  }
+
+  & > .filter-list > .filter-rule:not(.special) {
+    flex: 0 0 auto;
+    max-inline-size: 100%;
+    padding-inline: 3px;
+    white-space: normal;
+  }
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.inventory > footer {
+  & > .carry-bonus {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 3px 8px;
+  }
+
+  & > .carry-bonus > label {
+    display: grid;
+    flex: 0 1 auto;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin-inline: 0;
+    text-align: start;
+    white-space: normal;
+  }
+
+  & > .inventory-tags {
+    flex: 1 1 auto;
+    gap: 2px;
+  }
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.features > .feats-body > .item-groups-list > .item-list
+  > .item-list-header > .item-name:has(> .lil-right-justify > .lil-feats-possessed) {
+  flex-wrap: wrap;
+  gap: 0 8px;
+
+  & > .lil-right-justify {
+    flex: 1 0 auto;
+  }
+}
+
 /* Only the settings opened by the gear button on a marked full spellbook. */
 .pf1.sheet.actor[data-pf1-ru-layout] .tab.spellbook > .spellbooks-body > .spellbook-group
   > .spellbook-configuration > .hide > .spellbook-info {

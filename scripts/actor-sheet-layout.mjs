@@ -30,6 +30,8 @@ const SPELL_AVAILABILITY = new Set([
 const TOOLTIP_SELECTOR = "[title], [data-tooltip], [data-tooltip-extended]";
 const HELPER_TIP = ".lil-tooltip";
 const HELPER_KNOWN = "label.lil-spells-known";
+const HELPER_FEAT_COUNT = "label.lil-feats-possessed";
+const FEATURE_LIST = ".tab.features > .feats-body > .item-groups-list > .item-list";
 const SPELL_CLASS_LABEL = '.tab.details[data-tab="details"] .data-selector >'
   + ' .entry-selector[data-for="system.learnedAt.class"] + label';
 const TEMPLATES = {
@@ -64,7 +66,7 @@ export function installActorSheetLayout({
   const usageForms = new Map();
   const spellTitles = new WeakMap();
   const infinityCounters = new WeakMap();
-  const helperBooks = new WeakMap();
+  const helperLabels = new WeakMap();
   const classCaptions = new WeakMap();
   let localeReady = false;
   let stylesheet;
@@ -88,17 +90,17 @@ export function installActorSheetLayout({
     }
   }
 
-  function clearHelperBook(root) {
-    const book = helperBooks.get(root);
-    if (!book) return;
-    book.observer.disconnect();
-    for (const [node, { original, rendered }] of book.edits) {
+  function clearHelperLabels(root) {
+    const labels = helperLabels.get(root);
+    if (!labels) return;
+    labels.observer.disconnect();
+    for (const [node, { original, rendered }] of labels.edits) {
       if (node.data === rendered) node.data = original;
     }
-    helperBooks.delete(root);
+    helperLabels.delete(root);
   }
 
-  function watchHelperBook(root) {
+  function watchHelperLabels(root) {
     const edits = new Map();
     const replacePrefix = (node, prefix, key) => {
       if (node?.nodeType !== 3 || !node.data.startsWith(prefix)) return;
@@ -112,6 +114,13 @@ export function installActorSheetLayout({
       for (const label of root.querySelectorAll(`${SPELL_LIST} > .spellbook-header .lil-spell-details > ${HELPER_KNOWN}`)) {
         if (/^Known:\s*\d+$/.test(label.firstChild?.data ?? "")) {
           replacePrefix(label.firstChild, "Known", "PF1.Spellbook.Known");
+        }
+      }
+      for (const label of root.querySelectorAll(
+        `${FEATURE_LIST} > .item-list-header > .item-name > .lil-right-justify > ${HELPER_FEAT_COUNT}`
+      )) {
+        if (/^Count:\s*\d+$/.test(label.firstChild?.data ?? "")) {
+          replacePrefix(label.firstChild, "Count", "PF1RU.Features.Count");
         }
       }
       for (const tip of root.querySelectorAll(`${SPELL_LIST} > li.item[data-item-id] > ${HELPER_TIP}`)) {
@@ -128,22 +137,22 @@ export function installActorSheetLayout({
         if (prefix?.data === "DC ") replacePrefix(prefix, "DC", "PF1.DifficultyClass");
       }
     };
-    const helperNodes = `${HELPER_TIP}, ${HELPER_KNOWN}`;
+    const helperNodes = `${HELPER_TIP}, ${HELPER_KNOWN}, ${HELPER_FEAT_COUNT}`;
     const observer = new document.defaultView.MutationObserver((records) => {
       if (isRussian() && records.some(({ target, addedNodes, removedNodes }) => target.closest?.(helperNodes)
         || [...addedNodes, ...removedNodes].some((node) => node.matches?.(helperNodes) || node.querySelector?.(helperNodes)))) {
         sync();
       }
     });
-    helperBooks.set(root, { observer, edits });
+    helperLabels.set(root, { observer, edits });
     observer.observe(root, { childList: true, subtree: true });
     // Little Helper can insert its controls in a later render hook.
     sync();
   }
 
-  function syncSpellbook(root, enabled) {
-    clearHelperBook(root);
-    if (enabled && game.modules.get(LITTLE_HELPER_ID)?.active) watchHelperBook(root);
+  function syncActorLabels(root, enabled) {
+    clearHelperLabels(root);
+    if (enabled && game.modules.get(LITTLE_HELPER_ID)?.active) watchHelperLabels(root);
     else syncSpellTitles(root, enabled, false);
 
     for (const counter of root.querySelectorAll(CANTRIP_COUNTERS)) {
@@ -209,7 +218,7 @@ export function installActorSheetLayout({
     }
 
     for (const { root, marker } of roots.values()) {
-      if (marker === ACTOR_MARKER && root.hasAttribute(marker) !== Boolean(enabled)) syncSpellbook(root, enabled);
+      if (marker === ACTOR_MARKER && root.hasAttribute(marker) !== Boolean(enabled)) syncActorLabels(root, enabled);
       if (marker === ITEM_MARKER) syncSpellClass(root, enabled);
       root.toggleAttribute(marker, enabled);
     }
@@ -230,7 +239,7 @@ export function installActorSheetLayout({
     const previous = roots.get(sheet);
     if (previous && previous.root !== root) {
       previous.root.removeAttribute(previous.marker);
-      if (previous.marker === ACTOR_MARKER) syncSpellbook(previous.root, false);
+      if (previous.marker === ACTOR_MARKER) syncActorLabels(previous.root, false);
       if (previous.marker === ITEM_MARKER) syncSpellClass(previous.root, false);
     }
     if (root) roots.set(sheet, { root, marker });
@@ -251,7 +260,7 @@ export function installActorSheetLayout({
     const fullSheet = isFullActorSheet(sheet, getActorSheets());
     const root = fullSheet ? sheetRoot(sheet, html, ACTOR_WINDOW) : undefined;
     trackRoot(sheet, root, ACTOR_MARKER);
-    if (root?.hasAttribute(ACTOR_MARKER)) syncSpellbook(root, isRussian());
+    if (root?.hasAttribute(ACTOR_MARKER)) syncActorLabels(root, isRussian());
     refresh();
   });
 

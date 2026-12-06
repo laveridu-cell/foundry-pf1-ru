@@ -125,12 +125,11 @@ test("item and action overlays replace English labels without replacing unrelate
   env.game.i18n.translations.TYPES = { Item: { ...items, thirdParty: "Другой модуль" } };
   Object.assign(env.game.i18n.translations.PF1, {
     ActionTypes: { ...actions, thirdParty: "Другое действие" },
-    Subtypes: { Item: { feat: { feat: "Черта из базового перевода" } } },
+    Subtypes: { Item: { feat: { feat: { Single: "Черта из базового перевода", Plural: "Feats" } } } },
     SavingThrow: "Испытание",
     LimitedUses: { Periods: { single: "Single Use", thirdParty: "Период другого модуля" } }
   });
   const dictionary = env.game.i18n.translations;
-  const subtypes = structuredClone(dictionary.PF1.Subtypes);
   const sheets = originals("PF1.Sheet.");
   await applyTranslations(env);
   for (const [entries, target] of [[items, dictionary.TYPES.Item], [actions, dictionary.PF1.ActionTypes]]) {
@@ -142,15 +141,17 @@ test("item and action overlays replace English labels without replacing unrelate
   }
   assert.equal(dictionary.TYPES.Item.thirdParty, "Другой модуль");
   assert.equal(dictionary.PF1.ActionTypes.thirdParty, "Другое действие");
-  const { buff, ...otherItemSubtypes } = dictionary.PF1.Subtypes.Item;
+  const { buff, feat } = dictionary.PF1.Subtypes.Item;
   assert.ok(buff, "the approved buff categories are a separate subtree");
-  assert.deepEqual({ ...dictionary.PF1.Subtypes, Item: otherItemSubtypes }, subtypes);
+  assert.deepEqual(feat.feat, { Single: "Черта из базового перевода", Plural: "Черты" });
   assert.equal(dictionary.PF1.LimitedUses.Periods.thirdParty, "Период другого модуля");
   assert.equal(dictionary.PF1.LimitedUses.Periods.single, "Однократно");
   assert.deepEqual(Object.fromEntries(["race", "buff", "consumable", "implant"].map((id) => [id, dictionary.TYPES.Item[id]])), {
     race: "Народ", buff: "Эффект", consumable: "Расходуемый предмет", implant: "Имплантат"
   });
   assert.equal(dictionary.TYPES.Item.feat, "Особенность", "Feature is broader than the feat subtype");
+  assert.equal(dictionary.TYPES.Item.equipment, "Экипировка");
+  assert.equal(dictionary.PF1.Subtypes.Item.loot.gear.Single, "Снаряжение");
   assert.equal(dictionary.TYPES.Item.container, dictionary.PF1.Sheet.Container);
   assert.equal(Object.keys(sheets).length, 10);
   assert.equal(dictionary.PF1.ActionTypes.save, "Испытание");
@@ -2220,12 +2221,13 @@ test("spellbook options distinguish the spellcasting kind from the separate Psyc
   });
 });
 
-test("distance, duration and weight use approved display labels and preserve encumbrance templates", async () => {
+test("distance, duration, weight and currency use approved labels and preserve numeric placeholders", async () => {
   const env = environment();
   const dictionary = env.game.i18n.translations;
   const base = {
     "PF1.CarryLabel": "Carrying {lbs} lbs",
     "PF1.CarryLabelKg": "Carrying {kg} kg",
+    "PF1.TotalItemValue": "Total Item Value: {gp} gp, {sp} sp, {cp} cp",
     "PF1.SETTINGS.Houserules.CoinDivisorHint": "How many coins weigh 1 lbs. Set to zero (0) to disable coin weight. Default is 50.",
     "PF1.Distance.close": "Близкая",
     "PF1.Distance.m": "Meters",
@@ -2247,9 +2249,14 @@ test("distance, duration and weight use approved display labels and preserve enc
   for (const [id, label] of Object.entries({
     inst: "Мгновенная", day: "Дн(ей)", month: "Месяц(ев)", year: "Год(лет)", perm: "Постоянная"
   })) assert.deepEqual(pf1.Time.Period[id], { Label: label });
-  for (const key of ["PF1.CarryLabel", "PF1.CarryLabelKg", "PF1.SETTINGS.Houserules.CoinDivisorHint", "PF1.Time.Format"]) {
+  for (const key of ["PF1.SETTINGS.Houserules.CoinDivisorHint", "PF1.Time.Format"]) {
     assert.equal(atPath(dictionary, key), base[key]);
   }
+  assert.equal(pf1.CarryLabel.replace("{lbs}", "13.5"), "Нагрузка: 13.5 фнт.");
+  assert.equal(pf1.CarryLabelKg.replace("{kg}", "6.12"), "Нагрузка: 6.12 кг");
+  assert.deepEqual(pf1.Currency.Abbr, { pp: "пм.", gp: "зм.", sp: "см.", cp: "мм." });
+  assert.equal(pf1.TotalItemValue.replace("{gp}", "1250").replace("{sp}", "2").replace("{cp}", "3"),
+    "Общая стоимость предметов: 1250 зм., 2 см., 3 мм.");
   assert.equal(pf1.Time.Format.replace("{value}", "2").replace("{unit}", pf1.Time.Period.day.Label), "2 Дн(ей)");
 });
 
