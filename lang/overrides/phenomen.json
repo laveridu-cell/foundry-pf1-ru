@@ -58,7 +58,9 @@
     "SpellPointsMax": "Максимум пунктов заклинаний",
     "SpellPointsCost": "Стоимость в пунктах заклинаний",
     "RestoredOnRest": "Восстанавливается при отдыхе",
-    "RestoreDailyUses": "Восстановить суточные применения"
+    "RestoreDailyUses": "Восстановить суточные применения",
+    "Lbs": "фнт.",
+    "Kgs": "кг"
   },
   "EFFECT": {
     "StatusHover": "Парение",
