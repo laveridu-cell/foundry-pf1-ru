@@ -695,7 +695,11 @@
       "PF1.AddBaseInstance": "Add Base Instance",
       "PF1.Offsets": "Offsets",
       "PF1.QuickCombat": "Combat Tab",
-      "PF1.CastsPerDayUsedFormula": "Casts Per Day Used Formula"
+      "PF1.CastsPerDayUsedFormula": "Casts Per Day Used Formula",
+      "PF1.Psychic": "Psychic",
+      "PF1.High": "High",
+      "PF1.Medium": "Medium",
+      "PF1.Low": "Low"
     }
   },
   "babele": {

@@ -2194,13 +2194,13 @@ test("spell editor uses approved ASF, slot, spell-point and dismissible-duration
   })) assert.equal(dictionary.PF1[key], value, key);
 });
 
-test("spellbook options distinguish the spellcasting kind from the deferred Psychic flag", async () => {
+test("spellbook options distinguish the spellcasting kind from the separate Psychic flag", async () => {
   const env = environment();
   const { PF1: pf1 } = env.game.i18n.translations;
   Object.assign(pf1, { Psychic: "Psychic", RedMantisAssassin: "Ассасин Красного Богомола" });
   await applyTranslations(env);
 
-  assert.equal(pf1.Psychic, "Psychic");
+  assert.equal(pf1.Psychic, "Психическое сотворение");
   assert.equal(pf1.RedMantisAssassin, "Ассасин Красного Богомола");
   assert.equal(pf1.BonusFormula, "Формула модификатора");
   assert.equal(pf1.SpellbookName, "Название книги заклинаний");

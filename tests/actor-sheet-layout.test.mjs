@@ -52,6 +52,11 @@ function environment({ lang = "ru", system = "pf1", active = true, helper = fals
       "PF1.Prepared": "Подготовлено",
       "PF1.Level": "Уровень",
       "PF1RU.Spell.Level": "Круг",
+      "PF1RU.Spell.Progression.High": "Высокая",
+      "PF1RU.Spell.Progression.Medium": "Средняя",
+      "PF1RU.Spell.Progression.Low": "Низкая",
+      "PF1.Time.Period.round.Label": "Раунд(ов)",
+      "PF1.Time.Period.minute.Label": "Минут(а)",
       "TYPES.Item.class": "Класс",
       "PF1.Spellbook.Known": "Известно",
       "PF1.SpellComponents.Type.material.Label": "Реагент",
@@ -102,6 +107,9 @@ function environment({ lang = "ru", system = "pf1", active = true, helper = fals
   return {
     events, links, module, game, routes, observers,
     languageWrapper: wrappers.get("foundry.helpers.Localization.prototype.setLanguage"),
+    formatWrapper: wrappers.get("foundry.helpers.Localization.prototype.format"),
+    actorDataWrapper: wrappers.get("pf1.applications.actor.ActorSheetPF.prototype.getData"),
+    itemChatDataWrapper: wrappers.get("pf1.documents.item.ItemPF.prototype.getChatData"),
     targetsWrapper: wrappers.get("pf1.utils.internal.getBuffTargetDictionary"),
     entryWrapper: wrappers.get("pf1.applications.EntrySelector.prototype._preparePartContext"),
     summaryWrapper: wrappers.get("pf1.applications.actor.ActorSheetPF.prototype.openItemSummary")
@@ -579,5 +587,86 @@ test("release layout changes are scoped to settings, senses, and the two exact i
   assert.match(css, /\.stacked\.autoslots > label\.checkbox \{\s+flex-basis: 12\.5rem;\s+block-size: auto;/);
   assert.match(css, /\[data-pf1-ru-senses-layout\][\s\S]*grid-template-columns: minmax\(0, 3fr\) minmax\(0, 2fr\)/);
   assert.match(css, /\[data-pf1-ru-item-layout\][\s\S]*data-for="system.learnedAt.class"/);
-  assert.match(css, /\[data-pf1-ru-item-layout\][\s\S]*input\[name="system.spellFailure"\]/);
+  assert.match(css, /\[data-pf1-ru-item-layout\][\s\S]*input\[type="number"\]:is\([^)]+\[name="system.spellFailure"\]/);
+});
+
+test("progression labels are feminine only in stock spellbook choices and preserve the original IDs", async () => {
+  const env = environment();
+  const progression = Object.freeze({ high: "Высокий", med: "Средний", low: "Низкий", custom: "Другая" });
+  const preparation = Object.freeze({ prestige: "Ассасин Красного Богомола" });
+  const choices = Object.freeze({ casterProgression: progression, casterPreparation: preparation });
+  const base = Object.freeze({ choices });
+  const wrapped = async () => base;
+  const character = new ActorSheetPFCharacter();
+  assert.equal(await env.actorDataWrapper.call(character, wrapped), base);
+  env.events.get("i18nInit")();
+  for (const sheet of [character, new ActorSheetPFNPC()]) {
+    const result = await env.actorDataWrapper.call(sheet, wrapped);
+    assert.deepEqual(result.choices.casterProgression,
+      { high: "Высокая", med: "Средняя", low: "Низкая", custom: "Другая" });
+    assert.equal(result.choices.casterPreparation, preparation);
+  }
+  assert.deepEqual(base.choices.casterProgression, progression);
+  assert.equal(await env.actorDataWrapper.call(new ActorSheetPFNPCLite(), wrapped), base);
+  const noBook = { choices: {} };
+  assert.equal(await env.actorDataWrapper.call(character, async () => noBook), noBook);
+  env.game.i18n.lang = "en";
+  assert.equal(await env.actorDataWrapper.call(character, wrapped), base);
+});
+
+test("only numeric duration formatters change the unit's first letter, with all original values intact", () => {
+  const env = environment();
+  env.events.get("i18nInit")();
+  const format = (key, data) => key === "PF1.EnrichedText.Condition.Duration" ?
+    `Длительность: ${data.period} ${data.unit}` : `${data.value} ${data.unit}`;
+  const unitFormat = (key, data) => env.formatWrapper.call(env.game.i18n, format, key, data);
+  const periods = [
+    [1, "Ход(ов)", "1 ход(ов)"], [1, "Раунд(ов)", "1 раунд(ов)"], [10, "Минут(а)", "10 минут(а)"],
+    [2, "Час(ов)", "2 час(ов)"], [3, "Дн(ей)", "3 дн(ей)"], [4, "Месяц(ев)", "4 месяц(ев)"],
+    [5, "Год(лет)", "5 год(лет)"], [6, "Seconds", "6 seconds"], ["1d4 + @cl", "Раунд(ов)", "1d4 + @cl раунд(ов)"],
+    ["2 – 4", "Минут(а)", "2 – 4 минут(а)"]
+  ];
+  for (const [value, unit, expected] of periods) {
+    const data = Object.freeze({ value, unit });
+    assert.equal(unitFormat("PF1.Time.Format", data), expected);
+    assert.equal(data.unit, unit);
+  }
+  assert.equal(unitFormat("PF1.EnrichedText.Condition.Duration", { period: 10, unit: "Минут(а)" }),
+    "Длительность: 10 минут(а)");
+  const data = Object.freeze({ value: 1, unit: "Раунд(ов)" });
+  assert.equal(unitFormat("PF1.Unrelated", data), "1 Раунд(ов)");
+  assert.equal(env.formatWrapper.call({}, format, "PF1.Time.Format", data), "1 Раунд(ов)");
+  env.game.i18n.lang = "en";
+  assert.equal(unitFormat("PF1.Time.Format", { value: 1, unit: "Round" }), "1 Round");
+});
+
+test("one common grid sizes the five exact equipment rows", () => {
+  const css = readFileSync(new URL("../styles/actor-sheet-ru.css", import.meta.url), "utf8");
+  const grid = css.slice(css.lastIndexOf('.pf1.sheet.item[data-pf1-ru-item-layout] .tab.details'));
+  assert.deepEqual([...grid.matchAll(/\[name="([^"]+)"\]/g)].map((match) => match[1]),
+    ["system.armor.value", "system.armor.enh", "system.armor.dex", "system.armor.acp", "system.spellFailure"]);
+  assert.match(grid, /display: grid;\s+grid-template-columns: minmax\(0, 1fr\) clamp\(72px, 24%, 112px\)/);
+});
+
+test("numeric item duration tags change case while earlier descriptive properties and special durations remain intact", async () => {
+  const env = environment();
+  env.events.get("i18nInit")();
+  const item = {
+    defaultAction: { duration: { units: "round" } },
+    actions: new Map([["alternate", { duration: { units: "minute" } }]])
+  };
+  const properties = Object.freeze(["2 Раунд(ов)", "2 Раунд(ов)", "Усиление +1"]);
+  const data = Object.freeze({ showIdentified: true, description: "2 Раунд(ов)", properties });
+  const localized = await env.itemChatDataWrapper.call(item, async () => data);
+  assert.deepEqual(localized.properties, ["2 Раунд(ов)", "2 раунд(ов)", "Усиление +1"]);
+  assert.equal(localized.description, data.description);
+  assert.equal(data.properties, properties);
+
+  const alternate = { ...data, properties: ["1.5 Минут(а)"] };
+  const result = await env.itemChatDataWrapper.call(item, async () => alternate, { actionId: "alternate" });
+  assert.deepEqual(result.properties, ["1.5 минут(а)"]);
+  const special = { rollData: { action: { duration: { units: "spec" } } } };
+  assert.equal(await env.itemChatDataWrapper.call(item, async () => data, special), data);
+  env.game.i18n.lang = "en";
+  assert.equal(await env.itemChatDataWrapper.call(item, async () => data), data);
 });

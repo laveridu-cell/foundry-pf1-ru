@@ -11,6 +11,9 @@ CONTEXT_LABELS = {
     "PF1RU.LimitedUses.Unlimited": "PF1.Unlimited",
     "PF1RU.ChangeTargets.SkillGroup": "PF1.Skills",
     "PF1RU.Spell.Level": "PF1.Level",
+    "PF1RU.Spell.Progression.High": "PF1.High",
+    "PF1RU.Spell.Progression.Medium": "PF1.Medium",
+    "PF1RU.Spell.Progression.Low": "PF1.Low",
 }
 
 
