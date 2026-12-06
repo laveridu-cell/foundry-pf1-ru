@@ -485,20 +485,28 @@
 }
 
 .pf1.sheet.item[data-pf1-ru-item-layout] .tab.details[data-tab="details"] .form-group:has(
-  > .form-fields > input[name="system.spellFailure"]
+  > .form-fields > input[type="number"]:is(
+    [name="system.armor.value"], [name="system.armor.enh"], [name="system.armor.dex"],
+    [name="system.armor.acp"], [name="system.spellFailure"]
+  )
 ) {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(72px, 24%, 112px);
+  align-items: center;
   gap: 4px 8px;
 
   & > label {
-    flex: 2 1 11rem;
     min-inline-size: 0;
     white-space: normal;
     overflow-wrap: normal;
   }
 
   & > .form-fields {
-    flex: 1 1 4rem;
+    min-inline-size: 0;
+  }
+
+  & > .form-fields > input[type="number"] {
+    inline-size: 100%;
+    min-inline-size: 0;
   }
 }

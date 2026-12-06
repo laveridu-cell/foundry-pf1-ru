@@ -886,7 +886,8 @@
     "AddBaseInstance": "Добавить компонент базового урона",
     "Offsets": "Поправки",
     "QuickCombat": "Вкладка Бой",
-    "CastsPerDayUsedFormula": "Формула расхода суточных применений"
+    "CastsPerDayUsedFormula": "Формула расхода суточных применений",
+    "Psychic": "Психическое сотворение"
   },
   "EFFECT": {
     "StatusSwim": "Плавание"
@@ -922,7 +923,12 @@
       "SkillGroup": "Группа навыков"
     },
     "Spell": {
-      "Level": "Круг"
+      "Level": "Круг",
+      "Progression": {
+        "High": "Высокая",
+        "Medium": "Средняя",
+        "Low": "Низкая"
+      }
     }
   },
   "TOKEN": {

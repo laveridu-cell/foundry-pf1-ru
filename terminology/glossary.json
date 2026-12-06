@@ -732,6 +732,10 @@
     {"en": "Add Base Instance", "ru": "Добавить компонент базового урона", "key": "PF1.AddBaseInstance", "context": "кнопка добавления строки в damage.parts", "source": "AGENTS.md", "approvedBy": "user", "status": "approved"},
     {"en": "Offsets", "ru": "Поправки", "key": "PF1.Offsets", "context": "раздел редактора заклинания с поправками УЗ и круга", "source": "AGENTS.md", "approvedBy": "user", "status": "approved"},
     {"en": "Combat Tab", "ru": "Вкладка Бой", "key": "PF1.QuickCombat", "context": "флажок показа предмета на вкладке Бой", "source": "AGENTS.md", "approvedBy": "user", "status": "approved"},
-    {"en": "Casts Per Day Used Formula", "ru": "Формула расхода суточных применений", "key": "PF1.CastsPerDayUsedFormula", "context": "формула списания суточных применений в режиме без пунктов заклинаний", "source": "AGENTS.md", "approvedBy": "user", "status": "approved"}
+    {"en": "Casts Per Day Used Formula", "ru": "Формула расхода суточных применений", "key": "PF1.CastsPerDayUsedFormula", "context": "формула списания суточных применений в режиме без пунктов заклинаний", "source": "AGENTS.md", "approvedBy": "user", "status": "approved"},
+    {"en": "Psychic", "ru": "Психическое сотворение", "key": "PF1.Psychic", "context": "отдельный булев флажок психических компонентов на листе книги", "source": "AGENTS.md", "approvedBy": "user", "status": "approved"},
+    {"en": "High", "ru": "Высокая", "key": "PF1RU.Spell.Progression.High", "context": "прогрессия заклинаний на листе актёра, режим high", "source": "AGENTS.md", "approvedBy": "user", "status": "approved"},
+    {"en": "Medium", "ru": "Средняя", "key": "PF1RU.Spell.Progression.Medium", "context": "прогрессия заклинаний на листе актёра, режим med", "source": "AGENTS.md", "approvedBy": "user", "status": "approved"},
+    {"en": "Low", "ru": "Низкая", "key": "PF1RU.Spell.Progression.Low", "context": "прогрессия заклинаний на листе актёра, режим low", "source": "AGENTS.md", "approvedBy": "user", "status": "approved"}
   ]
 }

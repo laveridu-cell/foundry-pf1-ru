@@ -12,6 +12,13 @@ const SENSES_TEMPLATE = "systems/pf1/templates/apps/senses-selector.hbs";
 const LITTLE_HELPER_ID = "koboldworks-pf1-little-helper";
 const UNLIMITED_USES = "PF1RU.LimitedUses.Unlimited";
 const SPELL_LEVEL = "PF1RU.Spell.Level";
+const SPELL_PROGRESSION = {
+  high: "PF1RU.Spell.Progression.High",
+  med: "PF1RU.Spell.Progression.Medium",
+  low: "PF1RU.Spell.Progression.Low"
+};
+const DURATION_FORMATS = new Set(["PF1.Time.Format", "PF1.EnrichedText.Condition.Duration"]);
+const NUMERIC_PERIODS = new Set(["turn", "round", "second", "minute", "hour", "day", "month", "year"]);
 const CSS_PATH = `modules/${MODULE_ID}/styles/actor-sheet-ru.css`;
 const SPELL_LIST = '.tab.spellbook > .spellbooks-body > .spellbook-group > .item-groups-list > .item-list[data-type="spell"]';
 const SPELL_NAMES = `${SPELL_LIST} > li.item[data-item-id] > .item-name > h4`;
@@ -35,6 +42,16 @@ function sheetRoot(sheet, html, selector) {
   if (pending?.matches?.(selector)) return pending;
   const root = sheet.element?.[0];
   if (root?.matches?.(selector)) return root;
+}
+
+function isFullActorSheet(sheet, classes) {
+  return Object.entries(TEMPLATES).some(([name, template]) =>
+    sheet.constructor === classes?.[name] && sheet.template === template
+  );
+}
+
+function lowerDurationUnit(unit) {
+  return unit.replace(/^\p{Lu}/u, (initial) => initial.toLowerCase());
 }
 
 export function installActorSheetLayout({
@@ -231,10 +248,7 @@ export function installActorSheetLayout({
   }
 
   hooks.on("renderActorSheet", (sheet, html) => {
-    const classes = getActorSheets();
-    const fullSheet = Object.entries(TEMPLATES).some(([name, template]) =>
-      sheet.constructor === classes?.[name] && sheet.template === template
-    );
+    const fullSheet = isFullActorSheet(sheet, getActorSheets());
     const root = fullSheet ? sheetRoot(sheet, html, ACTOR_WINDOW) : undefined;
     trackRoot(sheet, root, ACTOR_MARKER);
     if (root?.hasAttribute(ACTOR_MARKER)) syncSpellbook(root, isRussian());
@@ -309,6 +323,48 @@ export function installActorSheetLayout({
     const result = await wrapped(...args);
     if (this === game.i18n) refresh();
     return result;
+  }, "WRAPPER");
+
+  // PF1 cards, descriptions and Little Helper share this numeric formatter.
+  wrapper.register(MODULE_ID, "foundry.helpers.Localization.prototype.format", function (wrapped, ...args) {
+    const [key, data] = args;
+    if (this === game.i18n && isRussian() && DURATION_FORMATS.has(key) && typeof data?.unit === "string") {
+      const unit = lowerDurationUnit(data.unit);
+      if (unit !== data.unit) args[1] = { ...data, unit };
+    }
+    return wrapped(...args);
+  }, "WRAPPER");
+
+  // ItemPF builds the numeric duration tag by joining the value and unit directly.
+  wrapper.register(MODULE_ID, "pf1.documents.item.ItemPF.prototype.getChatData", async function (wrapped, ...args) {
+    const data = await wrapped(...args);
+    if (!isRussian() || !data.showIdentified || !Array.isArray(data.properties)) return data;
+
+    const { actionId, rollData } = args[0] ?? {};
+    const action = rollData?.action ?? (actionId ? this.actions.get(actionId) : this.defaultAction);
+    const period = action?.duration?.units;
+    if (!NUMERIC_PERIODS.has(period)) return data;
+
+    const unit = game.i18n.localize(`PF1.Time.Period.${period}.Label`);
+    const suffix = ` ${unit}`;
+    const index = data.properties.findLastIndex((property) => typeof property === "string" && property.endsWith(suffix)
+      && /^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(property.slice(0, -suffix.length)));
+    if (index === -1) return data;
+
+    const properties = [...data.properties];
+    properties[index] = properties[index].slice(0, -unit.length) + lowerDurationUnit(unit);
+    return { ...data, properties };
+  }, "WRAPPER");
+
+  wrapper.register(MODULE_ID, "pf1.applications.actor.ActorSheetPF.prototype.getData", async function (wrapped, ...args) {
+    const context = await wrapped(...args);
+    const progression = context.choices?.casterProgression;
+    if (!progression || !isRussian() || !isFullActorSheet(this, getActorSheets())) return context;
+
+    const casterProgression = Object.fromEntries(Object.entries(progression).map(([id, label]) =>
+      [id, Object.hasOwn(SPELL_PROGRESSION, id) ? game.i18n.localize(SPELL_PROGRESSION[id]) : label]
+    ));
+    return { ...context, choices: { ...context.choices, casterProgression } };
   }, "WRAPPER");
 
   // Both PF1 target pickers use this dictionary. Keep the original groups and item IDs.
