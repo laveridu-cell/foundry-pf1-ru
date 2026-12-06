@@ -660,7 +660,7 @@ test("attack dialog overlays all twenty approved captions while preserving Pheno
     Iterative: "Повторяющийся", CasterLevel: "Уровень заклинателя", SavingThrow: "Испытание",
     AutomaticSpellSlots: "Ability Score Bonus Slots",
     SpellLevelOffset: "Смещение круга заклинаний",
-    AmmunitionType: "Ammunition Type", DefaultAmmo: "Default Ammunition", AmmoType: { arrow: "Arrow" },
+    DefaultAmmo: "Default Ammunition", AmmoType: { arrow: "Arrow" },
     WeaponTypeSplash: "Жидкостное", BABOverride: "BAB Override"
   };
   Object.assign(env.game.i18n.translations.PF1, structuredClone(preserved));
@@ -1149,7 +1149,6 @@ const preservedSkillAbilityLabels = {
   QuickActions: "Быстрые действия",
   Base: "Базовый",
   AbilityScoreLinks: "Расчета параметров",
-  AbilityBonus: "Ability Bonus",
   Bonus: "Bonus"
 };
 
@@ -1875,9 +1874,7 @@ test("full and short periods agree without replacing casting time, and the sense
   const dictionary = env.game.i18n.translations;
   const baseline = {
     "PF1.Time.Format": "{value} {unit}",
-    "PF1.Unlimited": "Неограниченная",
-    "PF1.Distance.ftShort": "ft",
-    "PF1.Lbs": "Фунты"
+    "PF1.Unlimited": "Неограниченная"
   };
   for (const [k,v] of Object.entries(baseline)) setPath(dictionary,k,v);
   await applyTranslations(env);
@@ -2195,4 +2192,77 @@ test("spell editor uses approved ASF, slot, spell-point and dismissible-duration
     RestoredOnRest: "Восстанавливается при отдыхе", RestoreDailyUses: "Восстановить суточные применения",
     Dismissable: "Прекращаемое", DismissableMark: "(П)"
   })) assert.equal(dictionary.PF1[key], value, key);
+});
+
+test("spellbook options distinguish the spellcasting kind from the deferred Psychic flag", async () => {
+  const env = environment();
+  const { PF1: pf1 } = env.game.i18n.translations;
+  Object.assign(pf1, { Psychic: "Psychic", RedMantisAssassin: "Ассасин Красного Богомола" });
+  await applyTranslations(env);
+
+  assert.equal(pf1.Psychic, "Psychic");
+  assert.equal(pf1.RedMantisAssassin, "Ассасин Красного Богомола");
+  assert.equal(pf1.BonusFormula, "Формула модификатора");
+  assert.equal(pf1.SpellbookName, "Название книги заклинаний");
+  assert.equal(pf1.NoCastingAbilityLimit, "Игнорировать ограничение по характеристике");
+  assert.equal(pf1.RequiresAutoSlots, "Требуется включить авторасчёт ячеек заклинаний.");
+  assert.equal(pf1.AutoSlotIncompatible, "Требуется выключить авторасчёт ячеек заклинаний.");
+  assert.deepEqual(pf1.Spellcasting.Type, {
+    Label: "Вид магии", Arcane: "Мистическая", Divine: "Сакральная", Psychic: "Психическая", Alchemy: "Алхимическая"
+  });
+  assert.deepEqual(pf1.Spellcasting.Progression, {
+    Label: "Прогрессия заклинаний",
+    Hint: "Высокая — до 9-го круга.<br>Средняя — до 6-го круга.<br>Низкая — до 4-го круга."
+  });
+  assert.deepEqual(pf1.AutoSpellClassLevelOffset, {
+    Formula: "Поправка к уровню класса",
+    InfoBox: "Если престиж-класс изменяет уровень класса для расчёта заклинаний, укажите поправку здесь. Например, @classes.mysticTheurge.level"
+  });
+});
+
+test("distance, duration and weight use approved display labels and preserve encumbrance templates", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const base = {
+    "PF1.CarryLabel": "Carrying {lbs} lbs",
+    "PF1.CarryLabelKg": "Carrying {kg} kg",
+    "PF1.SETTINGS.Houserules.CoinDivisorHint": "How many coins weigh 1 lbs. Set to zero (0) to disable coin weight. Default is 50.",
+    "PF1.Distance.close": "Близкая",
+    "PF1.Distance.m": "Meters",
+    "PF1.Distance.km": "Kilometers",
+    "PF1.Time.Format": "{value} {unit}",
+    "PF1.Lbs": "Фунты",
+    "PF1.Kgs": "Кг"
+  };
+  for (const [key, value] of Object.entries(base)) setPath(dictionary, key, value);
+  await applyTranslations(env);
+
+  const pf1 = dictionary.PF1;
+  assert.deepEqual(pf1.Distance, {
+    close: "Близкая", m: "Meters", km: "Kilometers", touch: "Касание", personal: "На себя", medium: "Средняя", long: "Дальняя",
+    melee: "Ближний бой", reach: "Зона досягаемости", ft: "Футы", mi: "Мили",
+    ftShort: "фт.", miShort: "ми.", mShort: "м", kmShort: "км"
+  });
+  assert.deepEqual([pf1.Lbs, pf1.Kgs], ["фнт.", "кг"]);
+  for (const [id, label] of Object.entries({
+    inst: "Мгновенная", day: "Дн(ей)", month: "Месяц(ев)", year: "Год(лет)", perm: "Постоянная"
+  })) assert.deepEqual(pf1.Time.Period[id], { Label: label });
+  for (const key of ["PF1.CarryLabel", "PF1.CarryLabelKg", "PF1.SETTINGS.Houserules.CoinDivisorHint", "PF1.Time.Format"]) {
+    assert.equal(atPath(dictionary, key), base[key]);
+  }
+  assert.equal(pf1.Time.Format.replace("{value}", "2").replace("{unit}", pf1.Time.Period.day.Label), "2 Дн(ей)");
+});
+
+test("action and item editors use the approved shared captions without relabeling adjacent fields", async () => {
+  const env = environment();
+  const { PF1: pf1 } = env.game.i18n.translations;
+  pf1.QuickCombatHint = "Existing hint";
+  await applyTranslations(env);
+  for (const [key, value] of Object.entries({
+    Ammunition: "Боеприпасы", AmmunitionType: "Тип боеприпасов", AbilityBonus: "Модификатор характеристики",
+    BaseFormula: "Базовая формула", AddBaseInstance: "Добавить компонент базового урона", Offsets: "Поправки",
+    QuickCombat: "Вкладка Бой", CastsPerDayUsedFormula: "Формула расхода суточных применений",
+    SpellSlotCost: "Количество расходуемых ячеек", SpellPointsCost: "Стоимость в пунктах заклинаний",
+    QuickCombatHint: "Existing hint"
+  })) assert.equal(pf1[key], value, key);
 });
