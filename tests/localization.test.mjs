@@ -12,7 +12,9 @@ function environment({ lang = "ru", system = "pf1", babeleActive = true } = {}) 
     modules: new Map([
       [MODULE_ID, { languages: structuredClone(manifest.languages) }],
       ["ru-ru", { active: true }],
-      ["babele", { active: babeleActive }]
+      ["babele", { active: babeleActive }],
+      ["koboldworks-pf1-little-helper", { active: true }],
+      ["pf1-automate-damage", { active: true }]
     ]),
     i18n: { lang, translations: { CORE: { Keep: "Базовый перевод" }, PF1: { ArmorClass: "Класс Брони", Untouched: "Сохранено" } } }
   };
@@ -472,7 +474,7 @@ test("JSON URLs stay rooted with routePrefix regardless of the browser or ES-mod
 
 test("corrections win over earlier layers even if HTTP requests finish in reverse order", async () => {
   const env = environment();
-  env.game.modules.get(MODULE_ID).languages = [manifest.languages[0], manifest.languages[2]];
+  env.game.modules.get(MODULE_ID).languages = manifest.languages.filter(({ system }) => system === "pf1");
   const resolvers = [];
   env.fetcher = () => new Promise((resolve) => resolvers.push(resolve));
   const pending = applyTranslations(env);
@@ -707,6 +709,84 @@ const setPath = (object, key, value) => {
   const leaf = parts.pop();
   parts.reduce((data, part) => data[part] ??= {}, object)[leaf] = value;
 };
+
+test("the action editor uses approved captions with intact placeholders and formula syntax", async () => {
+  const { pf1 } = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const expected = {
+    "PF1.KeyAbility": "Ключевая характеристика",
+    "PF1.KeyAbilityRef": "Ключевая характеристика ({ability})",
+    "PF1.DefaultRef": "По умолчанию ({value})",
+    "PF1.MaxShort": "Макс.",
+    "PF1.Undefined": "Не определено",
+    "PF1.Materials.NormalOverride": "Замена материала",
+    "PF1.Materials.AddonOverride": "Замена дополнительных материалов",
+    "PF1.AttackAlignmentOverride": "Замена свойств мировоззрения",
+    "PF1.StackDetails.Base": "Базовое значение: {value}",
+    "PF1.DamageFormulaHint": `напр. ${pf1.keys["PF1.DamageFormulaHint"].replace(/^e\.g\. /, "")}`,
+    "PF1.Currency.Weightless": "Монеты без веса",
+    "PF1.Missing": "Отсутствует"
+  };
+  const preserved = {
+    "PF1.Default": "По умолчанию",
+    "PF1.SpellEffectExample": "напр. один шарик кислоты",
+    "PF1.DCDescriptionExample": "напр. Реакция 1/2"
+  };
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  for (const [key, value] of Object.entries(preserved)) setPath(dictionary, key, value);
+  for (const key of Object.keys(expected)) setPath(dictionary, key, pf1.keys[key]);
+  await applyTranslations(env);
+  for (const [key, value] of Object.entries({ ...expected, ...preserved })) {
+    assert.equal(atPath(dictionary, key), value, key);
+  }
+  assert.equal(dictionary.PF1.ContentSource.Missing, "Нет сведений об источнике");
+  for (const path of ["lang/system/pf1.json", "lang/overrides/phenomen.json"]) {
+    const layer = JSON.parse(await readFile(new URL(path, root)));
+    for (const key of Object.keys(preserved)) assert.equal(atPath(layer, key), undefined, key);
+  }
+});
+
+test("the two optional action editor layers load only for their own active modules", async () => {
+  const layers = {
+    "koboldworks-pf1-little-helper": {
+      path: "lang/modules/little-helper.json",
+      expected: { "LittleHelper.Missing.Actions": "Нет действий", "LittleHelper.Warning.NoActions": "Нет действий" },
+      neighbor: "LittleHelper.Missing.Range"
+    },
+    "pf1-automate-damage": {
+      path: "lang/modules/pf1-automate-damage.json",
+      expected: {
+        "PF1.AutomateDamage.Buttons.GlobalSettings": "Общие настройки урона",
+        "PF1.AutomateDamage.Buttons.ActionSettings": "Применение урона (действие)",
+        "PF1.AutomateDamage.GlobalSettings.Title": "Применение урона (предмет)",
+        "PF1.AutomateDamage.ActionSettings.Title": "Применение урона (действие)"
+      },
+      neighbor: "PF1.AutomateDamage.Settings.BypassHardness"
+    }
+  };
+  const moduleIds = Object.keys(layers);
+  for (const activeModules of [moduleIds, ...moduleIds.map(id => [id]), []]) {
+    for (const missing of [false, true]) {
+      const env = environment();
+      const dictionary = env.game.i18n.translations;
+      for (const id of moduleIds) {
+        if (activeModules.includes(id)) setPath(dictionary, layers[id].neighbor, "Штатное значение");
+        else if (missing) env.game.modules.delete(id);
+        else env.game.modules.get(id).active = false;
+      }
+      const applied = await applyTranslations(env);
+      assert.equal(dictionary.PF1.KeyAbility, "Ключевая характеристика");
+      for (const [id, { path, expected, neighbor }] of Object.entries(layers)) {
+        const active = activeModules.includes(id);
+        assert.equal(applied.includes(path), active, id);
+        assert.equal(atPath(dictionary, neighbor), active ? "Штатное значение" : undefined);
+        for (const [key, value] of Object.entries(expected)) {
+          assert.equal(atPath(dictionary, key), active ? value : undefined, key);
+        }
+      }
+    }
+  }
+});
 
 test("attack dialog overlays all twenty approved captions while preserving Phenomen and excluded contexts", async () => {
   const env = environment();
@@ -1698,6 +1778,7 @@ test("effect editor captions preserve shared labels and match the operator and p
 
 test("post-release captions use the existing PF1 keys and leave related full labels and other modules alone", async () => {
   const env = environment();
+  env.game.modules.get("koboldworks-pf1-little-helper").active = false;
   const dictionary = env.game.i18n.translations;
   const preserved = {
     "PF1.Unlimited": "Неограниченная",

@@ -6,6 +6,17 @@
     "AbilityInt": "Интеллект",
     "AbilityWis": "Мудрость",
     "AbilityCha": "Харизма",
+    "KeyAbility": "Ключевая характеристика",
+    "KeyAbilityRef": "Ключевая характеристика ({ability})",
+    "DefaultRef": "По умолчанию ({value})",
+    "MaxShort": "Макс.",
+    "Undefined": "Не определено",
+    "AttackAlignmentOverride": "Замена свойств мировоззрения",
+    "StackDetails": {
+      "Base": "Базовое значение: {value}"
+    },
+    "DamageFormulaHint": "напр. sizeRoll(1, 8, @size)",
+    "Missing": "Отсутствует",
     "SavingThrowRoll": "Испытание ({save})",
     "Sheet": {
       "PC": "Персонаж игрока",
@@ -923,6 +934,8 @@
       "e": "Зло"
     },
     "Materials": {
+      "NormalOverride": "Замена материала",
+      "AddonOverride": "Замена дополнительных материалов",
       "Types": {
         "adamantine": "Адамантин",
         "silver": "Серебро",
@@ -1121,6 +1134,7 @@
       "yaddithian": "Йаддитианский"
     },
     "Currency": {
+      "Weightless": "Монеты без веса",
       "Label": "Валюта",
       "Abbr": {
         "pp": "пм.",

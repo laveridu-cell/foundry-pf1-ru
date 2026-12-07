@@ -67,6 +67,18 @@
     {
       "lang": "ru",
       "name": "Русский",
+      "module": "koboldworks-pf1-little-helper",
+      "path": "lang/modules/little-helper.json"
+    },
+    {
+      "lang": "ru",
+      "name": "Русский",
+      "module": "pf1-automate-damage",
+      "path": "lang/modules/pf1-automate-damage.json"
+    },
+    {
+      "lang": "ru",
+      "name": "Русский",
       "system": "pf1",
       "path": "lang/overrides/phenomen.json"
     }

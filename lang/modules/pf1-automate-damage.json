@@ -1,0 +1,16 @@
+{
+  "PF1": {
+    "AutomateDamage": {
+      "Buttons": {
+        "GlobalSettings": "Общие настройки урона",
+        "ActionSettings": "Применение урона (действие)"
+      },
+      "GlobalSettings": {
+        "Title": "Применение урона (предмет)"
+      },
+      "ActionSettings": {
+        "Title": "Применение урона (действие)"
+      }
+    }
+  }
+}

@@ -48,6 +48,8 @@
 
 ## Кандидаты для отдельного согласования
 
+Таблицы сохраняют предложения задания №62. Итоговые решения приведены в [реализации №66](#реализация-задания-66) и [отчёте об основных вкладках](actor-sheet-main-tabs.md) для нагрузки, валюты и стоимости.
+
 ### Штатная система PF1
 
 | Наблюдение | Точный ключ и контекст | Кандидат |
@@ -75,11 +77,50 @@
 
 В проверенном upstream 2.1b кнопки `PF1.AutomateDamage.Buttons.ActionSettings` и `PF1.AutomateDamage.Buttons.GlobalSettings` открывают настройки урона действия и предмета. У окон отдельные `PF1.AutomateDamage.ActionSettings.Title` и `PF1.AutomateDamage.GlobalSettings.Title`, второе окно в исходнике называется `Item Damage Settings`. Кандидаты для кнопок — «Настройки урона действия» и «Общие настройки урона». Подписи ждут согласования в очереди модуля. [Атрибуция и исходники](damage-healing.md#карта-интерфейсов).
 
-## Сверка состава
+## Сверка состава №62
 
-Изменены четыре собственных словарных ключа: три контекстные подписи прогрессии и `PF1.Psychic`. Строчная буква при числовой длительности задаётся при отображении. Среди 2409 исходных ключей PF1 теперь 1106 с русским текстом, 1170 ждут перевода, 123 требуют контекста и 10 являются техническими обозначениями. В модуле 699 собственных ключей. Кандидаты из таблиц остаются в очереди. R-01–R-03 и прежние записи технического реестра сохранены.
+В задании №62 изменены три контекстные подписи прогрессии и `PF1.Psychic`. Строчная буква при числовой длительности задаётся при отображении. На этом этапе из 2409 исходных ключей PF1 1106 содержали русский текст, 1170 ждали перевода, 123 требовали контекста и 10 были техническими обозначениями. В модуле было 699 собственных ключей. R-01–R-03 и прежние записи технического реестра сохранены.
 
 Проверки проекта прошли, включая 103 теста, повторный аудит и проверку выпуска `v0.1.14`. В ZIP 36 файлов. Список файлов соответствует опубликованной сборке, внешний и архивный манифесты совпадают. Внутренние отчёты и системный реестр исключены.
+
+## Реализация задания №66
+
+Полный перечень 18 новых строк. Два словаря дополнительных модулей подключаются независимо по их ID и активности через уже существующий порядок загрузки перевода. [Реестр источников](../licensing/SOURCES.md).
+
+| Владелец | Ключ | Русская подпись |
+| --- | --- | --- |
+| PF1 | `PF1.KeyAbility` | Ключевая характеристика |
+| PF1 | `PF1.KeyAbilityRef` | Ключевая характеристика ({ability}) |
+| PF1 | `PF1.DefaultRef` | По умолчанию ({value}) |
+| PF1 | `PF1.MaxShort` | Макс. |
+| PF1 | `PF1.Undefined` | Не определено |
+| PF1 | `PF1.Materials.NormalOverride` | Замена материала |
+| PF1 | `PF1.Materials.AddonOverride` | Замена дополнительных материалов |
+| PF1 | `PF1.AttackAlignmentOverride` | Замена свойств мировоззрения |
+| PF1 | `PF1.StackDetails.Base` | Базовое значение: {value} |
+| PF1 | `PF1.DamageFormulaHint` | напр. sizeRoll(1, 8, @size) |
+| PF1 | `PF1.Currency.Weightless` | Монеты без веса |
+| PF1 | `PF1.Missing` | Отсутствует |
+| Little Helper | `LittleHelper.Missing.Actions` | Нет действий |
+| Little Helper | `LittleHelper.Warning.NoActions` | Нет действий |
+| PF1 Automate Damage | `PF1.AutomateDamage.Buttons.GlobalSettings` | Общие настройки урона |
+| PF1 Automate Damage | `PF1.AutomateDamage.Buttons.ActionSettings` | Применение урона (действие) |
+| PF1 Automate Damage | `PF1.AutomateDamage.GlobalSettings.Title` | Применение урона (предмет) |
+| PF1 Automate Damage | `PF1.AutomateDamage.ActionSettings.Title` | Применение урона (действие) |
+
+`PF1.Default` («По умолчанию»), `PF1.SpellEffectExample` («напр. один шарик кислоты») и `PF1.DCDescriptionExample` («напр. Реакция 1/2») уже имеют согласованные подписи в Phenomen 13.351.54. Штатный пример формулы `sizeRoll(1, 8, @size)` сохранён. Локализация подсказок применяется к заполнителям. Содержимое полей действий и пользовательских документов остаётся прежним.
+
+**Дополнительные подписи.** `PF1.Currency.Weightless` — штатная подпись второй секции валюты инвентаря и цели перевода монет. `PF1.Missing` используется в счётчиках недостающих черт, для отсутствующей пользовательской цели изменения и на значке разорванной ссылки. «Отсутствует» подходит к этим самостоятельным статусам. Ключ `PF1.ContentSource.Missing` отвечает за отсутствие сведений об источнике и сохраняет прежнюю подпись. [Инвентарь][inventory] · [Перевод валюты][currency-transfer] · [Особенности][feature-missing] · [Изменения][change-missing] · [Ссылки предмета][link-missing].
+
+**Дополнительные модули.** Little Helper использует два отдельных ключа для пустых списков действий и подсказок. PF1 Automate Damage 2.1b использует четыре ключа в шапках редакторов и в заголовках окон. Они относятся к настройкам применения урона и обхода защит. Формулы бросков и правила наследования параметров сохраняются. [Предупреждение предмета][helper-item] · [Подсказка заклинания][helper-spell] · [Быстрое действие][helper-action] · [PF1 Automate Damage](damage-healing.md#карта-интерфейсов).
+
+### Проверки №66
+
+На стенде Chromium 156 использованы штатные шаблоны, стили и фрагменты обработчиков PF1 11.11 и двух дополнительных модулей. В 30 комбинациях ширины редактора (520, 580, 672, 800 и 1000 px), вида действия и шрифта подписи `_key` и `_default` поместились в селекторах атаки и урона. Проверены «Макс.», пустой тип урона, материал, дополнительные материалы и свойства мировоззрения. При заполнении форм сохранились формулы и пользовательский текст. Правок CSS не потребовалось.
+
+Три предупреждения Little Helper проверены при его включении, кнопки и заголовки PF1 Automate Damage — при ширинах 520 px для шапок и 550/620 px для собственных окон. Проверены независимое подключение обоих слоёв, в том числе при отсутствии модулей, и отсутствие обрезания проверенных подписей. В штатной разметке инвентаря и особенностей отображаются «Монеты без веса» и «Отсутствует», а подсказки веса и цены сохраняют переданные значения. Полный прогон в живом мире Foundry ещё открыт. [Ручная проверка](../manual-testing.md#редактор-действия-и-соседние-подписи--задание-66).
+
+Прошли стандартные проверки и 108 тестов. В ZIP 38 файлов. Два новых файла — отдельные словари модулей. Манифесты совпадают. Повторный аудит подтвердил 1329 русских строк из 2409 исходных ключей PF1 и 929 собственных ключей по всем слоям. [Сводка и разбивка по владельцам](summary.md#состояние-после-задания-66).
 
 [armor]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/public/templates/items/equipment.hbs#L160
 [progression]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/config.mjs#L1585
@@ -98,3 +139,8 @@
 [helper-spell]: https://gitlab.com/koboldworks/pf1/little-helper/-/blob/4013365a4d4c152fba499ac234806714fc2c33f7/src/context/actor/spells/spell-tooltips.mjs
 [helper-item]: https://gitlab.com/koboldworks/pf1/little-helper/-/blob/4013365a4d4c152fba499ac234806714fc2c33f7/src/context/item/no-actions.mjs
 [helper-action]: https://gitlab.com/koboldworks/pf1/little-helper/-/blob/4013365a4d4c152fba499ac234806714fc2c33f7/src/context/actor/quick-action-tooltips.mjs#L139
+
+[currency-transfer]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/module/applications/currency-transfer.mjs#L60
+[feature-missing]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/public/templates/actors/parts/actor-features.hbs#L93
+[change-missing]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/public/templates/apps/change-editor.hbs#L35
+[link-missing]: https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/public/templates/items/parts/item-links.hbs#L34
