@@ -110,6 +110,44 @@ test("the PF1 language overlay covers the 68 source IDs and preserves third-part
   assert.equal(new Set(Object.values(approved)).size, 68);
 });
 
+test("the creature subtype overlay covers 85 case-sensitive IDs and two captions, preserving extra entries", async () => {
+  const { pf1 } = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const prefix = "PF1.CreatureSubTypes.";
+  const english = Object.fromEntries(Object.entries(pf1.keys)
+    .filter(([key]) => key.startsWith(prefix))
+    .map(([key, label]) => [key.slice(prefix.length), label]));
+  const { Single, Plural, ...registry } = english;
+  assert.equal(Single, "Creature Subtype");
+  assert.equal(Plural, "Creature Subtypes");
+  assert.equal(Object.keys(registry).length, 85);
+
+  const { terms } = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  const subtypeTerms = terms.filter(({ key }) => key?.startsWith(prefix));
+  assert.equal(subtypeTerms.length, 87);
+  const approved = Object.fromEntries(subtypeTerms.map(({ key, en, ru, status }) => {
+    const id = key.slice(prefix.length);
+    assert.equal(en, english[id], key);
+    assert.equal(status, "approved", key);
+    return [id, ru];
+  }));
+  assert.deepEqual(Object.keys(approved).sort(), Object.keys(english).sort());
+  assert.equal(new Set(Object.values(approved)).size, 87);
+  assert.deepEqual(
+    [approved.qlippoth, approved.agathion, approved.swarm, approved.water, approved.spawnOfRovagug],
+    ["Клипот", "Агатион", "Стая", "Водяной", "Отродье Ровагуга"]
+  );
+  assert.deepEqual([approved.Single, approved.Plural], ["Подтип существа", "Подтипы существ"]);
+  assert.equal(approved.incorporeal, "Бестелесный");
+
+  const env = environment();
+  const extra = { tengu: "Tengu", darkfolk: "Custom Dark Folk", thirdPartySubtype: "Сторонний подтип" };
+  const existing = { ...english, ...extra };
+  env.game.i18n.translations.PF1.CreatureSubTypes = existing;
+  await applyTranslations(env);
+  assert.equal(env.game.i18n.translations.PF1.CreatureSubTypes, existing);
+  assert.deepEqual(existing, { ...approved, ...extra });
+});
+
 test("actor creation types use TYPES.Actor independently of sheet labels and preserve IDs and third-party items", async () => {
   const env = environment();
   const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
