@@ -3,6 +3,18 @@
     "version": "11.11",
     "source": "https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/lang/en.json",
     "keys": {
+      "PF1.KeyAbility": "Key Ability",
+      "PF1.KeyAbilityRef": "Key Ability ({ability})",
+      "PF1.DefaultRef": "Default ({value})",
+      "PF1.MaxShort": "Max",
+      "PF1.Undefined": "Undefined",
+      "PF1.Materials.NormalOverride": "Material Override",
+      "PF1.Materials.AddonOverride": "Add-on Overrides",
+      "PF1.AttackAlignmentOverride": "Alignment Traits Override",
+      "PF1.StackDetails.Base": "Base: {value}",
+      "PF1.DamageFormulaHint": "e.g. sizeRoll(1, 8, @size)",
+      "PF1.Currency.Weightless": "Weightless Currency",
+      "PF1.Missing": "Missing",
       "PF1.Infinite": "Infinite",
       "PF1.AddEntry": "Add Entry",
       "PF1.CasterLevelAbbr": "CL",
@@ -933,7 +945,20 @@
     "revision": "4013365a4d4c152fba499ac234806714fc2c33f7",
     "source": "https://gitlab.com/koboldworks/pf1/little-helper/-/blob/4013365a4d4c152fba499ac234806714fc2c33f7/lang/en.json",
     "keys": {
+      "LittleHelper.Missing.Actions": "No Actions",
+      "LittleHelper.Warning.NoActions": "No Actions",
       "LittleHelper.Count": "Count"
+    }
+  },
+  "pf1-automate-damage": {
+    "version": "2.1b",
+    "revision": "0077c7e2097ceef46b6996ebbcb610ca22df0d30",
+    "source": "https://github.com/Nevela-0/PF1-Automate-Damage/blob/0077c7e2097ceef46b6996ebbcb610ca22df0d30/lang/en.json",
+    "keys": {
+      "PF1.AutomateDamage.Buttons.GlobalSettings": "Global Damage Settings",
+      "PF1.AutomateDamage.Buttons.ActionSettings": "Action Damage Settings",
+      "PF1.AutomateDamage.GlobalSettings.Title": "Item Damage Settings",
+      "PF1.AutomateDamage.ActionSettings.Title": "Action Damage Settings"
     }
   }
 }
