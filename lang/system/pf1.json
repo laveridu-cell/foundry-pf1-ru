@@ -698,6 +698,56 @@
           "misc": {
             "Plural": "Разное"
           }
+        },
+        "weapon": {
+          "simple": {
+            "Single": "Простое"
+          },
+          "martial": {
+            "Single": "Особое"
+          },
+          "exotic": {
+            "Single": "Экзотическое"
+          },
+          "firearm": {
+            "Single": "Огнестрельное"
+          },
+          "siege": {
+            "Single": "Осадное"
+          },
+          "heavy": {
+            "Single": "Тяжёлое"
+          },
+          "misc": {
+            "Single": "Разное"
+          }
+        },
+        "equipment": {
+          "armor": {
+            "Single": "Доспех",
+            "Plural": "Доспехи",
+            "Types": {
+              "light": "Лёгкая броня",
+              "medium": "Средняя броня",
+              "heavy": "Тяжёлая броня"
+            }
+          },
+          "shield": {
+            "Single": "Щит",
+            "Types": {
+              "light": "Лёгкий щит",
+              "heavy": "Тяжёлый щит",
+              "tower": "Башенный щит",
+              "misc": "Прочий щит"
+            }
+          },
+          "wondrous": {
+            "Single": "Волшебная вещица"
+          },
+          "clothing": {
+            "Single": "Одежда",
+            "Plural": "Одежда"
+          }
         }
       }
     },
@@ -723,11 +773,22 @@
     "Proficiency": {
       "Granted": "Ношение брони и обращение с оружием",
       "Weapon": {
-        "LabelPlural": "Обращение с оружием"
+        "LabelPlural": "Обращение с оружием",
+        "simple": "Простое оружие",
+        "martial": "Особое оружие",
+        "firearm": "Огнестрельное оружие",
+        "siege": "Осадное оружие",
+        "heavy": "Тяжёлое оружие"
       },
       "Armor": {
-        "LabelPlural": "Ношение брони"
-      }
+        "LabelPlural": "Ношение брони",
+        "light": "Лёгкая броня",
+        "medium": "Средняя броня",
+        "heavy": "Тяжёлая броня",
+        "shield": "Щиты",
+        "tower": "Башенные щиты"
+      },
+      "Penalty": "Штраф за отсутствие владения"
     },
     "CreatureSubTypes": {
       "Single": "Подтип существа",
@@ -1228,7 +1289,33 @@
         "Label": "Естественная",
         "Short": "Ест"
       }
-    }
+    },
+    "WeaponSubtypeLight": "Одноручное",
+    "WeaponSubtypeOneHanded": "Полуторное",
+    "WeaponSubtypeTwoHanded": "Двуручное",
+    "WeaponSubtypeAssault": "Штурмовое",
+    "WeaponSubtypeDirect": "Прямой наводки",
+    "WeaponSubtypeIndirect": "Навесного огня",
+    "AmmoType": {
+      "arrow": "Стрела",
+      "bolt": "Болт",
+      "repeatingBolt": "Болт для многозарядного арбалета",
+      "slingBullet": "Пращное ядро",
+      "gunBullet": "Пуля для огнестрельного оружия",
+      "dragoonBullet": "Драгунский патрон",
+      "dart": "Дротик",
+      "siege": "Осадный снаряд"
+    },
+    "AmmunitionPerAttack": "Расход боеприпасов за атаку",
+    "Subtype": "Подтип",
+    "DefaultAmmo": "Боеприпасы по умолчанию",
+    "InvalidAmmoType": "Неверный тип боеприпасов",
+    "Capacity": "Вместимость",
+    "Misfire": "Осечка",
+    "Radius": "Радиус",
+    "Abundant": "Неисчерпаемые",
+    "AbundantDesc": "Эти боеприпасы не расходуются при использовании.",
+    "RecoveredAmmo": "Возвращено боеприпасов: {count}"
   },
   "EFFECT": {
     "StatusSwim": "Плавание"

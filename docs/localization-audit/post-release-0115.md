@@ -57,7 +57,7 @@
 | One-handed weapon | `PF1.WeaponSubtypeOneHanded` / `1h` | Полуторное оружие | Полуторное |
 | Two-handed weapon | `PF1.WeaponSubtypeTwoHanded` / `2h` | Двуручное оружие | Двуручное |
 
-В собственных слоях, словаре и переводах библиотек конфликтующих переводов трёх оружейных категорий не найдено. Все три категории пока выводятся по-английски из Phenomen. Поле хвата использует ключи `PF1.WeaponHoldType*` с уже утверждёнными «Одной рукой», «Двумя руками» и «Неведущей рукой». Английский One-handed и «Двуручное» для хвата двумя руками из Phenomen уже покрыты нашим слоем. Вес и категории доспехов имеют собственные ключи. [ID категорий PF1](https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/v11.11/module/config.mjs#L2274) · [Правило проекта](../../AGENTS.md#опознание-котолюды-и-категории-оружия--решения-68) · [Глоссарий](../../terminology/glossary.json).
+В собственных слоях, словаре и переводах библиотек конфликтующих переводов трёх оружейных категорий не найдено. На этапе №68 эти подписи оставались английскими. В [№71.2](weapon-armor-ammunition.md) внедрены все три краткие формы. Поле хвата использует ключи `PF1.WeaponHoldType*` с уже утверждёнными «Одной рукой», «Двумя руками» и «Неведущей рукой». Английский One-handed и «Двуручное» для хвата двумя руками из Phenomen уже покрыты нашим слоем. Вес и категории доспехов имеют собственные ключи. [ID категорий PF1](https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/v11.11/module/config.mjs#L2274) · [Правило проекта](../../AGENTS.md#опознание-котолюды-и-категории-оружия--решения-68) · [Глоссарий](../../terminology/glossary.json).
 
 ## Дальнейшая очередь
 
@@ -67,7 +67,7 @@
 | Редактор действия и карточки заклинаний | BAB Override, Extra Attacks, Iteratives, Per Attack, Enhancement Bonus Override, Inherit, On-critical Bonus Formula, Add On-critical Instance, Non-multiplying Bonus Formula, Add Non-multiplying Instance. Подписи CL, SL и ft в карточках, поправки к УЗ и кругу. [Реализованы в №69](action-editor-sheet-labels.md#подписи-и-контексты) |
 | Общие редакторы предметов | Enhancement, Resizing, Artifact, Timeworn, Proficient (Attack), Aura, Faint, Cursed, Identifier, Script Calls, Use, Post-Use, Equip, Change Quantity и Value в словарных метках локализованы. Различие «Темновидение» и «Ночное зрение» подтверждено. [Решения №70](item-editor-common.md) |
 | Раскрываемые карточки инвентаря | Superficial Details, Identified Properties, Value, HP, Hardness, Critical, Qualities, ft и gp проверены и локализованы. [Решения №70](item-editor-common.md) |
-| Оружие и доспехи | Категории, типы, свойства, группы, боеприпасы и базовые типы экипировки. Проверить семиколоночную сетку флажков свойств после перевода |
+| Оружие и доспехи | Категории, типы и боеприпасы реализованы в №71.2. Остаются свойства, группы, материалы и базовые типы экипировки. Проверить семиколоночную сетку флажков свойств после перевода |
 | Материалы и мировоззрение | Materials, Base Material, Material, Add-on, Alignment Traits. Справочник материалов, включая Steel, Mithral, Blight Quartz и Druchite |
 | Little Helper | Monster/NPC, Elemental, Racial, Dead, Regional и Common в селекторе языков. Сверить единицы в дополнительной подписи длительности. Сообщение No options available for item of this type локализовано в №70. [Решение](item-editor-common.md#подписи-и-контексты) |
 | PF1 Automate Damage | Оба окна применения урона, настройки отдельных атак, наследование, обход защит, подсказки и кнопки. Проверить адаптацию трёх колонок выбора защит |

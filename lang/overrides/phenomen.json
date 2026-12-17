@@ -65,7 +65,15 @@
     "RestoredOnRest": "Восстанавливается при отдыхе",
     "RestoreDailyUses": "Восстановить суточные применения",
     "Lbs": "фнт.",
-    "Kgs": "кг"
+    "Kgs": "кг",
+    "Other": "Прочее",
+    "WeaponType": "Категория оружия",
+    "WeaponSubtype": "Тип оружия",
+    "EquipmentType": "Тип экипировки",
+    "EquipmentSubtype": "Категория экипировки",
+    "RecoverChancePercentage": "Шанс возврата, %",
+    "RecoverAmmunition": "Вернуть боеприпасы",
+    "ForceRecover": "Вернуть принудительно"
   },
   "EFFECT": {
     "StatusHover": "Парение",

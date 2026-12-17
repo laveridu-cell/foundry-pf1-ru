@@ -749,7 +749,7 @@ test("only numeric duration formatters change the unit's first letter, with all 
 
 test("one common grid sizes the five exact equipment rows", () => {
   const css = readFileSync(new URL("../styles/actor-sheet-ru.css", import.meta.url), "utf8");
-  const grid = css.slice(css.lastIndexOf('.pf1.sheet.item[data-pf1-ru-item-layout] .tab.details'));
+  const grid = css.match(/\.pf1\.sheet\.item\[data-pf1-ru-item-layout\] [^{}]*system\.armor\.value[^{}]*\{[\s\S]*?\n\}/)[0];
   assert.deepEqual([...grid.matchAll(/\[name="([^"]+)"\]/g)].map((match) => match[1]),
     ["system.armor.value", "system.armor.enh", "system.armor.dex", "system.armor.acp", "system.spellFailure"]);
   assert.match(grid, /display: grid;\s+grid-template-columns: minmax\(0, 1fr\) clamp\(120px, 33%, 240px\)/);
@@ -980,4 +980,15 @@ test("numeric item duration tags change case while earlier descriptive propertie
   assert.equal(await env.itemChatDataWrapper.call(item, async () => data, special), data);
   env.game.i18n.lang = "en";
   assert.equal(await env.itemChatDataWrapper.call(item, async () => data), data);
+});
+
+test("only the stock Russian item and activation ammo selectors get room to wrap onto a new line", () => {
+  const css = readFileSync(new URL("../styles/actor-sheet-ru.css", import.meta.url), "utf8");
+  const rule = css.match(/[^{}]*select:is\(\[name="system\.ammo\.type"\][^{}]*\{[\s\S]*?\n\}/)[0];
+  assert.match(rule, /\.item\[data-pf1-ru-item-layout\] \.tab\.details/);
+  assert.match(rule, /\.item-action\[data-pf1-ru-action-layout\] \.tab\.activation/);
+  assert.deepEqual([...rule.matchAll(/\[name="([^"]+)"\]/g)].map(m => m[1]),
+    ["system.ammo.type", "system.extraType", "ammo.type"]);
+  assert.match(rule, /flex-wrap: wrap/);
+  assert.match(rule, /\.form-fields > select\s*\{\s*inline-size: 100%/);
 });
