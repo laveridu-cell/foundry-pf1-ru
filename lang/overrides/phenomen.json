@@ -2,6 +2,9 @@
   "PF1": {
     "ArmorClass": "Класс брони",
     "IdentifyDC": "СЛ опознания",
+    "IdentifyCurseDC": "СЛ обнаружения проклятия",
+    "CasterLevelOffset": "Поправка к уровню заклинателя",
+    "SpellLevelOffset": "Поправка к кругу заклинания",
     "Save": "Сохранить",
     "SkillRankPlural": "Пункты навыков",
     "BGSkillRanks": "Пункты фоновых навыков",

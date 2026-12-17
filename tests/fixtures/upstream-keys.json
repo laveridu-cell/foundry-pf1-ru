@@ -3,6 +3,21 @@
     "version": "11.11",
     "source": "https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/lang/en.json",
     "keys": {
+      "PF1.BABOverride": "BAB Override",
+      "PF1.ExtraAttacks.Label": "Extra Attacks",
+      "PF1.ExtraAttacks.Standard": "Iteratives",
+      "PF1.PerAttack": "Per Attack",
+      "PF1.EnhancementBonusOverride": "Enhancement Bonus Override",
+      "PF1.InheritAs": "Inherit ({inherited})",
+      "PF1.OnCritBonusFormula": "On-critical Bonus Formula",
+      "PF1.AddOnCritInstance": "Add On-critical Instance",
+      "PF1.NonMultBonusFormula": "Non-multiplying Bonus Formula",
+      "PF1.AddNonMultInstance": "Add Non-multiplying Instance",
+      "PF1.CasterLevelOffset": "Caster Level Offset",
+      "PF1.SpellLevelOffset": "Spell Level Offset",
+      "PF1.Subtypes.Item.class.base.Single": "Base Class",
+      "PF1.LevelUp.Action": "Level Up",
+      "PF1.IdentifyCurseDC": "Identify Curse DC",
       "PF1.KeyAbility": "Key Ability",
       "PF1.KeyAbilityRef": "Key Ability ({ability})",
       "PF1.DefaultRef": "Default ({value})",
@@ -948,7 +963,8 @@
     "keys": {
       "LittleHelper.Missing.Actions": "No Actions",
       "LittleHelper.Warning.NoActions": "No Actions",
-      "LittleHelper.Count": "Count"
+      "LittleHelper.Count": "Count",
+      "LittleHelper.QuickSkills.Title": "Quick Skills"
     }
   },
   "pf1-automate-damage": {

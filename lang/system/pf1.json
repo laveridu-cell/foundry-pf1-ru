@@ -204,6 +204,7 @@
       }
     },
     "LevelUp": {
+      "Action": "Повысить уровень",
       "Health": {
         "Label": "Здоровье",
         "None": {
@@ -255,6 +256,8 @@
     "NotSelected": "Не выбрано",
     "ApplyToAll": "Применить ко всем",
     "ExtraAttacks": {
+      "Label": "Дополнительные атаки",
+      "Standard": "Последовательные атаки",
       "Formula": {
         "LabelDefault": "Атака №{0}"
       },
@@ -609,6 +612,11 @@
     },
     "Subtypes": {
       "Item": {
+        "class": {
+          "base": {
+            "Single": "Базовый класс"
+          }
+        },
         "buff": {
           "temp": {
             "Single": "Временные",
@@ -1054,6 +1062,14 @@
     "AmmunitionType": "Тип боеприпасов",
     "AbilityBonus": "Модификатор характеристики",
     "BaseFormula": "Базовая формула",
+    "BABOverride": "Перезапись БМА",
+    "PerAttack": "За каждую атаку",
+    "EnhancementBonusOverride": "Перезапись бонуса усиления",
+    "InheritAs": "Наследуется ({inherited})",
+    "OnCritBonusFormula": "Формула дополнительного урона при критическом ударе",
+    "AddOnCritInstance": "Добавить компонент урона при критическом ударе",
+    "NonMultBonusFormula": "Формула неумножаемого урона",
+    "AddNonMultInstance": "Добавить компонент неумножаемого урона",
     "AddBaseInstance": "Добавить компонент базового урона",
     "Offsets": "Поправки",
     "QuickCombat": "Вкладка Бой",

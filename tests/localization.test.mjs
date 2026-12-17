@@ -69,7 +69,9 @@ test("post-release catfolk and identify DC captions use their assigned layers an
   assert.equal(PF1.IdentifyDC, "СЛ опознания");
   assert.equal(overrides.PF1.IdentifyDC, PF1.IdentifyDC);
   assert.equal(system.PF1.IdentifyDC, undefined);
-  assert.equal(PF1.IdentifyCurseDC, "Identify Curse DC");
+  assert.equal(PF1.IdentifyCurseDC, "СЛ обнаружения проклятия");
+  assert.equal(overrides.PF1.IdentifyCurseDC, PF1.IdentifyCurseDC);
+  assert.equal(system.PF1.IdentifyCurseDC, undefined);
   assert.deepEqual([PF1.WeaponSubtypeLight, PF1.WeaponSubtypeOneHanded, PF1.WeaponSubtypeTwoHanded],
     ["Light", "One-handed", "Two-handed"]);
   assert.equal(PF1.WeaponHoldTypeOneHanded, "Одной рукой");
@@ -577,14 +579,13 @@ test("health settings keep eight explicit decisions after the five editorial rep
   assert.ok(healthTerms.every(({ approvedBy, status }) => approvedBy === "user" && status === "approved"));
   const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
   assert.deepEqual(Object.keys(system.PF1.Application.Settings), ["Health"]);
-  assert.deepEqual(Object.keys(system.PF1.LevelUp), ["Health", "FC"]);
 });
 
 test("editorial overrides fix full labels while CasterLevel and unrelated health terminology stay contextual", async () => {
   const env = environment();
   Object.assign(env.game.i18n.translations.PF1, {
     LearnedAt: "Обучен", SpellSlotCost: "Стоимость ячеек заклинаний", HitPoints: "Очки здоровья",
-    CasterLevel: "Уровень заклинателя", CasterLevelOffset: "Прежнее смещение УЗ",
+    CasterLevel: "Уровень заклинателя",
     HPShort: "ПЗ", HitDie: "Прежняя подпись КЗ", PCs: "PCs", NPCs: "NPCs"
   });
   env.game.settings = new Proxy({}, { get: () => assert.fail("text overlay must not access settings") });
@@ -596,7 +597,6 @@ test("editorial overrides fix full labels while CasterLevel and unrelated health
   assert.equal(result.SpellSlotCost, "Количество расходуемых ячеек");
   assert.equal(result.HitPoints, "Пункты здоровья");
   assert.equal(result.CasterLevel, "Уровень заклинателя", "never rename caster level globally to Classes");
-  assert.equal(result.CasterLevelOffset, "Прежнее смещение УЗ");
   assert.equal(result.HPShort, "ПЗ");
   assert.equal(result.HitDie, "Прежняя подпись КЗ");
   assert.equal(result.PCs, "PCs"); assert.equal(result.NPCs, "NPCs");
@@ -685,7 +685,6 @@ test("level-up health restores the missing None description and localizes all tw
 test("level-up health keeps localization suffixes distinct from option values and adds no user-approved terminology", async () => {
   const own = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
   const health = own.PF1.LevelUp.Health;
-  assert.deepEqual(Object.keys(own.PF1.LevelUp), ["Health", "FC"]);
   assert.deepEqual(Object.keys(health), ["Label", "None", "Auto", "Static", "Maximized", "Roll", "Manual"]);
   const glossary = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
   assert.equal(glossary.terms.filter(({ key }) => key?.startsWith("PF1.LevelUp.Health.")).length, 0);
@@ -771,7 +770,11 @@ test("the two optional action editor layers load only for their own active modul
   const layers = {
     "koboldworks-pf1-little-helper": {
       path: "lang/modules/little-helper.json",
-      expected: { "LittleHelper.Missing.Actions": "Нет действий", "LittleHelper.Warning.NoActions": "Нет действий" },
+      expected: {
+        "LittleHelper.Missing.Actions": "Нет действий",
+        "LittleHelper.Warning.NoActions": "Нет действий",
+        "LittleHelper.QuickSkills.Title": "Избранные навыки"
+      },
       neighbor: "LittleHelper.Missing.Range"
     },
     "pf1-automate-damage": {
@@ -809,6 +812,60 @@ test("the two optional action editor layers load only for their own active modul
   }
 });
 
+test("action editor and actor captions use their assigned layers and preserve inherited values and adjacent keys", async () => {
+  const expected = {
+    "PF1.BABOverride": "Перезапись БМА",
+    "PF1.ExtraAttacks.Label": "Дополнительные атаки",
+    "PF1.ExtraAttacks.Standard": "Последовательные атаки",
+    "PF1.PerAttack": "За каждую атаку",
+    "PF1.EnhancementBonusOverride": "Перезапись бонуса усиления",
+    "PF1.InheritAs": "Наследуется ({inherited})",
+    "PF1.OnCritBonusFormula": "Формула дополнительного урона при критическом ударе",
+    "PF1.AddOnCritInstance": "Добавить компонент урона при критическом ударе",
+    "PF1.NonMultBonusFormula": "Формула неумножаемого урона",
+    "PF1.AddNonMultInstance": "Добавить компонент неумножаемого урона",
+    "PF1.Subtypes.Item.class.base.Single": "Базовый класс",
+    "PF1.LevelUp.Action": "Повысить уровень"
+  };
+  const corrections = {
+    "PF1.CasterLevelOffset": "Поправка к уровню заклинателя",
+    "PF1.SpellLevelOffset": "Поправка к кругу заклинания",
+    "PF1.IdentifyCurseDC": "СЛ обнаружения проклятия"
+  };
+  const retained = {
+    "PF1.ExtraAttacks.Advanced": "Iteratives + Custom",
+    "PF1.Iterative": "Повторяющийся",
+    "PF1.AmmunitionPerAttack": "Ammunition Cost (Per Attack)",
+    "PF1.LevelUp.Increase": "Level up {class}",
+    "PF1.Subtypes.Item.class.prestige.Single": "Prestige Class",
+    "LittleHelper.QuickSkills.ActorTitle": "Quick Skills for {name} [{id}]"
+  };
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  for (const [key, value] of Object.entries(retained)) setPath(dictionary, key, value);
+  setPath(dictionary, "PF1.Default", "По умолчанию");
+  const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
+  const overrides = JSON.parse(await readFile(new URL("lang/overrides/phenomen.json", root)));
+  await applyTranslations(env);
+  for (const [key, value] of Object.entries(expected)) {
+    assert.equal(atPath(dictionary, key), value, key);
+    assert.equal(atPath(system, key), value, key);
+    assert.equal(atPath(overrides, key), undefined, key);
+  }
+  for (const [key, value] of Object.entries(corrections)) {
+    assert.equal(atPath(dictionary, key), value, key);
+    assert.equal(atPath(overrides, key), value, key);
+    assert.equal(atPath(system, key), undefined, key);
+  }
+  for (const [key, value] of Object.entries(retained)) assert.equal(atPath(dictionary, key), value, key);
+  const { PF1 } = dictionary;
+  assert.equal(PF1.InheritAs.replace("{inherited}", PF1.WeaponHoldTypeOneHanded), "Наследуется (Одной рукой)");
+  assert.equal(PF1.InheritAs.replace("{inherited}", "Стрелы"), "Наследуется (Стрелы)");
+  assert.equal(PF1.DefaultRef.replace("{value}", "4"), "По умолчанию (4)");
+  assert.equal(PF1.Default, "По умолчанию");
+  assert.equal(PF1.Offsets, "Поправки");
+});
+
 test("attack dialog overlays all twenty approved captions while preserving Phenomen and excluded contexts", async () => {
   const env = environment();
   const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
@@ -824,9 +881,8 @@ test("attack dialog overlays all twenty approved captions while preserving Pheno
     RollMode: "Режим бросков", Use: "Использовать",
     Iterative: "Повторяющийся", CasterLevel: "Уровень заклинателя", SavingThrow: "Испытание",
     AutomaticSpellSlots: "Ability Score Bonus Slots",
-    SpellLevelOffset: "Смещение круга заклинаний",
     DefaultAmmo: "Default Ammunition", AmmoType: { arrow: "Arrow" },
-    WeaponTypeSplash: "Жидкостное", BABOverride: "BAB Override"
+    WeaponTypeSplash: "Жидкостное"
   };
   Object.assign(env.game.i18n.translations.PF1, structuredClone(preserved));
   env.game.i18n.translations.PF1.SituationalBonus = "Ситуативный бонус";
@@ -929,7 +985,7 @@ test("attack batch has unique layers, approved contextual terms and intact forma
     assert.equal(policy.resolved_reviews.find(({ id }) => id === `A-18-0${number}`)?.status, "approved");
   }
   for (const key of ["PF1.Iterative", "PF1.ExtraAttacks.FlurryFlavor", "PF1.Held",
-    "PF1.Haste", "PF1.PrimaryAttack", "PF1.Bonus", "PF1.WeaponTypeSplash", "PF1.BABOverride",
+    "PF1.Haste", "PF1.PrimaryAttack", "PF1.Bonus", "PF1.WeaponTypeSplash",
     "PF1.CasterLevel"]) {
     assert.equal(atPath(own, key), undefined, key);
     assert.equal(atPath(corrections, key), undefined, key);
@@ -1015,8 +1071,7 @@ test("damage and healing changes all 41 approved captions in their assigned laye
     assert.equal(policy.approved_terms[key], expected, key);
   }
   for (const key of ["PF1.Apply", "PF1.ApplyDamage", "PF1.ApplyHealing", "PF1.ApplyHalf", "PF1.None",
-    "PF1.DamRed", "PF1.DamVuln", "PF1.Hardness", "PF1.Nonlethal", "PF1.Bonus", "PF1.BABOverride",
-    "PF1.WeaponTypeSplash", "PF1.NonMultBonusFormula"]) {
+    "PF1.DamRed", "PF1.DamVuln", "PF1.Hardness", "PF1.Nonlethal", "PF1.Bonus", "PF1.WeaponTypeSplash"]) {
     assert.equal(atPath(system, key), undefined, key);
     assert.equal(atPath(overrides, key), undefined, key);
   }
@@ -1032,8 +1087,8 @@ test("damage and healing overlays base captions without changing formulas, types
   const preserved = {
     Apply: "Применить", ApplyDamage: "Применить урон", ApplyHealing: "Применить лечение",
     ApplyHalf: "Применить половину", None: "Нет", DamRed: "Снижение урона", DamVuln: "Уязвимость к урону",
-    Hardness: "Твердость", Nonlethal: "Нелетальный", Bonus: "Bonus", BABOverride: "BAB Override",
-    WeaponTypeSplash: "Жидкостное", NonMultBonusFormula: "Non-multiplying Bonus Formula"
+    Hardness: "Твердость", Nonlethal: "Нелетальный", Bonus: "Bonus",
+    WeaponTypeSplash: "Жидкостное"
   };
   Object.assign(dictionary.PF1, preserved);
   dictionary.PF1.ModifierType = { untyped: "Untyped" };
@@ -1358,8 +1413,8 @@ test("skill and ability overlays format names and keep the shared roll dialog, P
     setPath(dictionary, key, skillAbilityCorrections[key] ?? fixtures.pf1.keys[key]);
   }
   Object.assign(dictionary.PF1, preservedSkillAbilityLabels);
-  dictionary.PF1.Subtypes = { Item: { class: { base: { Single: "Base Class" } } } };
-  dictionary.LittleHelper = { QuickSkills: { Title: "Quick Skills" } };
+  dictionary.PF1.Subtypes = { Item: { class: { prestige: { Single: "Prestige Class" } } } };
+  dictionary.LittleHelper = { QuickSkills: { DefaultTitle: "Default Quick Skills" } };
 
   await applyTranslations(env);
 
@@ -1386,8 +1441,8 @@ test("skill and ability overlays format names and keep the shared roll dialog, P
   assert.equal(dictionary.PF1.Roll, "Бросок");
   assert.equal(dictionary.PF1.Rolls.Check.OverrideHint, "напр. 2d20kl");
   assert.equal(dictionary.PF1.Rolls.BonusHint, "напр. 1d6[Inspiration] + 2[Aid] + 1");
-  assert.equal(dictionary.PF1.Subtypes.Item.class.base.Single, "Base Class");
-  assert.equal(dictionary.LittleHelper.QuickSkills.Title, "Quick Skills");
+  assert.equal(dictionary.PF1.Subtypes.Item.class.prestige.Single, "Prestige Class");
+  assert.equal(dictionary.LittleHelper.QuickSkills.DefaultTitle, "Default Quick Skills");
 });
 
 const chatCardsBatch = {
@@ -1464,7 +1519,7 @@ test("chat card captions format numbers and keep neighboring labels and deferred
     "PF1.FootnotesHint": "Notes printed at the bottom of a chat card only.",
     "PF1.Activation.standard.Plural": "Standard Actions",
     "PF1.CasterLevel": "Уровень заклинателя",
-    "LittleHelper.QuickSkills.Title": "Quick Skills",
+    "LittleHelper.QuickSkills.DefaultTitle": "Default Quick Skills",
     "EFFECT.StatusFlying": "Полёт"
   };
   for (const [key, value] of Object.entries(preserved)) setPath(dictionary, key, value);

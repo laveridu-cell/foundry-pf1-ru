@@ -47,7 +47,7 @@
 
 Пользователь указал для «Котолюд» русское издание «Расколотая звезда» от Hobby World. Издание самостоятельно не сверялось. «Котолюдский» образовано от утверждённого названия. Оба ID `catfolk` сохранены. [Подтипы](creature-subtypes.md) · [Языки](languages.md) · [Журнал решений](../translation-review.md).
 
-Обычная СЛ отображается в разделе ауры для ведущего, в боковой панели при видимых опознанных данных и наличии ауры и в колонке таблицы магических предметов для ведущего. Отдельный `PF1.IdentifyCurseDC` появляется только для ведущего у проклятого предмета в разделе ауры и боковой панели. PF1 вычисляет для него отдельную СЛ — обычная СЛ плюс 10. Подпись ждёт отдельного согласования. [Раздел ауры](https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/v11.11/public/templates/items/parts/item-aura.hbs#L40) · [Боковая панель](https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/v11.11/public/templates/items/parts/item-sidebar-aura.hbs) · [Таблица магических предметов](https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/v11.11/public/templates/internal/table_magic-items.hbs#L11) · [Расчёт СЛ](https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/v11.11/module/applications/item/item-sheet.mjs#L253).
+Обычная СЛ отображается в разделе ауры для ведущего, в боковой панели при видимых опознанных данных и наличии ауры и в колонке таблицы магических предметов для ведущего. Отдельный `PF1.IdentifyCurseDC` появляется только для ведущего у проклятого предмета в разделе ауры и боковой панели. PF1 вычисляет для него отдельную СЛ — обычная СЛ плюс 10. В №68 перевод отложили до согласования. В №69 реализовано «СЛ обнаружения проклятия». [Решение №69](action-editor-sheet-labels.md#подписи-и-контексты) · [Раздел ауры](https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/v11.11/public/templates/items/parts/item-aura.hbs#L40) · [Боковая панель](https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/v11.11/public/templates/items/parts/item-sidebar-aura.hbs) · [Таблица магических предметов](https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/v11.11/public/templates/internal/table_magic-items.hbs#L11) · [Расчёт СЛ](https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/v11.11/module/applications/item/item-sheet.mjs#L253).
 
 ### Классификация оружия
 
@@ -63,8 +63,8 @@
 
 | Этап | Наблюдения из пользовательской проверки |
 | --- | --- |
-| Листы персонажей | Quick Skills, Base Class, Level Up |
-| Редактор действия и карточки заклинаний | BAB Override, Extra Attacks, Iteratives, Per Attack, Enhancement Bonus Override, Inherit, On-critical Bonus Formula, Add On-critical Instance, Non-multiplying Bonus Formula, Add Non-multiplying Instance. Английские CL, SL и ft в карточках. Сверить «Поправки» и «Смещение» в полях УЗ и круга |
+| Листы персонажей | Quick Skills, Base Class, Level Up. [Реализованы в №69](action-editor-sheet-labels.md#подписи-и-контексты) |
+| Редактор действия и карточки заклинаний | BAB Override, Extra Attacks, Iteratives, Per Attack, Enhancement Bonus Override, Inherit, On-critical Bonus Formula, Add On-critical Instance, Non-multiplying Bonus Formula, Add Non-multiplying Instance. Подписи CL, SL и ft в карточках, поправки к УЗ и кругу. [Реализованы в №69](action-editor-sheet-labels.md#подписи-и-контексты) |
 | Общие редакторы предметов | Enhancement, Resizing, Artifact, Timeworn, Proficient (Attack), Aura, Faint, Cursed, Identifier, Script Calls, Use, Post-Use, Equip, Change Quantity. Проверить Value в словарных метках и исходный ключ «Темновидение» |
 | Раскрываемые карточки инвентаря | Superficial Details, Identified Properties, Value, HP, Hardness, Critical, Qualities, ft, gp |
 | Оружие и доспехи | Категории, типы, свойства, группы, боеприпасы и базовые типы экипировки. Проверить семиколоночную сетку флажков свойств после перевода |
