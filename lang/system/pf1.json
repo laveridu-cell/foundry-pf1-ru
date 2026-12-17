@@ -1076,7 +1076,47 @@
     "CastsPerDayUsedFormula": "Формула расхода суточных применений",
     "Psychic": "Психическое сотворение",
     "Aura": {
-      "Plural": "Ауры"
+      "Single": "Аура",
+      "Plural": "Ауры",
+      "Strength": {
+        "faint": "Слабая",
+        "moderate": "Умеренная",
+        "strong": "Сильная",
+        "overwhelming": "Подавляющая"
+      }
+    },
+    "Enhancement": "Усиление",
+    "Resizing": "Изменение размера",
+    "Artifact": "Артефакт",
+    "Timeworn": "Изношенный",
+    "ProficientAttack": "Умение обращаться (атака)",
+    "Cursed": "Проклятый",
+    "Identifier": "Идентификатор",
+    "UnidentifiedDescription": "Описание",
+    "IdentifiedDescription": "Опознанные свойства",
+    "ScriptCalls": {
+      "Name": "Вызовы скриптов",
+      "Use": {
+        "Name": "Использование"
+      },
+      "PostUse": {
+        "Name": "После использования"
+      },
+      "Equip": {
+        "Name": "Экипировка"
+      },
+      "ChangeQuantity": {
+        "Name": "Изменение количества"
+      },
+      "ChangeLevel": {
+        "Name": "Изменение уровня"
+      },
+      "Implant": {
+        "Name": "Имплантация"
+      },
+      "Toggle": {
+        "Name": "Переключение"
+      }
     },
     "NegativeLevels": "Отрицательные уровни",
     "Language": {
@@ -1217,6 +1257,9 @@
     }
   },
   "PF1RU": {
+    "DictionaryFlags": {
+      "Value": "Значение"
+    },
     "LimitedUses": {
       "Unlimited": "Неограниченно"
     },

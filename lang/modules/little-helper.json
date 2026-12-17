@@ -6,8 +6,31 @@
     "Missing": {
       "Actions": "Нет действий"
     },
+    "Info": {
+      "Value": "Стоимость: {gp} зм.",
+      "Currency": "{gp} зм.",
+      "HP": "ПП: {current}/{max}",
+      "Hardness": "Твёрдость: {hardness}",
+      "Critical": "{range}/×{mult} Крит. удар"
+    },
+    "Details": {
+      "NoActiveEffects": "Нет активных эффектов"
+    },
     "Warning": {
-      "NoActions": "Нет действий"
+      "NoActions": "Нет действий",
+      "NoAEs": "Нет активных эффектов"
+    }
+  },
+  "Koboldworks": {
+    "Missing": {
+      "PF1": {
+        "Qualities": "Свойства"
+      }
+    }
+  },
+  "PF1RU": {
+    "LittleHelper": {
+      "NoItemOptions": "Для предметов этого типа нет доступных настроек"
     }
   }
 }

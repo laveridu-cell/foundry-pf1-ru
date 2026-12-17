@@ -15,7 +15,10 @@ CONTEXT_LABELS = {
     "PF1RU.Spell.Progression.Medium": "PF1.Medium",
     "PF1RU.Spell.Progression.Low": "PF1.Low",
     "PF1RU.Features.Count": "LittleHelper.Count",
+    "PF1RU.DictionaryFlags.Value": "PF1.Value",
+    "PF1RU.LittleHelper.NoItemOptions": "PF1RU.LittleHelper.NoItemOptions",
 }
+CONTEXT_LAYERS = {"PF1RU.LittleHelper.NoItemOptions": "lang/modules/little-helper.json"}
 
 
 def require(condition, message):
@@ -124,7 +127,8 @@ def validate(tag=None):
             source_key = CONTEXT_LABELS.get(key, key)
             require(source_key in originals, f"Ключ {key} не подтверждён в tests/fixtures/upstream-keys.json")
             if key in CONTEXT_LABELS:
-                require(path == "lang/system/pf1.json", f"Контекстная подпись вне системного слоя: {key}")
+                require(path == CONTEXT_LAYERS.get(key, "lang/system/pf1.json"),
+                        f"Контекстная подпись вне назначенного слоя: {key}")
             require(placeholders(value) == placeholders(originals[source_key]), f"Изменены подстановки: {key}")
         registered.add(path)
         final_translations.update(data)

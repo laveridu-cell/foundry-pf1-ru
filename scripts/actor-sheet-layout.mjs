@@ -39,6 +39,11 @@ const HELPER_CHAT_LEVEL = ".pf1.chat-card.item-card > .card-header > .lil-header
 const FEATURE_LIST = ".tab.features > .feats-body > .item-groups-list > .item-list";
 const SPELL_CLASS_LABEL = '.tab.details[data-tab="details"] .data-selector >'
   + ' .entry-selector[data-for="system.learnedAt.class"] + label';
+const ITEM_ADVANCED = '.tab.advanced[data-tab="advanced"]';
+const DICTIONARY_VALUE = "PF1RU.DictionaryFlags.Value";
+const DICTIONARY_VALUE_HEADING = `${ITEM_ADVANCED} .dictionary-flags + table > thead > tr > th:nth-child(2)`;
+const HELPER_ITEM_OPTIONS_HINT = `${ITEM_ADVANCED} > .lil-advanced-options > .flexrow > p.hint`;
+const HELPER_NO_ITEM_OPTIONS = "No options available for item of this type.";
 const TEMPLATES = {
   ActorSheetPFCharacter: "systems/pf1/templates/actors/character-sheet.hbs",
   ActorSheetPFNPC: "systems/pf1/templates/actors/npc-sheet.hbs"
@@ -83,7 +88,7 @@ export function installActorSheetLayout({
   const spellTitles = new WeakMap();
   const infinityCounters = new WeakMap();
   const helperLabels = new WeakMap();
-  const classCaptions = new WeakMap();
+  const itemCaptions = new WeakMap();
   let localeReady = false;
   let stylesheet;
   const isRussian = () => localeReady && isActive() && game.i18n.lang === "ru";
@@ -198,19 +203,29 @@ export function installActorSheetLayout({
     }
   }
 
-  function syncSpellClass(root, enabled) {
-    const label = root.querySelector?.(SPELL_CLASS_LABEL);
+  function syncItemCaption(label, key, enabled) {
     if (!label) return;
-    const previous = classCaptions.get(label);
+    const previous = itemCaptions.get(label);
     if (enabled) {
-      const rendered = game.i18n.localize("TYPES.Item.class");
-      if (previous?.rendered !== label.textContent) {
-        classCaptions.set(label, { original: label.textContent, rendered });
-      }
+      const rendered = game.i18n.localize(key);
+      if (label.textContent === rendered) return;
+      const original = previous?.rendered === label.textContent ? previous.original : label.textContent;
+      itemCaptions.set(label, { original, rendered });
       label.textContent = rendered;
     } else if (previous) {
       if (label.textContent === previous.rendered) label.textContent = previous.original;
-      classCaptions.delete(label);
+      itemCaptions.delete(label);
+    }
+  }
+
+  function syncItemCaptions(root, enabled) {
+    syncItemCaption(root.querySelector?.(SPELL_CLASS_LABEL), "TYPES.Item.class", enabled);
+    syncItemCaption(root.querySelector?.(DICTIONARY_VALUE_HEADING), DICTIONARY_VALUE, enabled);
+    const withHelper = enabled && game.modules.get(LITTLE_HELPER_ID)?.active;
+    for (const hint of root.querySelectorAll(HELPER_ITEM_OPTIONS_HINT)) {
+      if (itemCaptions.has(hint) || (!hint.childElementCount && hint.textContent.trim() === HELPER_NO_ITEM_OPTIONS)) {
+        syncItemCaption(hint, "PF1RU.LittleHelper.NoItemOptions", withHelper);
+      }
     }
   }
 
@@ -251,7 +266,7 @@ export function installActorSheetLayout({
 
     for (const { root, marker } of roots.values()) {
       if (marker === ACTOR_MARKER && root.hasAttribute(marker) !== Boolean(enabled)) syncActorLabels(root, enabled);
-      if (marker === ITEM_MARKER) syncSpellClass(root, enabled);
+      if (marker === ITEM_MARKER) syncItemCaptions(root, enabled);
       root.toggleAttribute(marker, enabled);
     }
 
@@ -272,7 +287,7 @@ export function installActorSheetLayout({
     if (previous && previous.root !== root) {
       previous.root.removeAttribute(previous.marker);
       if (previous.marker === ACTOR_MARKER) syncActorLabels(previous.root, false);
-      if (previous.marker === ITEM_MARKER) syncSpellClass(previous.root, false);
+      if (previous.marker === ITEM_MARKER) syncItemCaptions(previous.root, false);
     }
     if (root) roots.set(sheet, { root, marker });
     else roots.delete(sheet);
@@ -306,11 +321,19 @@ export function installActorSheetLayout({
       if (header) localizeSpellHeader(header);
       localizeSpellPreparation(root);
     }
-    const layout = root && (["spell", "equipment"].includes(sheet.item.type) ||
+    const advanced = root?.querySelector(ITEM_ADVANCED);
+    const layout = root && (advanced || ["spell", "equipment"].includes(sheet.item.type) ||
       root.querySelector(".tab.changes > .contextnotes-list"));
     trackRoot(sheet, layout ? root : undefined, ITEM_MARKER);
     trackUsage(sheet, root, "system.uses.per", "system.uses.maxFormula");
     refresh();
+
+    if (advanced && isRussian() && game.modules.get(LITTLE_HELPER_ID)?.active) {
+      // Little Helper inserts its options synchronously in the same render hook.
+      queueMicrotask(() => {
+        if (roots.get(sheet)?.root === root && isRussian()) syncItemCaptions(root, true);
+      });
+    }
   });
 
   hooks.on("renderSensesSelector", (app, html) => {
@@ -459,9 +482,16 @@ export function installActorSheetLayout({
   wrapper.register(MODULE_ID, "pf1.applications.EntrySelector.prototype._preparePartContext",
     async function (wrapped, partId, ...args) {
       const context = await wrapped(partId, ...args);
-      if (!isRussian() || partId !== "form" || this.document?.type !== "spell"
-        || !SPELL_AVAILABILITY.has(this.attribute) || context.fields?.[1] !== "PF1.Level") return context;
-      return { ...context, fields: [context.fields[0], SPELL_LEVEL, ...context.fields.slice(2)] };
+      if (!isRussian() || partId !== "form" || !Array.isArray(context.fields)) return context;
+
+      const [name, value, ...otherFields] = context.fields;
+      if (this.attribute === "system.flags.dictionary" && this.isFlag && !this.isBoolean && value === "PF1.Value") {
+        return { ...context, fields: [name, DICTIONARY_VALUE, ...otherFields] };
+      }
+      if (this.document?.type === "spell" && SPELL_AVAILABILITY.has(this.attribute) && value === "PF1.Level") {
+        return { ...context, fields: [name, SPELL_LEVEL, ...otherFields] };
+      }
+      return context;
     }, "WRAPPER");
 
   wrapper.register(MODULE_ID, "pf1.applications.actor.ActorSheetPF.prototype.openItemSummary",

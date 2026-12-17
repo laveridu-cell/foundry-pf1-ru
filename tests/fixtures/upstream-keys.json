@@ -3,6 +3,30 @@
     "version": "11.11",
     "source": "https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/418761d2e16a6037c0156bb4a241f7cea5a2986d/lang/en.json",
     "keys": {
+      "PF1.Enhancement": "Enhancement",
+      "PF1.Resizing": "Resizing",
+      "PF1.Artifact": "Artifact",
+      "PF1.Timeworn": "Timeworn",
+      "PF1.ProficientAttack": "Proficient (Attack)",
+      "PF1.Cursed": "Cursed",
+      "PF1.Identifier": "Identifier",
+      "PF1.Aura.Single": "Aura",
+      "PF1.Aura.Strength.faint": "Faint",
+      "PF1.Aura.Strength.moderate": "Moderate",
+      "PF1.Aura.Strength.strong": "Strong",
+      "PF1.Aura.Strength.overwhelming": "Overwhelming",
+      "PF1.ScriptCalls.Name": "Script Calls",
+      "PF1.ScriptCalls.Use.Name": "Use",
+      "PF1.ScriptCalls.PostUse.Name": "Post-Use",
+      "PF1.ScriptCalls.Equip.Name": "Equip",
+      "PF1.ScriptCalls.ChangeQuantity.Name": "Change Quantity",
+      "PF1.ScriptCalls.ChangeLevel.Name": "Change Level",
+      "PF1.ScriptCalls.Implant.Name": "Implant",
+      "PF1.ScriptCalls.Toggle.Name": "Toggle",
+      "PF1.UnidentifiedDescription": "Superficial Details",
+      "PF1.IdentifiedDescription": "Identified Properties",
+      "PF1.Value": "Value",
+      "PF1.Hardness": "Hardness",
       "PF1.BABOverride": "BAB Override",
       "PF1.ExtraAttacks.Label": "Extra Attacks",
       "PF1.ExtraAttacks.Standard": "Iteratives",
@@ -961,10 +985,25 @@
     "revision": "4013365a4d4c152fba499ac234806714fc2c33f7",
     "source": "https://gitlab.com/koboldworks/pf1/little-helper/-/blob/4013365a4d4c152fba499ac234806714fc2c33f7/lang/en.json",
     "keys": {
+      "LittleHelper.Info.Value": "Value: {gp} gp",
+      "LittleHelper.Info.Currency": "{gp} gp",
+      "LittleHelper.Info.HP": "HP: {current} / {max}",
+      "LittleHelper.Info.Hardness": "Hardness: {hardness}",
+      "LittleHelper.Info.Critical": "{range}/×{mult} Critical",
+      "Koboldworks.Missing.PF1.Qualities": "Qualities",
+      "LittleHelper.Warning.NoAEs": "No active effects found.",
+      "LittleHelper.Details.NoActiveEffects": "No active effects found.",
       "LittleHelper.Missing.Actions": "No Actions",
       "LittleHelper.Warning.NoActions": "No Actions",
       "LittleHelper.Count": "Count",
       "LittleHelper.QuickSkills.Title": "Quick Skills"
+    }
+  },
+  "little-helper-item-config": {
+    "revision": "4013365a4d4c152fba499ac234806714fc2c33f7",
+    "source": "https://gitlab.com/koboldworks/pf1/little-helper/-/blob/4013365a4d4c152fba499ac234806714fc2c33f7/templates/item-config.hbs#L74",
+    "keys": {
+      "PF1RU.LittleHelper.NoItemOptions": "No options available for item of this type."
     }
   },
   "pf1-automate-damage": {
