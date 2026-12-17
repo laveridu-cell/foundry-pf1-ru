@@ -68,6 +68,8 @@ function environment({ lang = "ru", system = "pf1", active = true, helper = fals
         "PF1.Save": "Сохранить",
         "PF1.SavingThrow": "Испытание",
         "PF1.DifficultyClass": "СЛ",
+        "PF1.CasterLevelAbbr": "УЗ",
+        "PF1.Distance.ftShort": "фт.",
         "PF1.Materials.Types.silver": "Серебро",
         "PF1.Materials.Types.alchemicalSilver": "Алхимическое серебро"
       }[key] ?? key);
@@ -818,6 +820,66 @@ test("only numbered minute, hour and round activation units change case in share
     assert.equal(result.duration, labels.duration);
     if (original === expected) assert.equal(result, labels);
   }
+});
+
+test("the level-up button can fit its Russian caption in the stock class list", () => {
+  const css = readFileSync(new URL("../styles/actor-sheet-ru.css", import.meta.url), "utf8");
+  const summaryScope = css.slice(css.indexOf(".pf1.sheet.actor[data-pf1-ru-layout] .tab.summary .classes-body"));
+  assert.match(summaryScope, /^.+\s+\.item-list\[data-list="class"\]\[data-type="class"\] > li > \.item-detail\.item-button\s*\{/);
+  assert.match(css, /> button\.level-up\s*\{[^}]*max-inline-size: 100%[^}]*height: auto[^}]*white-space: normal/);
+});
+
+test("only the max-range formatter localizes the display unit returned by PF1", () => {
+  const env = environment();
+  env.events.get("i18nInit")();
+  const data = Object.freeze({ distance: 5, units: "ft" });
+  const wrap = (client, key, values) => env.formatWrapper.call(client, (_key, args) => args, key, values);
+  assert.deepEqual(wrap(env.game.i18n, "PF1.MaxRangeNote", data), { distance: 5, units: "фт." });
+  assert.equal(wrap(env.game.i18n, "PF1.RangeNote", data), data);
+  for (const units of ["mi", "km", "m", "feet", "фт."]) {
+    const values = { distance: 5, units };
+    assert.equal(wrap(env.game.i18n, "PF1.MaxRangeNote", values), values);
+  }
+  assert.equal(wrap({}, "PF1.MaxRangeNote", data), data);
+  env.game.i18n.lang = "en";
+  assert.equal(wrap(env.game.i18n, "PF1.MaxRangeNote", data), data);
+});
+
+test("the chat hook localizes only Little Helper's spell levels even when it runs before insertion", async () => {
+  const env = environment({ helper: true });
+  const makeLabel = (cls, data, extra = []) => {
+    const node = { nodeType: 3, data };
+    return { firstChild: node, childNodes: [node, ...extra], classList: { contains: (name) => cls === name } };
+  };
+  const casterLevel = makeLabel("lil-cl", "CL 4");
+  const spellLevel = makeLabel("lil-sl", "SL 0");
+  const alreadyLocalized = makeLabel("lil-sl", "Круг 3");
+  const nestedText = makeLabel("lil-cl", "CL 6", [{ nodeType: 1 }]);
+  const unrelatedText = makeLabel("lil-cl", "CL @cl");
+  const html = {
+    querySelectorAll(selector) {
+      assert.equal(selector, ".pf1.chat-card.item-card > .card-header > .lil-header-details > span.lil-detail:is(.lil-cl, .lil-sl)");
+      return elements;
+    }
+  };
+  let elements = [];
+  env.events.get("i18nInit")();
+  const render = env.events.get("renderChatMessageHTML");
+  render({}, html);
+  elements = [casterLevel, spellLevel, alreadyLocalized, nestedText, unrelatedText];
+  await Promise.resolve();
+  assert.deepEqual(elements.map((label) => label.firstChild.data), ["УЗ 4", "Круг 0", "Круг 3", "CL 6", "CL @cl"]);
+
+  elements = [makeLabel("lil-sl", "SL 0")];
+  render({}, html);
+  env.game.i18n.lang = "en";
+  await Promise.resolve();
+  assert.equal(elements[0].firstChild.data, "SL 0");
+  env.game.i18n.lang = "ru";
+  env.game.modules.get("koboldworks-pf1-little-helper").active = false;
+  render({}, html);
+  await Promise.resolve();
+  assert.equal(elements[0].firstChild.data, "SL 0");
 });
 
 test("numeric item duration tags change case while earlier descriptive properties and special durations remain intact", async () => {

@@ -35,6 +35,7 @@ const HELPER_TIP = ".lil-tooltip";
 const HELPER_KNOWN = "label.lil-spells-known";
 const HELPER_FEAT_COUNT = "label.lil-feats-possessed";
 const HELPER_DURATION = ".tag.duration.scaling";
+const HELPER_CHAT_LEVEL = ".pf1.chat-card.item-card > .card-header > .lil-header-details > span.lil-detail";
 const FEATURE_LIST = ".tab.features > .feats-body > .item-groups-list > .item-list";
 const SPELL_CLASS_LABEL = '.tab.details[data-tab="details"] .data-selector >'
   + ' .entry-selector[data-for="system.learnedAt.class"] + label';
@@ -333,6 +334,27 @@ export function installActorSheetLayout({
     if (header) localizeSpellHeader(header);
   });
 
+  hooks.on("renderChatMessageHTML", (_message, html) => {
+    if (!isRussian() || !game.modules.get(LITTLE_HELPER_ID)?.active) return;
+
+    // Little Helper inserts its header details synchronously in this same hook.
+    queueMicrotask(() => {
+      if (!isRussian() || !game.modules.get(LITTLE_HELPER_ID)?.active) return;
+      for (const element of html.querySelectorAll(`${HELPER_CHAT_LEVEL}:is(.lil-cl, .lil-sl)`)) {
+        const node = element.firstChild;
+        if (element.childNodes.length !== 1 || node.nodeType !== 3) continue;
+
+        const isCasterLevel = element.classList.contains("lil-cl");
+        const prefix = isCasterLevel ? "CL" : "SL";
+        const suffix = node.data.slice(prefix.length);
+        if (!node.data.startsWith(prefix) || !/^ [+-]?\d/.test(suffix)) continue;
+
+        const key = isCasterLevel ? "PF1.CasterLevelAbbr" : SPELL_LEVEL;
+        node.data = game.i18n.localize(key) + suffix;
+      }
+    });
+  });
+
   hooks.on("renderDamageResistanceSelector", (app, html) => {
     if (!isRussian() || app.isDR !== true) return;
     const labels = {
@@ -369,7 +391,11 @@ export function installActorSheetLayout({
   // PF1 cards, descriptions and Little Helper share this numeric formatter.
   wrapper.register(MODULE_ID, "foundry.helpers.Localization.prototype.format", function (wrapped, ...args) {
     const [key, data] = args;
-    if (this === game.i18n && isRussian() && DURATION_FORMATS.has(key) && typeof data?.unit === "string") {
+    if (this !== game.i18n || !isRussian()) return wrapped(...args);
+
+    if (key === "PF1.MaxRangeNote" && data?.units === "ft") {
+      args[1] = { ...data, units: game.i18n.localize("PF1.Distance.ftShort") };
+    } else if (DURATION_FORMATS.has(key) && typeof data?.unit === "string") {
       const unit = lowerTimeUnit(data.unit);
       if (unit !== data.unit) args[1] = { ...data, unit };
     }

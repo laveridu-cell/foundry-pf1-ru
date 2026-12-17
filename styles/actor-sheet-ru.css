@@ -582,6 +582,21 @@
   }
 }
 
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.summary .classes-body
+  .item-list[data-list="class"][data-type="class"] > li > .item-detail.item-button {
+  flex: 0 1 7.5rem;
+  min-inline-size: 4.5rem;
+
+  & > button.level-up {
+    max-inline-size: 100%;
+    height: auto;
+    min-block-size: 24px;
+    padding: 2px 4px;
+    line-height: 1.25;
+    white-space: normal;
+  }
+}
+
 .pf1.sheet.item-action[data-pf1-ru-action-layout] .tab.action[data-tab="action"]
   .damage:is([data-key="damage.parts"], [data-key="damage.critParts"], [data-key="damage.nonCritParts"])
   > .damage-parts > .damage-part[data-damage-part] {
