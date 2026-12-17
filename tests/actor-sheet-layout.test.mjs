@@ -7,6 +7,7 @@ const moduleId = "foundry-pf1-ru";
 const marker = "data-pf1-ru-layout";
 const characterTemplate = "systems/pf1/templates/actors/character-sheet.hbs";
 const npcTemplate = "systems/pf1/templates/actors/npc-sheet.hbs";
+const activationLabels = JSON.parse(readFileSync(new URL("../lang/system/pf1.json", import.meta.url))).PF1.Activation;
 
 class ActorSheetPFCharacter {
   template = characterTemplate;
@@ -44,29 +45,33 @@ function environment({ lang = "ru", system = "pf1", active = true, helper = fals
   const i18n = {
     lang,
     translations,
-    localize: (key) => ({
-      "PF1RU.LimitedUses.Unlimited": "Неограниченно",
-      "PF1RU.ChangeTargets.SkillGroup": "Группа навыков",
-      "PF1.Unlimited": "Unlimited",
-      "PF1.Infinite": "Infinite",
-      "PF1.Prepared": "Подготовлено",
-      "PF1.Level": "Уровень",
-      "PF1RU.Spell.Level": "Круг",
-      "PF1RU.Spell.Progression.High": "Высокая",
-      "PF1RU.Spell.Progression.Medium": "Средняя",
-      "PF1RU.Spell.Progression.Low": "Низкая",
-      "PF1RU.Features.Count": "Количество",
-      "PF1.Time.Period.round.Label": "Раунд(ов)",
-      "PF1.Time.Period.minute.Label": "Минут(а)",
-      "TYPES.Item.class": "Класс",
-      "PF1.Spellbook.Known": "Известно",
-      "PF1.SpellComponents.Type.material.Label": "Реагент",
-      "PF1.Save": "Сохранить",
-      "PF1.SavingThrow": "Испытание",
-      "PF1.DifficultyClass": "СЛ",
-      "PF1.Materials.Types.silver": "Серебро",
-      "PF1.Materials.Types.alchemicalSilver": "Алхимическое серебро"
-    }[key] ?? key)
+    localize: (key) => {
+      const [, type, form] = /^PF1\.Activation\.([^.]+)\.(Single|Plural)$/.exec(key) ?? [];
+      if (type) return activationLabels[type]?.[form] ?? key;
+      return ({
+        "PF1RU.LimitedUses.Unlimited": "Неограниченно",
+        "PF1RU.ChangeTargets.SkillGroup": "Группа навыков",
+        "PF1.Unlimited": "Unlimited",
+        "PF1.Infinite": "Infinite",
+        "PF1.Prepared": "Подготовлено",
+        "PF1.Level": "Уровень",
+        "PF1RU.Spell.Level": "Круг",
+        "PF1RU.Spell.Progression.High": "Высокая",
+        "PF1RU.Spell.Progression.Medium": "Средняя",
+        "PF1RU.Spell.Progression.Low": "Низкая",
+        "PF1RU.Features.Count": "Количество",
+        "PF1.Time.Period.round.Label": "Раунд(ов)",
+        "PF1.Time.Period.minute.Label": "Минут(а)",
+        "TYPES.Item.class": "Класс",
+        "PF1.Spellbook.Known": "Известно",
+        "PF1.SpellComponents.Type.material.Label": "Реагент",
+        "PF1.Save": "Сохранить",
+        "PF1.SavingThrow": "Испытание",
+        "PF1.DifficultyClass": "СЛ",
+        "PF1.Materials.Types.silver": "Серебро",
+        "PF1.Materials.Types.alchemicalSilver": "Алхимическое серебро"
+      }[key] ?? key);
+    }
   };
   const game = { system: { id: system }, i18n, modules: new Map([[moduleId, module]]) };
   if (helper) game.modules.set("koboldworks-pf1-little-helper", { active: true });
@@ -109,6 +114,7 @@ function environment({ lang = "ru", system = "pf1", active = true, helper = fals
     events, links, module, game, routes, observers,
     languageWrapper: wrappers.get("foundry.helpers.Localization.prototype.setLanguage"),
     formatWrapper: wrappers.get("foundry.helpers.Localization.prototype.format"),
+    actionLabelsWrapper: wrappers.get("pf1.components.ItemAction.prototype.getLabels"),
     actorDataWrapper: wrappers.get("pf1.applications.actor.ActorSheetPF.prototype.getData"),
     itemChatDataWrapper: wrappers.get("pf1.documents.item.ItemPF.prototype.getChatData"),
     targetsWrapper: wrappers.get("pf1.utils.internal.getBuffTargetDictionary"),
@@ -757,6 +763,61 @@ test("a late Little Helper duration preserves its icon, unrelated text and the E
   assert.deepEqual(tag.childNodes, [icon, value]);
   await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "en"; });
   assert.equal(value.data, "10 Минут(а)");
+});
+
+test("the main spellbook row displays Mending's casting time apart from its instantaneous duration", () => {
+  const env = environment();
+  const action = Object.freeze({
+    activation: Object.freeze({ type: "minute", cost: 10 }),
+    duration: Object.freeze({ units: "inst" })
+  });
+  const options = Object.freeze({ rollData: {} });
+  const original = Object.freeze({ activation: "10 Минут(а)", duration: "Мгновенная" });
+  // The PF1 spellbook template reads this field from the result of the item's getLabels call.
+  const renderSpellRow = ({ labels }) =>
+    `<li class="item flexrow" data-item-id="mending"><h4>Починка (Mending)</h4>
+      <div class="item-detail spell-activation"><span>${labels.activation}</span></div></li>`;
+  const renderLabels = () => env.actionLabelsWrapper.call(action, (passed) => {
+    assert.equal(passed, options);
+    return original;
+  }, options);
+  assert.equal(renderLabels(), original);
+
+  env.events.get("i18nInit")();
+  const labels = renderLabels();
+  const row = renderSpellRow({ labels });
+  assert.match(row, /data-item-id="mending"/);
+  assert.match(row, /class="item-detail spell-activation"><span>10 минут\(а\)<\/span>/);
+  assert.doesNotMatch(row, /Мгновенная/);
+  assert.equal(labels.duration, original.duration);
+  assert.equal(original.activation, "10 Минут(а)");
+  assert.equal(env.game.i18n.localize("PF1.Activation.minute.Single"), "Минута");
+  assert.equal(env.game.i18n.localize("PF1.Activation.minute.Plural"), "Минут(а)");
+  env.game.i18n.lang = "en";
+  assert.equal(renderLabels(), original);
+});
+
+test("only numbered minute, hour and round activation units change case in shared action labels", () => {
+  const env = environment();
+  env.events.get("i18nInit")();
+  for (const [type, cost, original, expected] of [
+    ["minute", 1, "1 Минута", "1 минута"],
+    ["hour", 1, "1 Час", "1 час"],
+    ["hour", 2, "2\u00a0Час(ов)", "2\u00a0час(ов)"],
+    ["round", 1, "Раунд", "Раунд"],
+    ["round", 2, "2 Раунд(ов)", "2 раунд(ов)"],
+    ["standard", 1, "Стандартное действие", "Стандартное действие"],
+    ["action", 2, "2 Действия", "2 Действия"],
+    ["special", 10, "Особое", "Особое"],
+    ["minute", 10, "10 минут(а)", "10 минут(а)"],
+    ["minute", 10, "10 Минут(а) или больше", "10 Минут(а) или больше"]
+  ]) {
+    const labels = Object.freeze({ activation: original, duration: "2 раунд(ов)" });
+    const result = env.actionLabelsWrapper.call({ activation: { type, cost } }, () => labels);
+    assert.equal(result.activation, expected, type);
+    assert.equal(result.duration, labels.duration);
+    if (original === expected) assert.equal(result, labels);
+  }
 });
 
 test("numeric item duration tags change case while earlier descriptive properties and special durations remain intact", async () => {

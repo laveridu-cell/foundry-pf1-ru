@@ -20,6 +20,7 @@ const SPELL_PROGRESSION = {
 };
 const DURATION_FORMATS = new Set(["PF1.Time.Format", "PF1.EnrichedText.Condition.Duration"]);
 const NUMERIC_PERIODS = new Set(["turn", "round", "second", "minute", "hour", "day", "month", "year"]);
+const TIMED_ACTIVATIONS = new Set(["round", "minute", "hour"]);
 const CSS_PATH = `modules/${MODULE_ID}/styles/actor-sheet-ru.css`;
 const SPELL_LIST = '.tab.spellbook > .spellbooks-body > .spellbook-group > .item-groups-list > .item-list[data-type="spell"]';
 const SPELL_NAMES = `${SPELL_LIST} > li.item[data-item-id] > .item-name > h4`;
@@ -55,18 +56,18 @@ function isFullActorSheet(sheet, classes) {
   );
 }
 
-function lowerDurationUnit(unit) {
+function lowerTimeUnit(unit) {
   return unit.replace(/^\p{Lu}/u, (initial) => initial.toLowerCase());
 }
 
-function numericDuration(text) {
+function numericTime(text) {
   if (typeof text !== "string") return;
   return /^(\s*[+-]?\d+(?:[.,]\d+)?(?:e[+-]?\d+)?\s+)(\p{L}\S*)(\s*)$/iu.exec(text);
 }
 
-function durationLabel(text, unit) {
-  const parsed = numericDuration(text);
-  const lower = lowerDurationUnit(unit);
+function numericTimeLabel(text, unit) {
+  const parsed = numericTime(text);
+  const lower = lowerTimeUnit(unit);
   if (parsed && [unit, lower].includes(parsed[2])) return parsed[1] + lower + parsed[3];
 }
 
@@ -136,9 +137,9 @@ export function installActorSheetLayout({
       for (const tag of root.querySelectorAll(`${SPELL_SUMMARY} > .tag-list > ${HELPER_DURATION}`)) {
         // Little Helper can append this calculated tag after the PF1 summary has rendered.
         const node = tag.lastChild;
-        const parts = node?.nodeType === 3 && numericDuration(node.data);
+        const parts = node?.nodeType === 3 && numericTime(node.data);
         if (parts && durationUnits.has(parts[2])) {
-          replaceText(node, parts[1] + lowerDurationUnit(parts[2]) + parts[3]);
+          replaceText(node, parts[1] + lowerTimeUnit(parts[2]) + parts[3]);
         }
       }
       for (const label of root.querySelectorAll(`${SPELL_LIST} > .spellbook-header .lil-spell-details > ${HELPER_KNOWN}`)) {
@@ -369,10 +370,26 @@ export function installActorSheetLayout({
   wrapper.register(MODULE_ID, "foundry.helpers.Localization.prototype.format", function (wrapped, ...args) {
     const [key, data] = args;
     if (this === game.i18n && isRussian() && DURATION_FORMATS.has(key) && typeof data?.unit === "string") {
-      const unit = lowerDurationUnit(data.unit);
+      const unit = lowerTimeUnit(data.unit);
       if (unit !== data.unit) args[1] = { ...data, unit };
     }
     return wrapped(...args);
+  }, "WRAPPER");
+
+  // The spellbook, item headers and chat use the activation label composed by PF1.
+  wrapper.register(MODULE_ID, "pf1.components.ItemAction.prototype.getLabels", function (wrapped, ...args) {
+    const labels = wrapped(...args);
+    if (!isRussian()) return labels;
+
+    const { type, cost } = this.activation ?? {};
+    if (!TIMED_ACTIVATIONS.has(type)) return labels;
+
+    const form = cost > 1 ? "Plural" : "Single";
+    const unit = game.i18n.localize(`PF1.Activation.${type}.${form}`);
+    const activation = numericTimeLabel(labels.activation, unit);
+    if (activation === undefined || activation === labels.activation) return labels;
+
+    return { ...labels, activation };
   }, "WRAPPER");
 
   // ItemPF builds the numeric duration tag by joining the value and unit directly.
@@ -384,9 +401,9 @@ export function installActorSheetLayout({
     const action = rollData?.action ?? (actionId ? this.actions.get(actionId) : this.defaultAction);
     const unit = periodLabel(action);
     if (!unit) return data;
-    const index = data.properties.findLastIndex((property) => durationLabel(property, unit) !== undefined);
+    const index = data.properties.findLastIndex((property) => numericTimeLabel(property, unit) !== undefined);
     if (index === -1) return data;
-    const label = durationLabel(data.properties[index], unit);
+    const label = numericTimeLabel(data.properties[index], unit);
     if (label === data.properties[index]) return data;
 
     const properties = [...data.properties];
@@ -436,8 +453,8 @@ export function installActorSheetLayout({
       if (unit && row.parentElement?.matches(SPELL_LIST)) {
         const tags = row.querySelectorAll(":scope > .item-summary > .item-properties > .tag:not(.duration)");
         const tag = [...tags].findLast((element) => element.childNodes.length === 1
-          && element.firstChild.nodeType === 3 && durationLabel(element.textContent, unit) !== undefined);
-        if (tag) tag.firstChild.data = durationLabel(tag.textContent, unit);
+          && element.firstChild.nodeType === 3 && numericTimeLabel(element.textContent, unit) !== undefined);
+        if (tag) tag.firstChild.data = numericTimeLabel(tag.textContent, unit);
       }
       return result;
     }, "WRAPPER");
