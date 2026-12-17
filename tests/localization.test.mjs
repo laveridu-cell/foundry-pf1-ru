@@ -54,6 +54,27 @@ test("override replaces an existing key, preserves the base and real format plac
   assert.deepEqual(applied, manifest.languages.map(({ path }) => path));
 });
 
+test("post-release catfolk and identify DC captions use their assigned layers and keep adjacent keys", async () => {
+  const env = environment();
+  const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
+  const overrides = JSON.parse(await readFile(new URL("lang/overrides/phenomen.json", root)));
+  Object.assign(env.game.i18n.translations.PF1, {
+    IdentifyDC: "Определить КБ", IdentifyCurseDC: "Identify Curse DC",
+    WeaponSubtypeLight: "Light", WeaponSubtypeOneHanded: "One-handed", WeaponSubtypeTwoHanded: "Two-handed"
+  });
+  await applyTranslations(env);
+  const { PF1 } = env.game.i18n.translations;
+  assert.equal(PF1.CreatureSubTypes.catfolk, "Котолюд");
+  assert.equal(PF1.Language.catfolk, "Котолюдский");
+  assert.equal(PF1.IdentifyDC, "СЛ опознания");
+  assert.equal(overrides.PF1.IdentifyDC, PF1.IdentifyDC);
+  assert.equal(system.PF1.IdentifyDC, undefined);
+  assert.equal(PF1.IdentifyCurseDC, "Identify Curse DC");
+  assert.deepEqual([PF1.WeaponSubtypeLight, PF1.WeaponSubtypeOneHanded, PF1.WeaponSubtypeTwoHanded],
+    ["Light", "One-handed", "Two-handed"]);
+  assert.equal(PF1.WeaponHoldTypeOneHanded, "Одной рукой");
+});
+
 test("Save means saving form changes while SavingThrow keeps the base terminology", async () => {
   const env = environment();
   Object.assign(env.game.i18n.translations.PF1, {

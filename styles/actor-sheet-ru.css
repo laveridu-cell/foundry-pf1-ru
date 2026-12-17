@@ -555,7 +555,7 @@
   )
 ) {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(72px, 24%, 112px);
+  grid-template-columns: minmax(0, 1fr) clamp(120px, 33%, 240px);
   align-items: center;
   gap: 4px 8px;
 
@@ -563,6 +563,13 @@
     min-inline-size: 0;
     white-space: normal;
     overflow-wrap: normal;
+
+    & > .lil-extra-icon {
+      position: static;
+      float: none;
+      display: inline-block;
+      margin-inline-start: 0.35em;
+    }
   }
 
   & > .form-fields {
@@ -572,5 +579,32 @@
   & > .form-fields > input[type="number"] {
     inline-size: 100%;
     min-inline-size: 0;
+  }
+}
+
+.pf1.sheet.item-action[data-pf1-ru-action-layout] .tab.action[data-tab="action"]
+  .damage:is([data-key="damage.parts"], [data-key="damage.critParts"], [data-key="damage.nonCritParts"])
+  > .damage-parts > .damage-part[data-damage-part] {
+  & > .damage-formula {
+    flex: 1 1 8rem;
+    min-inline-size: 0;
+  }
+
+  & > output.lil-resolved-formula {
+    flex: 0 1 auto;
+    min-inline-size: 0;
+    max-inline-size: 30%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  & > .damage-type-visual {
+    flex: 0 0 clamp(145px, 31%, 240px);
+    height: auto;
+    min-block-size: var(--form-field-height);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 3px;
+    white-space: normal;
   }
 }

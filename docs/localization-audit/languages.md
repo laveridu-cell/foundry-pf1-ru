@@ -23,7 +23,7 @@
 | `PF1.Language.aquan` | `aquan` | Aquan | Aquan | **Акван** | [Книга][core-ru], [Family: мерфолки][merfolk] | Прямое | — |
 | `PF1.Language.auran` | `auran` | Auran | Auran | **Ауран** | [Книга][core-ru], [Family: стриксы][strix] | Прямое | — |
 | `PF1.Language.boggard` | `boggard` | Boggard | Boggard | **Боггардский** | [Family: боггард][boggard], [гриппли][grippli] | Прямое | — |
-| `PF1.Language.catfolk` | `catfolk` | Catfolk | Catfolk | **Кошколюдский** | [Family: кошколюды][catfolk] | Прямое | В источнике форма «на кошколюдском». |
+| `PF1.Language.catfolk` | `catfolk` | Catfolk | Catfolk | **Котолюдский** | Решение пользователя №68, производное от «Котолюд» | Утверждено | В [Pathfinder Family][catfolk] встречается прежде использованная форма «на кошколюдском». [Уточнение №68](post-release-0115.md#терминология). |
 | `PF1.Language.celestial` | `celestial` | Celestial | Celestial | **Небесный** | [Книга][core-ru], [Family: Аразни][arazni] | Прямое | — |
 | `PF1.Language.common` | `common` | Common | Common | **Всеобщий** | [Глоссарий][glossary], [Книга][core-ru] | Ранее утверждено | «Общий» встречается у [гриппли][grippli]. Утверждённая подпись — «Всеобщий». |
 | `PF1.Language.dark` | `dark` | Dark Folk | Dark Folk | **Язык тёмного народа** | [Family: тёмный сталкер][darkstalker] | Прямое | Орфография с «ё». Отдельный сеттинговый язык, в отличие от `undercommon`. |

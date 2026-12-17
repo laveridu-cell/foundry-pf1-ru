@@ -667,7 +667,96 @@ test("one common grid sizes the five exact equipment rows", () => {
   const grid = css.slice(css.lastIndexOf('.pf1.sheet.item[data-pf1-ru-item-layout] .tab.details'));
   assert.deepEqual([...grid.matchAll(/\[name="([^"]+)"\]/g)].map((match) => match[1]),
     ["system.armor.value", "system.armor.enh", "system.armor.dex", "system.armor.acp", "system.spellFailure"]);
-  assert.match(grid, /display: grid;\s+grid-template-columns: minmax\(0, 1fr\) clamp\(72px, 24%, 112px\)/);
+  assert.match(grid, /display: grid;\s+grid-template-columns: minmax\(0, 1fr\) clamp\(120px, 33%, 240px\)/);
+  assert.match(grid, /overflow-wrap: normal/);
+  assert.match(grid, /label\s*\{[^}]*\.lil-extra-icon\s*\{\s*position: static/);
+});
+
+test("the three damage rows use one layout only on the stock Russian action sheet", async () => {
+  const env = environment();
+  const element = root(false);
+  element.matches = (selector) => selector === ".pf1.sheet.item-action";
+  element.querySelector = () => null;
+  const actionMarker = "data-pf1-ru-action-layout";
+  const sheet = new ItemActionSheet();
+  const renderAction = env.events.get("renderItemActionSheet");
+  env.events.get("i18nInit")();
+  renderAction(new (class extends ItemActionSheet {})(), [element]);
+  assert.equal(element.hasAttribute(actionMarker), false);
+  renderAction(sheet, [element]);
+  assert.equal(element.hasAttribute(actionMarker), true);
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "en"; });
+  assert.equal(element.hasAttribute(actionMarker), false);
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "ru"; });
+  assert.equal(element.hasAttribute(actionMarker), true);
+  env.events.get("closeItemActionSheet")(sheet);
+  assert.equal(element.hasAttribute(actionMarker), false);
+  assert.equal(env.links.size, 0);
+
+  const css = readFileSync(new URL("../styles/actor-sheet-ru.css", import.meta.url), "utf8");
+  const rule = css.slice(css.indexOf(`.pf1.sheet.item-action[${actionMarker}]`));
+  assert.deepEqual([...rule.matchAll(/\[data-key="([^"]+)"\]/g)].map((match) => match[1]),
+    ["damage.parts", "damage.critParts", "damage.nonCritParts"]);
+  assert.match(rule, /\.damage-part\[data-damage-part\]/);
+  assert.match(rule, /output\.lil-resolved-formula[^}]*white-space: normal/);
+  assert.match(rule, /\.damage-type-visual[^}]*clamp\(145px, 31%, 240px\)/);
+});
+
+test("the expanded spellbook lowers only the calculated property, including after a rerender", async () => {
+  const env = environment();
+  env.events.get("i18nInit")();
+  const makeTag = (data) => {
+    const node = { data, nodeType: 3 };
+    return { childNodes: [node], firstChild: node, get textContent() { return node.data; } };
+  };
+  const earlierProperty = makeTag("10 Минут(а)");
+  const original = makeTag("10\u00a0Минут(а)");
+  const formatted = makeTag("10 минут(а)");
+  const action = { duration: { value: "2 * @cl", units: "minute" } };
+  const item = { type: "spell", defaultAction: action };
+  const sheet = { actor: { items: new Map([["spell", item]]) } };
+  const row = {
+    dataset: { itemId: "spell" },
+    parentElement: { matches: (selector) => selector.includes(".tab.spellbook") },
+    querySelector: () => null,
+    querySelectorAll: (selector) => {
+      assert.match(selector, /\.item-summary > \.item-properties > \.tag:not\(\.duration\)$/);
+      return [earlierProperty, original];
+    }
+  };
+  const open = (options) => env.summaryWrapper.call(sheet, async () => {}, row, options);
+  await open();
+  assert.equal(original.textContent, "10\u00a0минут(а)");
+  assert.equal(earlierProperty.textContent, "10 Минут(а)");
+  row.querySelectorAll = () => [earlierProperty, formatted];
+  await open();
+  assert.equal(earlierProperty.textContent, "10 Минут(а)");
+  await open({ rollData: { action: { duration: { units: "spec" } } } });
+  row.parentElement.matches = () => false;
+  row.querySelectorAll = () => [earlierProperty];
+  await open();
+  assert.equal(earlierProperty.textContent, "10 Минут(а)");
+  assert.equal(action.duration.value, "2 * @cl");
+});
+
+test("a late Little Helper duration preserves its icon, unrelated text and the English client", async () => {
+  const env = environment({ helper: true });
+  const element = root();
+  const icon = { nodeType: 1 };
+  const value = { nodeType: 3, data: "10 Минут(а)" };
+  const tag = { childNodes: [icon, value], lastChild: value };
+  const text = { lastChild: { nodeType: 3, data: "10 Минут(а), по решению ведущего" } };
+  let inserted = [];
+  element.querySelectorAll = (selector) => selector.endsWith(".tag-list > .tag.duration.scaling") ? inserted : [];
+  env.events.get("i18nInit")();
+  render(env, new ActorSheetPFCharacter(), element);
+  inserted = [tag, text];
+  for (const observer of env.observers) observer([{ target: { closest: () => true } }]);
+  assert.equal(value.data, "10 минут(а)");
+  assert.equal(text.lastChild.data, "10 Минут(а), по решению ведущего");
+  assert.deepEqual(tag.childNodes, [icon, value]);
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "en"; });
+  assert.equal(value.data, "10 Минут(а)");
 });
 
 test("numeric item duration tags change case while earlier descriptive properties and special durations remain intact", async () => {
