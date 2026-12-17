@@ -1,6 +1,7 @@
 {
   "PF1": {
     "ArmorClass": "Класс брони",
+    "IdentifyDC": "СЛ опознания",
     "Save": "Сохранить",
     "SkillRankPlural": "Пункты навыков",
     "BGSkillRanks": "Пункты фоновых навыков",

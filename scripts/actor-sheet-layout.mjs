@@ -2,6 +2,7 @@ import { MODULE_ID } from "./localization.mjs";
 
 const ACTOR_MARKER = "data-pf1-ru-layout";
 const ITEM_MARKER = "data-pf1-ru-item-layout";
+const ACTION_MARKER = "data-pf1-ru-action-layout";
 const SENSES_MARKER = "data-pf1-ru-senses-layout";
 const ACTOR_WINDOW = ".pf1.sheet.actor";
 const ITEM_WINDOW = ".pf1.sheet.item";
@@ -19,9 +20,11 @@ const SPELL_PROGRESSION = {
 };
 const DURATION_FORMATS = new Set(["PF1.Time.Format", "PF1.EnrichedText.Condition.Duration"]);
 const NUMERIC_PERIODS = new Set(["turn", "round", "second", "minute", "hour", "day", "month", "year"]);
+const TIMED_ACTIVATIONS = new Set(["round", "minute", "hour"]);
 const CSS_PATH = `modules/${MODULE_ID}/styles/actor-sheet-ru.css`;
 const SPELL_LIST = '.tab.spellbook > .spellbooks-body > .spellbook-group > .item-groups-list > .item-list[data-type="spell"]';
 const SPELL_NAMES = `${SPELL_LIST} > li.item[data-item-id] > .item-name > h4`;
+const SPELL_SUMMARY = `${SPELL_LIST} > li.item[data-item-id] > .item-summary`;
 const CANTRIP_COUNTERS = `${SPELL_LIST} > li.spellbook-header[data-level="0"] > .spell-uses`
   + ' :is(.spell-input-readonly, span.spell-slots, span.spell-max)';
 const SPELL_AVAILABILITY = new Set([
@@ -31,6 +34,7 @@ const TOOLTIP_SELECTOR = "[title], [data-tooltip], [data-tooltip-extended]";
 const HELPER_TIP = ".lil-tooltip";
 const HELPER_KNOWN = "label.lil-spells-known";
 const HELPER_FEAT_COUNT = "label.lil-feats-possessed";
+const HELPER_DURATION = ".tag.duration.scaling";
 const FEATURE_LIST = ".tab.features > .feats-body > .item-groups-list > .item-list";
 const SPELL_CLASS_LABEL = '.tab.details[data-tab="details"] .data-selector >'
   + ' .entry-selector[data-for="system.learnedAt.class"] + label';
@@ -52,8 +56,19 @@ function isFullActorSheet(sheet, classes) {
   );
 }
 
-function lowerDurationUnit(unit) {
+function lowerTimeUnit(unit) {
   return unit.replace(/^\p{Lu}/u, (initial) => initial.toLowerCase());
+}
+
+function numericTime(text) {
+  if (typeof text !== "string") return;
+  return /^(\s*[+-]?\d+(?:[.,]\d+)?(?:e[+-]?\d+)?\s+)(\p{L}\S*)(\s*)$/iu.exec(text);
+}
+
+function numericTimeLabel(text, unit) {
+  const parsed = numericTime(text);
+  const lower = lowerTimeUnit(unit);
+  if (parsed && [unit, lower].includes(parsed[2])) return parsed[1] + lower + parsed[3];
 }
 
 export function installActorSheetLayout({
@@ -71,6 +86,10 @@ export function installActorSheetLayout({
   let localeReady = false;
   let stylesheet;
   const isRussian = () => localeReady && isActive() && game.i18n.lang === "ru";
+  const periodLabel = (action) => {
+    const period = action?.duration?.units;
+    if (NUMERIC_PERIODS.has(period)) return game.i18n.localize(`PF1.Time.Period.${period}.Label`);
+  };
 
   function syncSpellTitles(root, enabled, withHelper) {
     for (const heading of root.querySelectorAll(SPELL_NAMES)) {
@@ -102,15 +121,27 @@ export function installActorSheetLayout({
 
   function watchHelperLabels(root) {
     const edits = new Map();
-    const replacePrefix = (node, prefix, key) => {
-      if (node?.nodeType !== 3 || !node.data.startsWith(prefix)) return;
-      const rendered = game.i18n.localize(key) + node.data.slice(prefix.length);
+    const durationUnits = new Set([...NUMERIC_PERIODS].map((period) =>
+      game.i18n.localize(`PF1.Time.Period.${period}.Label`)));
+    const replaceText = (node, rendered) => {
       if (node.data === rendered) return;
       edits.set(node, { original: node.data, rendered });
       node.data = rendered;
     };
+    const replacePrefix = (node, prefix, key) => {
+      if (node?.nodeType !== 3 || !node.data.startsWith(prefix)) return;
+      replaceText(node, game.i18n.localize(key) + node.data.slice(prefix.length));
+    };
     const sync = () => {
       syncSpellTitles(root, true, true);
+      for (const tag of root.querySelectorAll(`${SPELL_SUMMARY} > .tag-list > ${HELPER_DURATION}`)) {
+        // Little Helper can append this calculated tag after the PF1 summary has rendered.
+        const node = tag.lastChild;
+        const parts = node?.nodeType === 3 && numericTime(node.data);
+        if (parts && durationUnits.has(parts[2])) {
+          replaceText(node, parts[1] + lowerTimeUnit(parts[2]) + parts[3]);
+        }
+      }
       for (const label of root.querySelectorAll(`${SPELL_LIST} > .spellbook-header .lil-spell-details > ${HELPER_KNOWN}`)) {
         if (/^Known:\s*\d+$/.test(label.firstChild?.data ?? "")) {
           replacePrefix(label.firstChild, "Known", "PF1.Spellbook.Known");
@@ -137,7 +168,7 @@ export function installActorSheetLayout({
         if (prefix?.data === "DC ") replacePrefix(prefix, "DC", "PF1.DifficultyClass");
       }
     };
-    const helperNodes = `${HELPER_TIP}, ${HELPER_KNOWN}, ${HELPER_FEAT_COUNT}`;
+    const helperNodes = `${HELPER_TIP}, ${HELPER_KNOWN}, ${HELPER_FEAT_COUNT}, ${HELPER_DURATION}`;
     const observer = new document.defaultView.MutationObserver((records) => {
       if (isRussian() && records.some(({ target, addedNodes, removedNodes }) => target.closest?.(helperNodes)
         || [...addedNodes, ...removedNodes].some((node) => node.matches?.(helperNodes) || node.querySelector?.(helperNodes)))) {
@@ -291,6 +322,7 @@ export function installActorSheetLayout({
   hooks.on("renderItemActionSheet", (sheet, html) => {
     const root = sheet.constructor === getActionSheet() && sheet.template === ACTION_TEMPLATE ?
       sheetRoot(sheet, html, ACTION_WINDOW) : undefined;
+    trackRoot(sheet, root, ACTION_MARKER);
     trackUsage(sheet, root, "uses.self.per");
     refresh();
   });
@@ -338,10 +370,26 @@ export function installActorSheetLayout({
   wrapper.register(MODULE_ID, "foundry.helpers.Localization.prototype.format", function (wrapped, ...args) {
     const [key, data] = args;
     if (this === game.i18n && isRussian() && DURATION_FORMATS.has(key) && typeof data?.unit === "string") {
-      const unit = lowerDurationUnit(data.unit);
+      const unit = lowerTimeUnit(data.unit);
       if (unit !== data.unit) args[1] = { ...data, unit };
     }
     return wrapped(...args);
+  }, "WRAPPER");
+
+  // The spellbook, item headers and chat use the activation label composed by PF1.
+  wrapper.register(MODULE_ID, "pf1.components.ItemAction.prototype.getLabels", function (wrapped, ...args) {
+    const labels = wrapped(...args);
+    if (!isRussian()) return labels;
+
+    const { type, cost } = this.activation ?? {};
+    if (!TIMED_ACTIVATIONS.has(type)) return labels;
+
+    const form = cost > 1 ? "Plural" : "Single";
+    const unit = game.i18n.localize(`PF1.Activation.${type}.${form}`);
+    const activation = numericTimeLabel(labels.activation, unit);
+    if (activation === undefined || activation === labels.activation) return labels;
+
+    return { ...labels, activation };
   }, "WRAPPER");
 
   // ItemPF builds the numeric duration tag by joining the value and unit directly.
@@ -351,17 +399,15 @@ export function installActorSheetLayout({
 
     const { actionId, rollData } = args[0] ?? {};
     const action = rollData?.action ?? (actionId ? this.actions.get(actionId) : this.defaultAction);
-    const period = action?.duration?.units;
-    if (!NUMERIC_PERIODS.has(period)) return data;
-
-    const unit = game.i18n.localize(`PF1.Time.Period.${period}.Label`);
-    const suffix = ` ${unit}`;
-    const index = data.properties.findLastIndex((property) => typeof property === "string" && property.endsWith(suffix)
-      && /^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(property.slice(0, -suffix.length)));
+    const unit = periodLabel(action);
+    if (!unit) return data;
+    const index = data.properties.findLastIndex((property) => numericTimeLabel(property, unit) !== undefined);
     if (index === -1) return data;
+    const label = numericTimeLabel(data.properties[index], unit);
+    if (label === data.properties[index]) return data;
 
     const properties = [...data.properties];
-    properties[index] = properties[index].slice(0, -unit.length) + lowerDurationUnit(unit);
+    properties[index] = label;
     return { ...data, properties };
   }, "WRAPPER");
 
@@ -395,9 +441,20 @@ export function installActorSheetLayout({
   wrapper.register(MODULE_ID, "pf1.applications.actor.ActorSheetPF.prototype.openItemSummary",
     async function (wrapped, row, ...args) {
       const result = await wrapped(row, ...args);
-      if (isRussian() && this.actor.items.get(row.dataset.itemId)?.type === "spell") {
-        const header = row.querySelector(":scope > .item-summary > .description.identified > .spell-description");
-        if (header) localizeSpellHeader(header);
+      if (!isRussian()) return result;
+
+      const item = this.actor.items.get(row.dataset.itemId);
+      if (item?.type !== "spell") return result;
+
+      const header = row.querySelector(":scope > .item-summary > .description.identified > .spell-description");
+      if (header) localizeSpellHeader(header);
+
+      const unit = periodLabel(args[0]?.rollData?.action ?? item.defaultAction);
+      if (unit && row.parentElement?.matches(SPELL_LIST)) {
+        const tags = row.querySelectorAll(":scope > .item-summary > .item-properties > .tag:not(.duration)");
+        const tag = [...tags].findLast((element) => element.childNodes.length === 1
+          && element.firstChild.nodeType === 3 && numericTimeLabel(element.textContent, unit) !== undefined);
+        if (tag) tag.firstChild.data = numericTimeLabel(tag.textContent, unit);
       }
       return result;
     }, "WRAPPER");
