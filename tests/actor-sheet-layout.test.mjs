@@ -60,6 +60,8 @@ function environment({ lang = "ru", system = "pf1", active = true, helper = fals
         "PF1RU.Spell.Progression.Medium": "Средняя",
         "PF1RU.Spell.Progression.Low": "Низкая",
         "PF1RU.Features.Count": "Количество",
+        "PF1RU.DictionaryFlags.Value": "Значение",
+        "PF1RU.LittleHelper.NoItemOptions": "Для предметов этого типа нет доступных настроек",
         "PF1.Time.Period.round.Label": "Раунд(ов)",
         "PF1.Time.Period.minute.Label": "Минут(а)",
         "TYPES.Item.class": "Класс",
@@ -256,6 +258,81 @@ function itemWindow({ action = false, notes = !action } = {}) {
   }[selector] ?? null);
   return { win, period, maximum, duration };
 }
+
+test("the dictionary heading and the Little Helper empty-options hint localize only on stock item sheets", async () => {
+  const env = environment({ helper: true });
+  const { win } = itemWindow({ notes: false });
+  const heading = { textContent: "Стоимость" };
+  const note = { textContent: "No options available for item of this type.", childElementCount: 0 };
+  const otherHint = { textContent: "Hide attack rolls", childElementCount: 0 };
+  const nestedHint = { textContent: note.textContent, childElementCount: 1 };
+  const originalQuery = win.querySelector;
+  win.querySelector = (selector) => ({
+    '.tab.advanced[data-tab="advanced"]': {},
+    '.tab.advanced[data-tab="advanced"] .dictionary-flags + table > thead > tr > th:nth-child(2)': heading
+  }[selector] ?? originalQuery(selector));
+  let helperHints = [];
+  win.querySelectorAll = (selector) => selector ===
+    '.tab.advanced[data-tab="advanced"] > .lil-advanced-options > .flexrow > p.hint' ? helperHints : [];
+  env.events.get("i18nInit")();
+  const renderItem = (sheet) => env.events.get("renderItemSheet")(sheet, [win]);
+  const item = new ItemSheetPF_Container();
+  renderItem(item);
+  assert.equal(heading.textContent, "Значение");
+  assert.equal(win.hasAttribute("data-pf1-ru-item-layout"), true);
+  helperHints = [note, otherHint, nestedHint];
+  await Promise.resolve();
+  assert.equal(note.textContent, "Для предметов этого типа нет доступных настроек");
+  assert.equal(otherHint.textContent, "Hide attack rolls");
+  assert.equal(nestedHint.textContent, "No options available for item of this type.");
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "en"; });
+  assert.equal(heading.textContent, "Стоимость");
+  assert.equal(note.textContent, "No options available for item of this type.");
+  env.events.get("closeItemSheet")(item);
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "ru"; });
+  renderItem(new (class extends ItemSheetPF {})());
+  assert.equal(heading.textContent, "Стоимость");
+  env.game.modules.get("koboldworks-pf1-little-helper").active = false;
+  renderItem(item);
+  await Promise.resolve();
+  assert.equal(heading.textContent, "Значение");
+  assert.equal(note.textContent, "No options available for item of this type.");
+});
+
+test("dictionary flag selector changes only a render heading and retains all entries and technical fields", async () => {
+  const env = environment();
+  env.events.get("i18nInit")();
+  const entries = Object.freeze([Object.freeze(["Value", "Стоимость"])]);
+  const data = Object.freeze({ fields: Object.freeze(["PF1.Name", "PF1.Value", "Extra"]), entries, isBoolean: false });
+  const selector = { attribute: "system.flags.dictionary", isFlag: true, isBoolean: false, document: { type: "equipment" } };
+  const context = (owner, part = "form") => env.entryWrapper.call(owner, async () => data, part);
+  const rendered = await context(selector);
+  assert.deepEqual(rendered.fields, ["PF1.Name", "PF1RU.DictionaryFlags.Value", "Extra"]);
+  assert.equal(rendered.entries, entries);
+  assert.deepEqual(data.fields, ["PF1.Name", "PF1.Value", "Extra"]);
+  assert.equal(await context({ ...selector, isFlag: false }), data);
+  assert.equal(await context({ ...selector, isBoolean: true }), data);
+  assert.equal(await context({ ...selector, attribute: "system.flags.boolean" }), data);
+  assert.equal(await context(selector, "footer"), data);
+  env.game.i18n.lang = "en";
+  assert.equal(await context(selector), data);
+});
+
+test("unidentified items keep the original chat data and visibility flags", async () => {
+  const env = environment({ helper: true });
+  env.events.get("i18nInit")();
+  const item = Object.freeze({ type: "weapon", defaultAction: { duration: { units: "round" } } });
+  const data = Object.freeze({
+    isIdentified: false, showIdentified: false, identifiedDescription: "Закрытое свойство",
+    unidentifiedDescription: "Видимое описание", properties: Object.freeze(["2 Раунд(ов)"])
+  });
+  assert.equal(await env.itemChatDataWrapper.call(item, async () => data), data);
+  let inspected = false;
+  const row = { dataset: { itemId: "unknown" }, querySelector() { inspected = true; } };
+  const actor = { items: new Map([["unknown", item]]) };
+  await env.summaryWrapper.call({ actor }, async (_row) => {}, row);
+  assert.equal(inspected, false);
+});
 
 test("item and action captions affect only limited-use fields and preserve selected values and the formula", async () => {
   const env = environment();

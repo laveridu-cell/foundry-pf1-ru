@@ -65,13 +65,13 @@
 | --- | --- |
 | Листы персонажей | Quick Skills, Base Class, Level Up. [Реализованы в №69](action-editor-sheet-labels.md#подписи-и-контексты) |
 | Редактор действия и карточки заклинаний | BAB Override, Extra Attacks, Iteratives, Per Attack, Enhancement Bonus Override, Inherit, On-critical Bonus Formula, Add On-critical Instance, Non-multiplying Bonus Formula, Add Non-multiplying Instance. Подписи CL, SL и ft в карточках, поправки к УЗ и кругу. [Реализованы в №69](action-editor-sheet-labels.md#подписи-и-контексты) |
-| Общие редакторы предметов | Enhancement, Resizing, Artifact, Timeworn, Proficient (Attack), Aura, Faint, Cursed, Identifier, Script Calls, Use, Post-Use, Equip, Change Quantity. Проверить Value в словарных метках и исходный ключ «Темновидение» |
-| Раскрываемые карточки инвентаря | Superficial Details, Identified Properties, Value, HP, Hardness, Critical, Qualities, ft, gp |
+| Общие редакторы предметов | Enhancement, Resizing, Artifact, Timeworn, Proficient (Attack), Aura, Faint, Cursed, Identifier, Script Calls, Use, Post-Use, Equip, Change Quantity и Value в словарных метках локализованы. Различие «Темновидение» и «Ночное зрение» подтверждено. [Решения №70](item-editor-common.md) |
+| Раскрываемые карточки инвентаря | Superficial Details, Identified Properties, Value, HP, Hardness, Critical, Qualities, ft и gp проверены и локализованы. [Решения №70](item-editor-common.md) |
 | Оружие и доспехи | Категории, типы, свойства, группы, боеприпасы и базовые типы экипировки. Проверить семиколоночную сетку флажков свойств после перевода |
 | Материалы и мировоззрение | Materials, Base Material, Material, Add-on, Alignment Traits. Справочник материалов, включая Steel, Mithral, Blight Quartz и Druchite |
-| Little Helper | Monster/NPC, Elemental, Racial, Dead, Regional и Common в селекторе языков. No options available for item of this type. Сверить единицы в дополнительной подписи длительности |
+| Little Helper | Monster/NPC, Elemental, Racial, Dead, Regional и Common в селекторе языков. Сверить единицы в дополнительной подписи длительности. Сообщение No options available for item of this type локализовано в №70. [Решение](item-editor-common.md#подписи-и-контексты) |
 | PF1 Automate Damage | Оба окна применения урона, настройки отдельных атак, наследование, обход защит, подсказки и кнопки. Проверить адаптацию трёх колонок выбора защит |
-| Атрибуция | No active effects found. В Little Helper найдены два совпадения. `LittleHelper.Warning.NoAEs` выводится на вкладке подробностей актёра, `LittleHelper.Details.NoActiveEffects` — на вкладке подробностей предмета. Нужен конкретный экран из наблюдения пользователя |
+| Активные эффекты | No active effects found. В №70 локализованы оба подтверждённых контекста Little Helper. `LittleHelper.Warning.NoAEs` выводится на вкладке подробностей актёра, `LittleHelper.Details.NoActiveEffects` — на вкладке подробностей предмета |
 
 [Сообщение на листе актёра][helper-actor-effects] · [Сообщение на листе предмета][helper-item-effects].
 

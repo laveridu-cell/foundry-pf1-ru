@@ -614,8 +614,12 @@ test("editorial terminology replaces old captions without revoking HP abbreviati
   const glossary = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
   const own = JSON.parse(await readFile(new URL("lang/overrides/phenomen.json", root)));
   const hp = glossary.terms.filter(({ en }) => en === "Hit Points");
-  assert.equal(hp.length, 1, "full name and abbreviation describe one concept");
-  assert.equal(hp[0].ru, "Пункты здоровья"); assert.equal(hp[0].abbreviationRu, "ПЗ");
+  assert.equal(hp.length, 2, "creature health and item durability have independent terms");
+  const health = hp.find(({ key }) => key === "PF1.HitPoints");
+  const durability = hp.find(({ ru }) => ru === "Пункты прочности");
+  assert.equal(health.ru, "Пункты здоровья");
+  assert.equal(health.abbreviationRu, "ПЗ");
+  assert.equal(durability.abbreviationRu, "ПП");
   const changed = glossary.terms.filter(({ key }) => ["Class.base", "Class.npc", "Class.racial", "CanMaximize", "MaximizedLimit"]
     .some((suffix) => key === `PF1.Application.Settings.Health.${suffix}`));
   assert.equal(changed.length, 5);
@@ -810,6 +814,92 @@ test("the two optional action editor layers load only for their own active modul
       }
     }
   }
+});
+
+test("item and inventory overlays preserve health, values, identification and the meaning of common keys", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const retained = {
+    "PF1.HPShort": "ПП",
+    "PF1.Value": "Стоимость",
+    "PF1.Critical": "Критический",
+    "PF1.Use": "Использовать",
+    "PF1.Proficient": "Владение",
+    "PF1.Broken": "Сломан"
+  };
+  for (const [key, value] of Object.entries(retained)) setPath(dictionary, key, value);
+  const concealed = { identified: false, description: { value: "Свойство, известное ведущему", unidentified: "Описание игрока" },
+    hp: { value: 2, base: 2 }, hardness: 6, flags: { dictionary: { Value: "Стоимость" } } };
+  const actor = { traits: { hp: { value: 17 } } };
+  const snapshot = structuredClone({ concealed, actor });
+  env.game.actors = new Map([["actor", actor]]);
+  env.game.items = new Map([["item", { system: concealed }]]);
+
+  await applyTranslations(env);
+  for (const [key, value] of Object.entries(retained)) assert.equal(atPath(dictionary, key), value, key);
+  const { PF1, LittleHelper, Koboldworks } = dictionary;
+  assert.equal(PF1.HitPoints, "Пункты здоровья");
+  assert.equal(PF1.ActiveFeedback.Deltas.Health, "{value} ПЗ");
+  assert.equal(PF1.Hardness, "Твёрдость");
+  assert.equal(PF1.UnidentifiedDescription, "Описание");
+  assert.equal(PF1.IdentifiedDescription, "Опознанные свойства");
+  assert.equal(PF1.Aura.Single, "Аура");
+  assert.deepEqual(PF1.Aura.Strength, {
+    faint: "Слабая", moderate: "Умеренная", strong: "Сильная", overwhelming: "Подавляющая"
+  });
+  assert.equal(dictionary.PF1RU.DictionaryFlags.Value, "Значение");
+  assert.deepEqual(PF1.Sense.darkvision, "Ночное зрение");
+  assert.deepEqual(PF1.ChangeFlags.SeeInDarkness, "Темновидение");
+  const format = (text, values) => text.replace(/\{([^}]+)\}/g, (_match, field) => values[field]);
+  assert.equal(format(LittleHelper.Info.HP, { current: 2, max: 2 }), "ПП: 2/2");
+  assert.equal(format(LittleHelper.Info.Hardness, { hardness: 6 }), "Твёрдость: 6");
+  assert.equal(format(LittleHelper.Info.Value, { gp: 13.25 }), "Стоимость: 13.25 зм.");
+  assert.equal(format(LittleHelper.Info.Currency, { gp: 2.5 }), "2.5 зм.");
+  assert.equal(format(LittleHelper.Info.Critical, { range: "19–20", mult: 2 }), "19–20/×2 Крит. удар");
+  assert.equal(Koboldworks.Missing.PF1.Qualities, "Свойства");
+  assert.equal(LittleHelper.Warning.NoAEs, "Нет активных эффектов");
+  assert.equal(LittleHelper.Details.NoActiveEffects, "Нет активных эффектов");
+  assert.deepEqual({ concealed: env.game.items.get("item").system, actor: env.game.actors.get("actor") }, snapshot);
+
+  env.game.modules.get("koboldworks-pf1-little-helper").active = false;
+  env.game.i18n.translations = { PF1: {} };
+  await applyTranslations(env);
+  assert.equal(env.game.i18n.translations.PF1RU.LittleHelper, undefined);
+  assert.equal(env.game.i18n.translations.LittleHelper, undefined);
+});
+
+test("script call headings localize while event ids, explanations and script data stay intact", async () => {
+  const events = [
+    ["use", "Use", "Использование"],
+    ["postUse", "PostUse", "После использования"],
+    ["equip", "Equip", "Экипировка"],
+    ["changeQuantity", "ChangeQuantity", "Изменение количества"],
+    ["changeLevel", "ChangeLevel", "Изменение уровня"],
+    ["implant", "Implant", "Имплантация"],
+    ["toggle", "Toggle", "Переключение"]
+  ];
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const registry = Object.freeze(events.map(([id, suffix]) => Object.freeze({
+    id, name: `PF1.ScriptCalls.${suffix}.Name`, info: `PF1.ScriptCalls.${suffix}.Info`
+  })));
+  const fixture = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  for (const { id, name, info } of registry) {
+    assert.ok(fixture.pf1.keys[name], name);
+    setPath(dictionary, info, `Example event: ${id}`);
+  }
+  const scripts = Object.freeze(registry.map(({ id }) => Object.freeze({ category: id, value: "return shared.value;" })));
+  env.game.items = new Map([["item", { scriptCalls: scripts }]]);
+  await applyTranslations(env);
+
+  assert.equal(dictionary.PF1.ScriptCalls.Name, "Вызовы скриптов");
+  for (const [id, , translation] of events) {
+    const { name, info } = registry.find((entry) => entry.id === id);
+    assert.equal(atPath(dictionary, name), translation, id);
+    assert.equal(atPath(dictionary, info), `Example event: ${id}`, id);
+  }
+  assert.equal(env.game.items.get("item").scriptCalls, scripts);
+  assert.deepEqual(scripts.map(({ category }) => category), events.map(([id]) => id));
 });
 
 test("action editor and actor captions use their assigned layers and preserve inherited values and adjacent keys", async () => {
@@ -1071,7 +1161,7 @@ test("damage and healing changes all 41 approved captions in their assigned laye
     assert.equal(policy.approved_terms[key], expected, key);
   }
   for (const key of ["PF1.Apply", "PF1.ApplyDamage", "PF1.ApplyHealing", "PF1.ApplyHalf", "PF1.None",
-    "PF1.DamRed", "PF1.DamVuln", "PF1.Hardness", "PF1.Nonlethal", "PF1.Bonus", "PF1.WeaponTypeSplash"]) {
+    "PF1.DamRed", "PF1.DamVuln", "PF1.Nonlethal", "PF1.Bonus", "PF1.WeaponTypeSplash"]) {
     assert.equal(atPath(system, key), undefined, key);
     assert.equal(atPath(overrides, key), undefined, key);
   }
@@ -1087,7 +1177,7 @@ test("damage and healing overlays base captions without changing formulas, types
   const preserved = {
     Apply: "Применить", ApplyDamage: "Применить урон", ApplyHealing: "Применить лечение",
     ApplyHalf: "Применить половину", None: "Нет", DamRed: "Снижение урона", DamVuln: "Уязвимость к урону",
-    Hardness: "Твердость", Nonlethal: "Нелетальный", Bonus: "Bonus",
+    Nonlethal: "Нелетальный", Bonus: "Bonus",
     WeaponTypeSplash: "Жидкостное"
   };
   Object.assign(dictionary.PF1, preserved);
