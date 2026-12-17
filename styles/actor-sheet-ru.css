@@ -623,3 +623,32 @@
     white-space: normal;
   }
 }
+
+/* Keep the full ammunition name, including the action's inherited caption. */
+.pf1.sheet.item[data-pf1-ru-item-layout] .tab.details[data-tab="details"]
+  .form-group:has(> .form-fields > select:is([name="system.ammo.type"], [name="system.extraType"])),
+.pf1.sheet.item-action[data-pf1-ru-action-layout] .tab.activation[data-tab="activation"]
+  .form-group:has(> .form-fields > select[name="ammo.type"]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+
+  & > label {
+    flex: 1 0 auto;
+  }
+
+  & > .form-fields {
+    flex: 2 1 var(--pf1-ru-ammo-width, 20em);
+    min-inline-size: 0;
+  }
+
+  & > .form-fields > select {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+}
+
+.pf1.sheet.item-action[data-pf1-ru-action-layout] .tab.activation[data-tab="activation"]
+  .form-group.ammo-type > .form-fields {
+  --pf1-ru-ammo-width: 27em;
+}

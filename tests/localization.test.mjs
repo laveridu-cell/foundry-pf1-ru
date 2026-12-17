@@ -73,7 +73,7 @@ test("post-release catfolk and identify DC captions use their assigned layers an
   assert.equal(overrides.PF1.IdentifyCurseDC, PF1.IdentifyCurseDC);
   assert.equal(system.PF1.IdentifyCurseDC, undefined);
   assert.deepEqual([PF1.WeaponSubtypeLight, PF1.WeaponSubtypeOneHanded, PF1.WeaponSubtypeTwoHanded],
-    ["Light", "One-handed", "Two-handed"]);
+    ["Одноручное", "Полуторное", "Двуручное"]);
   assert.equal(PF1.WeaponHoldTypeOneHanded, "Одной рукой");
 });
 
@@ -256,7 +256,7 @@ test("equipment slots are translated before PF1 caches them and keep slotless/bo
     .map(([key, value]) => [key.slice("PF1.EquipSlots.".length), value]));
   assert.equal(Object.keys(source).length, 16);
   env.game.i18n.translations.PF1.EquipSlots = { ...source, thirdParty: "Слот другого модуля" };
-  env.game.i18n.translations.PF1.Other = "Прочее из Phenomen";
+  env.game.i18n.translations.PF1.Other = "Другой";
   const dictionary = env.game.i18n.translations.PF1.EquipSlots;
   // PF1 11.11 module/config.mjs:1179. Slotless uses localization suffix none, not option value none.
   const config = {
@@ -302,7 +302,7 @@ test("equipment slots are translated before PF1 caches them and keep slotless/bo
     ["PF1.EquipSlots.body", "PF1.EquipSlots.clothing"].includes(key));
   assert.equal(clothingTerms.length, 2, "two meanings keep separate glossary entries");
   assert.deepEqual(clothingTerms.map(({ en, ru }) => [en, ru]), [["Body", "Одежда"], ["Clothing", "Одежда"]]);
-  assert.equal(cached.other.other, "Прочее из Phenomen");
+  assert.equal(cached.other.other, "Прочее");
   assert.equal(dictionary.thirdParty, "Слот другого модуля");
   const options = Object.entries(cached.wondrous).map(([value, label]) => ({ value, label }));
   for (const id of ["slotless", "body", "ring", "headband"]) {
@@ -925,7 +925,6 @@ test("action editor and actor captions use their assigned layers and preserve in
   const retained = {
     "PF1.ExtraAttacks.Advanced": "Iteratives + Custom",
     "PF1.Iterative": "Повторяющийся",
-    "PF1.AmmunitionPerAttack": "Ammunition Cost (Per Attack)",
     "PF1.LevelUp.Increase": "Level up {class}",
     "PF1.Subtypes.Item.class.prestige.Single": "Prestige Class",
     "LittleHelper.QuickSkills.ActorTitle": "Quick Skills for {name} [{id}]"
@@ -971,7 +970,6 @@ test("attack dialog overlays all twenty approved captions while preserving Pheno
     RollMode: "Режим бросков", Use: "Использовать",
     Iterative: "Повторяющийся", CasterLevel: "Уровень заклинателя", SavingThrow: "Испытание",
     AutomaticSpellSlots: "Ability Score Bonus Slots",
-    DefaultAmmo: "Default Ammunition", AmmoType: { arrow: "Arrow" },
     WeaponTypeSplash: "Жидкостное"
   };
   Object.assign(env.game.i18n.translations.PF1, structuredClone(preserved));
@@ -1907,8 +1905,6 @@ test("effect editor captions preserve shared labels and match the operator and p
     "PF1.Value": "Стоимость",
     "PF1.Unlimited": "Неограниченная",
     "PF1.Application.ChangeEditor.AddChange": "Add Change",
-    "PF1.Proficiency.Weapon.simple": "Simple Weapons",
-    "PF1.Proficiency.Armor.light": "Light Armor",
     "PF1.Time.Format": "{value} {unit}"
   };
   for (const [key, label] of Object.entries(preserved)) setPath(dictionary, key, label);
@@ -2582,4 +2578,108 @@ test("action and item editors use the approved shared captions without relabelin
     SpellSlotCost: "Количество расходуемых ячеек", SpellPointsCost: "Стоимость в пунктах заклинаний",
     QuickCombatHint: "Existing hint"
   })) assert.equal(pf1[key], value, key);
+});
+
+test("weapon categories, attack types and hold modes keep independent PF1 identifiers", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  Object.assign(dictionary.PF1, {
+    WeaponSubtypeRanged: "Дистанционное", WeaponTypeSplash: "Жидкостное", Other: "Другой",
+    Type: "Тип", Category: "Категория", Subtypes: { Item: { weapon: { custom: { Single: "Homebrew" } } } }
+  });
+  await applyTranslations(env);
+  const { PF1 } = dictionary;
+  const categories = PF1.Subtypes.Item.weapon;
+  assert.deepEqual(Object.fromEntries(Object.entries(categories).map(([id, value]) => [id, value.Single])), {
+    simple: "Простое", martial: "Особое", exotic: "Экзотическое", firearm: "Огнестрельное",
+    siege: "Осадное", heavy: "Тяжёлое", misc: "Разное", custom: "Homebrew"
+  });
+  // PF1 11.11 config.weaponTypes, including the two entries outside WeaponSubtype*.
+  const types = {
+    light: PF1.WeaponSubtypeLight, "1h": PF1.WeaponSubtypeOneHanded, "2h": PF1.WeaponSubtypeTwoHanded,
+    ranged: PF1.WeaponSubtypeRanged, assault: PF1.WeaponSubtypeAssault, direct: PF1.WeaponSubtypeDirect,
+    indirect: PF1.WeaponSubtypeIndirect, splash: PF1.WeaponTypeSplash, other: PF1.Other
+  };
+  assert.deepEqual(types, {
+    light: "Одноручное", "1h": "Полуторное", "2h": "Двуручное", ranged: "Дистанционное",
+    assault: "Штурмовое", direct: "Прямой наводки", indirect: "Навесного огня",
+    splash: "Жидкостное", other: "Прочее"
+  });
+  assert.equal(PF1.Splash, "Урон брызгами");
+  assert.deepEqual([PF1.WeaponHoldTypeOneHanded, PF1.WeaponHoldTypeTwoHanded, PF1.WeaponHoldTypeOffhand],
+    ["Одной рукой", "Двумя руками", "Неведущей рукой"]);
+  assert.deepEqual([PF1.WeaponType, PF1.WeaponSubtype, PF1.EquipmentType, PF1.EquipmentSubtype, PF1.Subtype],
+    ["Категория оружия", "Тип оружия", "Тип экипировки", "Категория экипировки", "Подтип"]);
+});
+
+test("armor and shield choices match the proficiency labels and preserve custom grants", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  dictionary.PF1.Proficiency = { Weapon: { custom: "Player weapon" }, Armor: { custom: "Player armor" } };
+  await applyTranslations(env);
+  const { Subtypes, Proficiency } = dictionary.PF1;
+  const { armor, shield, clothing, wondrous } = Subtypes.Item.equipment;
+  assert.deepEqual([armor.Single, armor.Plural, shield.Single, shield.Plural, clothing.Single, clothing.Plural,
+    wondrous.Single], ["Доспех", "Доспехи", "Щит", undefined, "Одежда", "Одежда", "Волшебная вещица"]);
+  assert.deepEqual(armor.Types, { light: "Лёгкая броня", medium: "Средняя броня", heavy: "Тяжёлая броня" });
+  assert.deepEqual(shield.Types, {
+    light: "Лёгкий щит", heavy: "Тяжёлый щит", tower: "Башенный щит", misc: "Прочий щит"
+  });
+  assert.deepEqual(Proficiency.Armor, {
+    LabelPlural: "Ношение брони", ...armor.Types, shield: "Щиты", tower: "Башенные щиты", custom: "Player armor"
+  });
+  assert.deepEqual(Proficiency.Weapon, {
+    LabelPlural: "Обращение с оружием", simple: "Простое оружие", martial: "Особое оружие",
+    firearm: "Огнестрельное оружие", siege: "Осадное оружие", heavy: "Тяжёлое оружие", custom: "Player weapon"
+  });
+  assert.equal(Proficiency.Penalty, "Штраф за отсутствие владения");
+});
+
+test("all eight ammunition IDs, inherited choices and recovery tokens survive localization", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const ammoTypes = { arrow: "Arrow", dragoonBullet: "Bullet (Dragoon Firearm)", thirdParty: "Custom ammo" };
+  Object.assign(dictionary.PF1, { AmmoType: ammoTypes, SelectSpecific: "Select {specifier}", None: "Нет" });
+  env.game.items = new Proxy({}, { get: () => assert.fail("localization must not read or change ammunition") });
+  await applyTranslations(env);
+  const { PF1 } = dictionary;
+  assert.equal(PF1.AmmoType, ammoTypes);
+  assert.deepEqual(ammoTypes, {
+    arrow: "Стрела", bolt: "Болт", repeatingBolt: "Болт для многозарядного арбалета",
+    slingBullet: "Пращное ядро", gunBullet: "Пуля для огнестрельного оружия",
+    dragoonBullet: "Драгунский патрон", dart: "Дротик", siege: "Осадный снаряд", thirdParty: "Custom ammo"
+  });
+  assert.equal(PF1.InheritAs.replace("{inherited}", ammoTypes.dragoonBullet), "Наследуется (Драгунский патрон)");
+  assert.equal(PF1.AmmoRemaining.replace("{quantity}", 0), "Боеприпасов осталось: 0");
+  assert.equal(PF1.RecoveredAmmo.replace("{count}", 3), "Возвращено боеприпасов: 3");
+  assert.equal(PF1.SelectSpecific, "Select {specifier}");
+  assert.deepEqual([PF1.AmmunitionPerAttack, PF1.PerAttack, PF1.DefaultAmmo, PF1.InvalidAmmoType],
+    ["Расход боеприпасов за атаку", "За каждую атаку", "Боеприпасы по умолчанию", "Неверный тип боеприпасов"]);
+  assert.deepEqual([PF1.Misfire, PF1.Capacity, PF1.Radius, PF1.Abundant, PF1.AbundantDesc],
+    ["Осечка", "Вместимость", "Радиус", "Неисчерпаемые", "Эти боеприпасы не расходуются при использовании."]);
+  assert.deepEqual([PF1.RecoverChancePercentage, PF1.RecoverAmmunition, PF1.ForceRecover],
+    ["Шанс возврата, %", "Вернуть боеприпасы", "Вернуть принудительно"]);
+});
+
+test("item classification keeps the ten approved Phenomen captions and defers the shared selector", async () => {
+  const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
+  const overrides = JSON.parse(await readFile(new URL("lang/overrides/phenomen.json", root)));
+  const base = {
+    WeaponSubtypeRanged: "Дистанционное", WeaponTypeSplash: "Жидкостное", Category: "Категория", Type: "Тип",
+    InventoryWeapons: "Оружие", Proficient: "Умение обращаться", Held: "Хват", None: "Нет",
+    AmmoDepleted: "Нет боеприпасов!", Misc: "Разное", SelectSpecific: "Select {specifier}"
+  };
+  const env = environment();
+  const { terms } = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  const retained = new Map(terms.filter(term => term.baseKey).map(term => [term.baseKey, term.ru]));
+  for (const [suffix, value] of Object.entries(base)) {
+    if (suffix !== "SelectSpecific") assert.equal(retained.get(`PF1.${suffix}`), value);
+  }
+  Object.assign(env.game.i18n.translations.PF1, base);
+  await applyTranslations(env);
+  for (const [suffix, value] of Object.entries(base)) {
+    assert.equal(system.PF1[suffix], undefined, suffix);
+    assert.equal(overrides.PF1[suffix], undefined, suffix);
+    assert.equal(env.game.i18n.translations.PF1[suffix], value, suffix);
+  }
 });

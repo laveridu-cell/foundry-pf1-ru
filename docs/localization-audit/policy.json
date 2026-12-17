@@ -795,7 +795,7 @@
         "PF1.Splash"
       ],
       "status": "approved",
-      "resolution": "Задание №22. Названия и сокращения согласованы и реализованы. Подтип оружия WeaponTypeSplash остаётся в очереди."
+      "resolution": "Задание №22. Названия и сокращения согласованы и реализованы. Для подтипа оружия WeaponTypeSplash в №71.2 согласовано сохранение «Жидкостное» из Phenomen."
     },
     {"id": "ST-01", "keys": ["PF1.SituationalBonus"], "status": "approved", "resolution": "Задание №25. Согласован «Ситуационный модификатор» для формульного поля и разбора атаки."},
     {"id": "ST-02", "keys": ["PF1.Dialog.VehicleSave.Title", "PF1.Dialog.VehicleSave.Message", "PF1.Check", "PF1.Roll", "PF1.TakeX", "PF1.DifficultyClass", "PF1.DCThreshold", "PF1.DCFormula", "PF1.DCOffsetFormula", "PF1.SavingThrowButtonLabel", "PF1.SavingThrowButtonLabelGMSensitive", "PF1.Unknown", "PF1.Success", "PF1.Failure", "PF1.Error.NoSave", "PF1.EnrichedText.Errors.NoActors", "PF1.SETTINGS.Chat.ObscureSaveDCs", "PF1.SETTINGS.Chat.ObscureSaveDCsHint"], "status": "approved", "resolution": "Задание №25. Общая форма d20, СЛ, результаты, сообщения и транспорт. Заголовок транспорта — «Выбор типа испытания»."},
