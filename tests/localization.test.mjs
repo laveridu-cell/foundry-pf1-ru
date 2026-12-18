@@ -2716,3 +2716,20 @@ test("weapon labels preserve added choices and leave the underlying documents al
     assert.equal(PF1.WeaponGroups, "Группы оружия");
   }
 });
+
+test("all weapon properties and groups load without relabeling nonlethal damage", async () => {
+  const env = environment();
+  const { PF1 } = env.game.i18n.translations;
+  PF1.Nonlethal = "Нелетальный";
+  await applyTranslations(env);
+  assert.equal(Object.keys(PF1.WeaponProperty).length, 22);
+  assert.equal(Object.keys(PF1.WeaponGroup).length, 17);
+  assert.equal(PF1.WeaponProperty.Finesse, "Фехтовальное");
+  assert.equal(PF1.WeaponProperty.NonLethal, "Несмертельное");
+  assert.equal(PF1.WeaponProperty.SlowFiring, "Низкая скорострельность");
+  assert.equal(PF1.WeaponProperty.Sunder, "Разрушающее");
+  assert.equal(PF1.WeaponProperty.Special, "Особое");
+  assert.equal(PF1.WeaponGroup.tribal, "Племенное оружие");
+  assert.equal(PF1.Nonlethal, "Нелетальный");
+  assert.equal(PF1.ActiveFeedback.Deltas.Nonlethal, "{value} нелетального урона");
+});
