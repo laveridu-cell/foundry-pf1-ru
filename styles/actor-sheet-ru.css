@@ -652,3 +652,32 @@
   .form-group.ammo-type > .form-fields {
   --pf1-ru-ammo-width: 27em;
 }
+
+/* Let the material name use the free space. Move the checkbox below it on narrow forms. */
+.pf1.sheet.item[data-pf1-ru-item-layout] .form-group[data-pf1-ru-material],
+.pf1.sheet.item-action[data-pf1-ru-action-layout] .form-group[data-pf1-ru-material] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+
+  & > label {
+    flex: 0 0 auto;
+  }
+
+  & > .form-fields {
+    display: flex;
+    flex: 1 1 180px;
+    flex-wrap: wrap;
+    min-inline-size: 0;
+    gap: 4px 8px;
+
+    & > :is(select, input[type="text"]) {
+      flex: 1 1 180px;
+      min-inline-size: 0;
+    }
+
+    & > label.checkbox {
+      flex: 0 0 auto;
+    }
+  }
+}
