@@ -39,6 +39,10 @@ const HELPER_CHAT_LEVEL = ".pf1.chat-card.item-card > .card-header > .lil-header
 const FEATURE_LIST = ".tab.features > .feats-body > .item-groups-list > .item-list";
 const SPELL_CLASS_LABEL = '.tab.details[data-tab="details"] .data-selector >'
   + ' .entry-selector[data-for="system.learnedAt.class"] + label';
+const MATERIAL_CUSTOM = '.form-group > .form-fields > label.checkbox > input[type="checkbox"]:is('
+  + '[name="system.material.base.custom"], [name="system.material.normal.custom"],'
+  + '[name="system.armor.material.base.custom"], [name="system.armor.material.normal.custom"],'
+  + '[name="material.normal.custom"])';
 const ITEM_ADVANCED = '.tab.advanced[data-tab="advanced"]';
 const DICTIONARY_VALUE = "PF1RU.DictionaryFlags.Value";
 const DICTIONARY_VALUE_HEADING = `${ITEM_ADVANCED} .dictionary-flags + table > thead > tr > th:nth-child(2)`;
@@ -218,6 +222,19 @@ export function installActorSheetLayout({
     }
   }
 
+  function syncMaterialFields(root, enabled) {
+    for (const input of root.querySelectorAll(MATERIAL_CUSTOM)) {
+      input.closest(".form-group").toggleAttribute("data-pf1-ru-material", enabled);
+      // PF1 places the caption directly after the checkbox. Keep the input and any helper controls intact.
+      const caption = input.nextSibling;
+      if (caption?.nodeType !== 3) continue;
+      const text = caption.textContent.trim();
+      if (!enabled || text === "Custom" || text === game.i18n.localize("PF1.Custom")) {
+        syncItemCaption(caption, "PF1RU.Materials.Custom", enabled);
+      }
+    }
+  }
+
   function syncItemCaptions(root, enabled) {
     syncItemCaption(root.querySelector?.(SPELL_CLASS_LABEL), "TYPES.Item.class", enabled);
     syncItemCaption(root.querySelector?.(DICTIONARY_VALUE_HEADING), DICTIONARY_VALUE, enabled);
@@ -267,6 +284,7 @@ export function installActorSheetLayout({
     for (const { root, marker } of roots.values()) {
       if (marker === ACTOR_MARKER && root.hasAttribute(marker) !== Boolean(enabled)) syncActorLabels(root, enabled);
       if (marker === ITEM_MARKER) syncItemCaptions(root, enabled);
+      if (marker === ITEM_MARKER || marker === ACTION_MARKER) syncMaterialFields(root, enabled);
       root.toggleAttribute(marker, enabled);
     }
 
@@ -288,6 +306,7 @@ export function installActorSheetLayout({
       previous.root.removeAttribute(previous.marker);
       if (previous.marker === ACTOR_MARKER) syncActorLabels(previous.root, false);
       if (previous.marker === ITEM_MARKER) syncItemCaptions(previous.root, false);
+      if (previous.marker === ITEM_MARKER || previous.marker === ACTION_MARKER) syncMaterialFields(previous.root, false);
     }
     if (root) roots.set(sheet, { root, marker });
     else roots.delete(sheet);
@@ -323,7 +342,7 @@ export function installActorSheetLayout({
     }
     const advanced = root?.querySelector(ITEM_ADVANCED);
     const layout = root && (advanced || ["spell", "equipment"].includes(sheet.item.type) ||
-      root.querySelector(".tab.changes > .contextnotes-list"));
+      root.querySelector(MATERIAL_CUSTOM) || root.querySelector(".tab.changes > .contextnotes-list"));
     trackRoot(sheet, layout ? root : undefined, ITEM_MARKER);
     trackUsage(sheet, root, "system.uses.per", "system.uses.maxFormula");
     refresh();

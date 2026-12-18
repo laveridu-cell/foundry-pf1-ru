@@ -60,6 +60,8 @@ function environment({ lang = "ru", system = "pf1", active = true, helper = fals
         "PF1RU.Spell.Progression.Medium": "Средняя",
         "PF1RU.Spell.Progression.Low": "Низкая",
         "PF1RU.Features.Count": "Количество",
+        "PF1.Custom": "Пользовательские",
+        "PF1RU.Materials.Custom": "Свой материал",
         "PF1RU.DictionaryFlags.Value": "Значение",
         "PF1RU.LittleHelper.NoItemOptions": "Для предметов этого типа нет доступных настроек",
         "PF1.Time.Period.round.Label": "Раунд(ов)",
@@ -991,4 +993,47 @@ test("only the stock Russian item and activation ammo selectors get room to wrap
     ["system.ammo.type", "system.extraType", "ammo.type"]);
   assert.match(rule, /flex-wrap: wrap/);
   assert.match(rule, /\.form-fields > select\s*\{\s*inline-size: 100%/);
+});
+
+test("only stock material fields localize the Custom text node and restore it on language change and close", async () => {
+  const env = environment();
+  env.events.get("i18nInit")();
+  const names = [
+    "system.material.base.custom", "system.material.normal.custom",
+    "system.armor.material.base.custom", "system.armor.material.normal.custom", "material.normal.custom"
+  ];
+  for (const name of names) {
+    const action = name === "material.normal.custom";
+    const { win } = itemWindow({ action });
+    const sheet = action ? new ItemActionSheet() : new ItemSheetPF();
+    const event = action ? "ItemActionSheet" : "ItemSheet";
+    const field = root(false);
+    const original = "  Пользовательские\n";
+    const caption = { nodeType: 3, textContent: original };
+    const input = { name, checked: true, nextSibling: caption, closest: () => field };
+    win.querySelectorAll = selector => {
+      if (!selector.includes("material.normal.custom")) return [];
+      assert.deepEqual([...selector.matchAll(/\[name="([^"]+)"\]/g)].map(match => match[1]), names);
+      return [input];
+    };
+    const render = () => env.events.get("render" + event)(sheet, [win]);
+    render();
+    render();
+    assert.equal(caption.textContent, "Свой материал");
+    assert.equal(input.checked, true);
+    assert.equal(input.name, name);
+    assert.ok(field.hasAttribute("data-pf1-ru-material"));
+    await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "en"; });
+    assert.equal(caption.textContent, original);
+    assert.equal(field.hasAttribute("data-pf1-ru-material"), false);
+    await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "ru"; });
+    assert.equal(caption.textContent, "Свой материал");
+    env.events.get("close" + event)(sheet);
+    assert.equal(caption.textContent, original);
+    assert.equal(field.hasAttribute("data-pf1-ru-material"), false);
+    caption.textContent = "Подпись другого модуля";
+    render();
+    assert.equal(caption.textContent, "Подпись другого модуля");
+    env.events.get("close" + event)(sheet);
+  }
 });

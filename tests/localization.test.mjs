@@ -1736,7 +1736,7 @@ test("buff category choices and reviewed captions localize while related labels 
     "PF1.Temporary": "Временный",
     "PF1.Permanent": "Постоянный",
     "PF1.ACFlatFooted": "Врасплох",
-    "PF1.Materials.Types.mithral": "Mithral",
+    "PF1.Materials.Types.abysium": "Abysium",
     "PF1.SkillSwm": "Плавание"
   };
   for (const [key, value] of Object.entries(preserved)) setPath(dictionary, key, value);
@@ -2269,7 +2269,8 @@ test("damage reduction uses short material labels with the same material IDs and
   await applyTranslations(env);
   const dictionary = env.game.i18n.translations.PF1;
   const materials = dictionary.Materials.Types;
-  assert.deepEqual(materials, {
+  const { adamantine, silver, alchemicalSilver, coldIron, epic, magic } = materials;
+  assert.deepEqual({ adamantine, silver, alchemicalSilver, coldIron, epic, magic }, {
     adamantine: "Адамантин", silver: "Серебро", alchemicalSilver: "Алхимическое серебро",
     coldIron: "Холодное железо", epic: "Эпическое оружие", magic: "Магия"
   });
@@ -2732,4 +2733,50 @@ test("all weapon properties and groups load without relabeling nonlethal damage"
   assert.equal(PF1.WeaponGroup.tribal, "Племенное оружие");
   assert.equal(PF1.Nonlethal, "Нелетальный");
   assert.equal(PF1.ActiveFeedback.Deltas.Nonlethal, "{value} нелетального урона");
+});
+
+test("all active material names, the silver short name and the six fields match the glossary", async () => {
+  const { PF1, PF1RU } = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
+  const { terms } = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  const labels = new Map(terms.map(term => [term.key, term.ru]));
+  const { Types, ...fields } = PF1.Materials;
+  assert.equal(Object.keys(Types).length, 56);
+  assert.deepEqual(fields, {
+    Label: "Материалы", Base: "Базовый материал", Normal: "Материал", Addon: "Дополнительные материалы",
+    NormalOverride: "Замена материала", AddonOverride: "Замена дополнительных материалов"
+  });
+  for (const [id, value] of Object.entries(Types)) {
+    assert.equal(value, labels.get(`PF1.Materials.Types.${id}`), id);
+  }
+  for (const [id, value] of Object.entries(fields)) {
+    assert.equal(value, labels.get(`PF1.Materials.${id}`), id);
+  }
+  assert.equal(PF1RU.Materials.Custom, labels.get("PF1RU.Materials.Custom"));
+  assert.equal(Types.mithral, "Мифрал");
+  assert.equal(Types.silversheen, "Блеск серебра");
+  assert.equal(terms.filter(t => t.en === "Silversheen" && t.ru === "Блеск серебра").length, 2);
+  for (const [en, ru] of Object.entries({
+    Adamantine: "Адамантин", Siccatite: "Сиккатит", Horacalcum: "Хоракалк", Noqual: "Нокваль",
+    Abysium: "Демониум", Djezet: "Джезет", Inubrix: "Инубрикс", Heatstone: "Жарокамень", Cryptstone: "Могильный камень"
+  })) assert.ok(terms.some(t => t.en === en && t.ru === ru && t.approvedBy === "user"), en);
+});
+
+test("material localization preserves inactive, external and transport choices and global Custom", async () => {
+  const env = environment();
+  const { PF1 } = env.game.i18n.translations;
+  const retained = {
+    abysium: "Abysium", buletteArmor: "Bulette Armor", irespanbasalt: "Irespan Basalt",
+    thirdParty: "Мой сплав", coldIronCustom: "Original"
+  };
+  const types = { ...retained, mithral: "Mithral", coldIron: "Cold Iron" };
+  Object.assign(PF1, { Materials: { Types: types }, Vehicles: { Metal: "Metal" }, Custom: "Пользовательские" });
+  await applyTranslations(env);
+  assert.equal(PF1.Materials.Types, types);
+  assert.equal(types.mithral, "Мифрал");
+  assert.equal(types.coldIron, "Холодное железо");
+  for (const [id, value] of Object.entries(retained)) assert.equal(types[id], value, id);
+  for (const id of ["irespanBasalt", "djezet", "heatstone", "coldiron"]) assert.equal(types[id], undefined, id);
+  assert.equal(PF1.Vehicles.Metal, "Metal");
+  assert.equal(PF1.Custom, "Пользовательские");
+  assert.equal(env.game.i18n.translations.PF1RU.Materials.Custom, "Свой материал");
 });

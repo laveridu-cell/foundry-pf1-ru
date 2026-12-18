@@ -15,6 +15,7 @@ CONTEXT_LABELS = {
     "PF1RU.Spell.Progression.Medium": "PF1.Medium",
     "PF1RU.Spell.Progression.Low": "PF1.Low",
     "PF1RU.Features.Count": "LittleHelper.Count",
+    "PF1RU.Materials.Custom": "PF1.Custom",
     "PF1RU.DictionaryFlags.Value": "PF1.Value",
     "PF1RU.LittleHelper.NoItemOptions": "PF1RU.LittleHelper.NoItemOptions",
 }
