@@ -1315,7 +1315,45 @@
     "Radius": "Радиус",
     "Abundant": "Неисчерпаемые",
     "AbundantDesc": "Эти боеприпасы не расходуются при использовании.",
-    "RecoveredAmmo": "Возвращено боеприпасов: {count}"
+    "RecoveredAmmo": "Возвращено боеприпасов: {count}",
+    "WeaponProperty": {
+      "Automatic": "Автоматическое",
+      "Blocking": "Блокирующее",
+      "Brace": "Упираемое",
+      "Deadly": "Смертельное",
+      "Distracting": "Отвлекающее",
+      "Double": "Двустороннее",
+      "Disarm": "Разоружающее",
+      "Fragile": "Хрупкое",
+      "Grapple": "Захватывающее",
+      "Improvised": "Импровизированное",
+      "Monk": "Монашеское",
+      "Performance": "Постановочное",
+      "Reach": "Длинное",
+      "Scatter": "Рассеивающее",
+      "SemiAutomatic": "Полуавтоматическое",
+      "Thrown": "Метательное",
+      "Trip": "Сбивающее"
+    },
+    "WeaponGroup": {
+      "axes": "Топоры",
+      "bladesHeavy": "Тяжёлые клинки",
+      "bladesLight": "Лёгкие клинки",
+      "bows": "Луки",
+      "close": "Тычковое",
+      "crossbows": "Арбалеты",
+      "double": "Двустороннее",
+      "firearms": "Огнестрельное оружие",
+      "flails": "Гибкое",
+      "hammers": "Молоты",
+      "monk": "Монашеское",
+      "natural": "Естественное",
+      "polearms": "Древковое",
+      "siegeEngines": "Осадные машины",
+      "spears": "Копья",
+      "thrown": "Метательное"
+    },
+    "WeaponGroups": "Группы оружия"
   },
   "EFFECT": {
     "StatusSwim": "Плавание"

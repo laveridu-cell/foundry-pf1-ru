@@ -2683,3 +2683,36 @@ test("item classification keeps the ten approved Phenomen captions and defers th
     assert.equal(env.game.i18n.translations.PF1[suffix], value, suffix);
   }
 });
+
+test("weapon property and group headings come from the correct layers", async () => {
+  const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root))).PF1;
+  const overrides = JSON.parse(await readFile(new URL("lang/overrides/phenomen.json", root))).PF1;
+  assert.equal(overrides.WeaponProperties, "Свойства оружия");
+  assert.equal(system.WeaponProperties, undefined);
+  assert.equal(system.WeaponGroups, "Группы оружия");
+  assert.equal(overrides.WeaponGroups, undefined);
+  assert.equal(overrides.WeaponProperty, undefined);
+  assert.equal(overrides.WeaponGroup, undefined);
+  assert.equal(system.Properties, "Свойства");
+});
+
+test("weapon labels preserve added choices and leave the underlying documents alone", async () => {
+  for (const active of [false, true]) {
+    const env = environment();
+    env.game.modules.get("koboldworks-pf1-little-helper").active = active;
+    const { PF1 } = env.game.i18n.translations;
+    const groups = { bladesLight: "Blades, Light", custom: "My group (Своя группа)" };
+    const properties = { Double: "Double", extra: "Extra property" };
+    Object.assign(PF1, { WeaponGroup: groups, WeaponProperty: properties, WeaponProperties: "Свойство оружия" });
+    Object.defineProperty(env.game, "items", { get: () => assert.fail("localization must not access items") });
+    await applyTranslations(env);
+    assert.equal(PF1.WeaponGroup, groups);
+    assert.equal(PF1.WeaponProperty, properties);
+    assert.equal(groups.custom, "My group (Своя группа)");
+    assert.equal(properties.extra, "Extra property");
+    assert.equal(groups.bladesLight, "Лёгкие клинки");
+    assert.equal(properties.Double, "Двустороннее");
+    assert.equal(PF1.WeaponProperties, "Свойства оружия");
+    assert.equal(PF1.WeaponGroups, "Группы оружия");
+  }
+});
