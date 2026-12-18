@@ -1,6 +1,6 @@
 # Оружие, доспехи и боеприпасы · №71.1 и №71.2
 
-Для Foundry VTT 13 и PF1 11.11 проверены 97 позиций. Пользователь утвердил 96. Из них 63 добавлены в собственные словари, а 33 уже работали. №84 остаётся на английском до проверки общего заголовка. Версия модуля 0.1.15.
+Для Foundry VTT 13 и PF1 11.11 проверены 97 позиций. Пользователь утвердил 96. Из них 63 добавлены в собственные словари, а 33 уже работали. №84 позднее утверждён и реализован в [№74.2](equipment-base-types.md). Итоги ниже относятся к №71.2. Версия модуля 0.1.15.
 
 | Справочник | Ключей | Новых | Исправлено | Сохранено своих | Сохранено из Phenomen | Отложено |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -173,7 +173,7 @@
 | 81 | `PF1.None` | `none / пустая строка` | None | Нет | — | Нет | П | Явное отключение у действия или пустой выбор у оружия | Подходящий перевод Phenomen сохранён |
 | 82 | `PF1.DefaultAmmo` | `system.ammo.default` | Default Ammunition | Default Ammunition | Боеприпасы по умолчанию | Боеприпасы по умолчанию | Г, Р | Ссылка на конкретный запас у актёра | Новый перевод внедрён |
 | 83 | `PF1.InvalidAmmoType` | `invalidDefaultAmmo` | Invalid Ammunition Type | Invalid Ammunition Type | Неверный тип боеприпасов | Неверный тип боеприпасов | Р | Предупреждение рядом с выбранным запасом | Новый перевод внедрён |
-| 84 | `PF1.SelectSpecific` | `{specifier}` | Select {specifier} | Select {specifier} | — | Select {specifier} | Р | Заголовок селектора, также классы и другие документы | Отложено |
+| 84 | `PF1.SelectSpecific` | `{specifier}` | Select {specifier} | Select {specifier} | Выбор: {specifier} | Выбор: {specifier} | №74.2 | Выбор боеприпасов и класса | Реализовано в №74.2 |
 | 85 | `PF1.PerAttack` | `uses.perAttack` | Per Attack | Per Attack | За каждую атаку | За каждую атаку | У | Флажок расхода ресурса предмета, отдельный от ammo.cost | Ранее утверждённый перевод сохранён |
 | 86 | `PF1.Capacity` | `system.ammo.capacity` | Capacity | Capacity | Вместимость | Вместимость | Р | Поле оружия и атаки, в шаблоне помечено nonfunctional | Новый перевод внедрён |
 | 87 | `PF1.Misfire` | `ammo.misfire` | Misfire | Misfire | Осечка | Осечка | Р | Порог у предмета и действия, отметка в чате | Новый перевод внедрён |
@@ -241,7 +241,7 @@
 
 - `PF1.Other` проверен во всех трёх штатных привязках PF1 11.11. «Прочее» подходит для `weaponTypes.misc.other`, `equipmentTypes.other._label` (включая скрытый тип) и `equipmentSlots.other.other`. [Слот other](https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/v11.11/module/config.mjs#L1204) и `equipmentSubtype = other` у щита используют разные подписи. Отдельного потребителя в проверенной версии Little Helper не найдено.
 - `PF1.Type`, `PF1.Category` и `PF1.Subtype` встречаются вне оружия. Первые два сохранены из Phenomen. Третий используется в форме [создания предмета](https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/v11.11/public/templates/widgets/item-create.hbs#L20). Не заменять во всём интерфейсе Light, Heavy, One-handed, Splash, Siege или Armor по английскому тексту.
-- `PF1.SelectSpecific` принимает произвольный `{specifier}`. Для боеприпасов естественно «Выбрать боеприпасы», но встречаются [классы](https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/v11.11/module/applications/actor/actor-sheet.mjs#L4447) и [другие типы](https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/v11.11/module/utils/dialog.mjs#L39). До проверки склонения и заголовков в мире отложить общий ключ. Для выбора одной пачки возможна отдельная подпись. В [№74.1](equipment-base-types.md#где-появляется-selectspecific) проверены обе штатные подстановки и недостижимая при обычном вызове резервная ветка. Предложение «Выбор — {specifier}» ожидает согласования.
+- `PF1.SelectSpecific` принимает произвольный `{specifier}`. В [№74.2](equipment-base-types.md#где-появляется-selectspecific) утверждён и реализован общий формат «Выбор: {specifier}». Проверить оба заголовка в мире.
 - `PF1.InheritAs`, `PF1.None`, `PF1.Proficient`, `PF1.Misfire` и `PF1.AmmunitionType` обслуживают несколько форм. Сохранить подстановки, регистр ID и отличие явного отказа от наследования. `PF1.Misfire` также используется [в результате атаки](https://gitlab.com/foundryvtt_pathfinder1e/foundryvtt-pathfinder1/-/blob/v11.11/module/action-use/chat-attack.mjs#L302).
 
 ## Что проверено в №71.2

@@ -681,3 +681,17 @@
     }
   }
 }
+
+/* PF1 appends document and actor names to these titles. The sheet stylesheet
+   is loaded only for Russian PF1 clients while a supported sheet is open. */
+.application.pf1-v2:is(.document-selector, .entry-selector[id^="EntrySelector-system-baseTypes-"]):not(.minimized)
+  > .window-header {
+  flex-basis: auto;
+  height: auto;
+  min-height: var(--header-height, 36px);
+
+  & > .window-title {
+    white-space: normal;
+    line-height: 1.3;
+  }
+}

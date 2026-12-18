@@ -191,7 +191,12 @@ def build_inventory(english, russian, overlays, policy, usages=None, private=Fal
         state, reason = coverage(key, original, effective, policy)
         group, rule = group_for(key, policy)
         base_issues = differences(original, existing)
-        effective_issues = differences(original, effective)
+        # №74.2 allows one additional paragraph only in our base type hint.
+        # Compare against the expected markup, keeping every technical check active.
+        expected = original
+        if own and key == "PF1.BaseTypes.Description" and original.count("<p>") == 1:
+            expected += "<p>"
+        effective_issues = differences(expected, effective)
         flags = list(effective_issues)
         if state == "review":
             flags.append(reason)

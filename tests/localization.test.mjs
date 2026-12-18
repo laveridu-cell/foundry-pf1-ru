@@ -2653,7 +2653,7 @@ test("all eight ammunition IDs, inherited choices and recovery tokens survive lo
   assert.equal(PF1.InheritAs.replace("{inherited}", ammoTypes.dragoonBullet), "Наследуется (Драгунский патрон)");
   assert.equal(PF1.AmmoRemaining.replace("{quantity}", 0), "Боеприпасов осталось: 0");
   assert.equal(PF1.RecoveredAmmo.replace("{count}", 3), "Возвращено боеприпасов: 3");
-  assert.equal(PF1.SelectSpecific, "Select {specifier}");
+  assert.equal(PF1.SelectSpecific.replace("{specifier}", PF1.Ammunition), "Выбор: Боеприпасы");
   assert.deepEqual([PF1.AmmunitionPerAttack, PF1.PerAttack, PF1.DefaultAmmo, PF1.InvalidAmmoType],
     ["Расход боеприпасов за атаку", "За каждую атаку", "Боеприпасы по умолчанию", "Неверный тип боеприпасов"]);
   assert.deepEqual([PF1.Misfire, PF1.Capacity, PF1.Radius, PF1.Abundant, PF1.AbundantDesc],
@@ -2662,19 +2662,19 @@ test("all eight ammunition IDs, inherited choices and recovery tokens survive lo
     ["Шанс возврата, %", "Вернуть боеприпасы", "Вернуть принудительно"]);
 });
 
-test("item classification keeps the ten approved Phenomen captions and defers the shared selector", async () => {
+test("item classification keeps the ten approved Phenomen captions", async () => {
   const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
   const overrides = JSON.parse(await readFile(new URL("lang/overrides/phenomen.json", root)));
   const base = {
     WeaponSubtypeRanged: "Дистанционное", WeaponTypeSplash: "Жидкостное", Category: "Категория", Type: "Тип",
     InventoryWeapons: "Оружие", Proficient: "Умение обращаться", Held: "Хват", None: "Нет",
-    AmmoDepleted: "Нет боеприпасов!", Misc: "Разное", SelectSpecific: "Select {specifier}"
+    AmmoDepleted: "Нет боеприпасов!", Misc: "Разное"
   };
   const env = environment();
   const { terms } = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
   const retained = new Map(terms.filter(term => term.baseKey).map(term => [term.baseKey, term.ru]));
   for (const [suffix, value] of Object.entries(base)) {
-    if (suffix !== "SelectSpecific") assert.equal(retained.get(`PF1.${suffix}`), value);
+    assert.equal(retained.get(`PF1.${suffix}`), value);
   }
   Object.assign(env.game.i18n.translations.PF1, base);
   await applyTranslations(env);
@@ -2779,4 +2779,74 @@ test("material localization preserves inactive, external and transport choices a
   assert.equal(PF1.Vehicles.Metal, "Metal");
   assert.equal(PF1.Custom, "Пользовательские");
   assert.equal(env.game.i18n.translations.PF1RU.Materials.Custom, "Свой материал");
+});
+
+test("the eight equipment captions use the PF1 layer and match the approved glossary and pinned keys", async () => {
+  const read = async path => JSON.parse(await readFile(new URL(path, root)));
+  const system = await read("lang/system/pf1.json");
+  const overrides = await read("lang/overrides/phenomen.json");
+  const { terms } = await read("terminology/glossary.json");
+  const { pf1 } = await read("tests/fixtures/upstream-keys.json");
+  const expected = {
+    "PF1.BaseTypes.Label": "Базовые виды экипировки",
+    "PF1.BaseTypes.Description": [
+      "Укажите базовый вид экипировки, если от него зависит применение особенности (например, черты «Уверенное владение оружием») или владение конкретным видом оружия (например, по черте «Обращение с экзотическим оружием»).",
+      "Также заполните это поле, если название предмета отличается от названия его базового вида. Например, для оружия Fate Blade укажите Dagger (кинжал).",
+      "Название базового вида должно в точности совпадать с записью во владениях персонажа, включая регистр букв и пробелы."
+    ].join("<p>"),
+    "PF1.Hands": "Требуется рук",
+    "PF1.SelectSpecific": "Выбор: {specifier}",
+    "PF1.Application.EntrySelector.Title": "Редактор записей",
+    "PF1.Application.ItemSelector.Quantity": "Количество",
+    "PF1.Application.DocumentSelector.None": "Нет",
+    "PF1.Select": "Выбрать"
+  };
+  const lookup = (obj, key) => key.split(".").reduce((value, part) => value?.[part], obj);
+  for (const [key, value] of Object.entries(expected)) {
+    assert.equal(lookup(system, key), value, key);
+    assert.equal(lookup(overrides, key), undefined, key);
+    const approved = terms.filter(t => t.key === key && t.status === "approved" && t.approvedBy === "user");
+    assert.equal(approved.length, 1, key);
+    assert.equal(approved[0].en, pf1.keys[key], key);
+    assert.equal(approved[0].ru, value, key);
+  }
+});
+
+test("selector titles format both specifiers and preserve inherited templates and other dialog labels", async () => {
+  const env = environment();
+  const { PF1 } = env.game.i18n.translations;
+  PF1.Application = {
+    EntrySelector: { Title: "Entry Selector", TitleIsolated: "{item} – {title}", TitleOwned: "{item} – {actor} – {title}" },
+    ItemSelector: { Items: "Items", Title: "Item Selector" },
+    DocumentSelector: { Title: "Document Selector", None: "None" }
+  };
+  await applyTranslations(env);
+  const { EntrySelector, ItemSelector, DocumentSelector } = PF1.Application;
+  assert.equal(PF1.SelectSpecific.replace("{specifier}", env.game.i18n.translations.TYPES.Item.class), "Выбор: Класс");
+  assert.equal(PF1.SelectSpecific.replace("{specifier}", PF1.Ammunition), "Выбор: Боеприпасы");
+  assert.equal(EntrySelector.TitleIsolated, "{item} – {title}");
+  assert.equal(EntrySelector.TitleOwned, "{item} – {actor} – {title}");
+  assert.equal(EntrySelector.Title, "Редактор записей");
+  assert.deepEqual(ItemSelector, { Items: "Items", Title: "Item Selector", Quantity: "Количество" });
+  assert.deepEqual(DocumentSelector, { Title: "Document Selector", None: "Нет" });
+});
+
+test("interface localization preserves exact base types, custom proficiencies and existing attacks", async () => {
+  const env = environment();
+  const weapon = { name: "Fate Blade", system: { subType: "exotic", hands: 1, baseTypes: ["Dagger", "Мой вид "] } };
+  const actor = {
+    system: { traits: { weaponProf: ["Dagger", "Мой вид "], armorProf: ["Buckler"] } },
+    items: [weapon, { system: { baseTypes: ["Dagger"], weapon: { category: "exotic" }, ammo: { default: "arrow-id" } } },
+      { system: { weaponProf: ["Dagger"], armorProf: ["Buckler"], class: "fighter" } }]
+  };
+  const before = structuredClone(actor);
+  env.game.actors = [actor];
+  env.game.items = actor.items;
+  await applyTranslations(env);
+  assert.deepEqual(env.game.actors, [before]);
+  assert.deepEqual(env.game.items, before.items);
+  assert.deepEqual(Object.keys(env.game.i18n.translations.PF1.BaseTypes).sort(), ["Description", "Label"]);
+  const custom = new Set(actor.system.traits.weaponProf);
+  assert.ok(weapon.system.baseTypes.some(value => custom.has(value)));
+  for (const value of ["dagger", "Dagger ", "Кинжал (Dagger)", "Мой вид"]) assert.ok(!custom.has(value));
 });

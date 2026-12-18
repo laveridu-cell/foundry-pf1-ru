@@ -1037,3 +1037,13 @@ test("only stock material fields localize the Custom text node and restore it on
     env.events.get("close" + event)(sheet);
   }
 });
+
+test("Russian selector headers can grow without changing other window titles or font size", () => {
+  const css = readFileSync(new URL("../styles/actor-sheet-ru.css", import.meta.url), "utf8");
+  const scope = '.application.pf1-v2:is(.document-selector, .entry-selector[id^="EntrySelector-system-baseTypes-"]):not(.minimized)';
+  const rule = css.slice(css.indexOf(scope)).split("\n}")[0];
+  assert.ok(rule.startsWith(scope));
+  assert.match(rule, /> \.window-header\s*\{[^{}]*height: auto;/);
+  assert.match(rule, /& > \.window-title\s*\{[^{}]*white-space: normal;/);
+  assert.doesNotMatch(rule, /font-size:|text-overflow:|word-break:/);
+});
