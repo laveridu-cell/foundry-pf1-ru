@@ -73,7 +73,8 @@
     "EquipmentSubtype": "Категория экипировки",
     "RecoverChancePercentage": "Шанс возврата, %",
     "RecoverAmmunition": "Вернуть боеприпасы",
-    "ForceRecover": "Вернуть принудительно"
+    "ForceRecover": "Вернуть принудительно",
+    "WeaponProperties": "Свойства оружия"
   },
   "EFFECT": {
     "StatusHover": "Парение",
