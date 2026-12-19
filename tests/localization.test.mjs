@@ -2955,7 +2955,7 @@ test("trait and race builder dictionaries retain all IDs, third-party choices an
   const env = environment();
   const dictionary = env.game.i18n.translations;
   const retained = {
-    "PF1.Feats": "Черты", "PF1.Features": "Особенности", "PF1.PACKS.class-abilities": "Class Abilities",
+    "PF1.Feats": "Черты", "PF1.Features": "Особенности", "PF1.PACKS.companion-features": "Companion Features",
     "PF1.Race": "Народ", "PF1.Advanced": "Продвинутый", "PF1.ChallengeRatingShort": "КО",
     "PF1.Movement.Short": "{speed} {unit} {mode}", "PF1.Trait.extra": "Свой штрих",
     "PF1.RaceTypes.extra": "Свой вариант", "PF1.RacialTraitCategories.extra": "Своя категория"
@@ -2997,7 +2997,7 @@ test("the template offset alone corrects Phenomen and the feature browser reuses
   ].map(async file => JSON.parse(await readFile(new URL(file, root)))));
   assert.equal(overrides.PF1.CROffset, "Поправка к классу опасности");
   assert.equal(system.PF1.CROffset, undefined);
-  for (const key of ["PF1.Feats", "PF1.Features", "PF1.PACKS.class-abilities", "PF1.Advanced", "PF1.Race"]) {
+  for (const key of ["PF1.Feats", "PF1.Features", "PF1.PACKS.companion-features", "PF1.Advanced", "PF1.Race"]) {
     assert.equal(atPath(system, key), undefined, key);
     assert.equal(atPath(overrides, key), undefined, key);
   }
@@ -3271,4 +3271,81 @@ test("source translations leave registry entries, stored metadata and other loca
     assert.equal(dictionary.PF1.ContentSource.Info.Publisher, lang === "ru" ? "Издатель" : "Publisher");
     if (lang === "en") assert.deepEqual(env.requested, []);
   }
+});
+
+test("item warnings keep both occurrences of the recipient and the independent charge source", async () => {
+  const env = environment();
+  await applyTranslations(env);
+  const { PF1 } = env.game.i18n.translations;
+  const expected = {
+    "Warning.InvalidItemSheetDrop": "Недопустимый тип перетаскиваемых данных «Actor».",
+    "Warning.LinkOwnerMismatch": "Нельзя создать связь с предметом другого владельца.",
+    "Warning.NoMultiLink": "Нельзя несколько раз связать один и тот же предмет.",
+    "Warning.CannotCreateChargeLink2": "Не удалось связать заряды предметов «Посох» и «Кольцо». Предмет «Кольцо» уже использует заряды предмета «Амулет».",
+    "Warning.CannotCreateChargeLink": "Не удалось связать заряды предметов «Посох» и «Кольцо». Другие предметы уже используют заряды предмета «Кольцо».",
+    "Warning.LinkOnlyUnowned": "Нельзя связывать предметы, принадлежащие персонажам.",
+    "Warning.LinkOnlyCompendium": "Можно связывать только предметы из библиотек.",
+    "Warning.InvalidInput": "Недопустимое значение",
+    "Error.InvalidContentLinkDrop": "Не удалось создать ссылку из перетащенных данных.",
+    "Error.NoItemPermission": "У вас нет права изменять этот предмет.",
+    "Error.ItemNoOwner": "У этого предмета нет владельца."
+  };
+  const names = { source: "Посох", target: "Кольцо", deeptarget: "Амулет", type: "Actor" };
+  for (const [path, message] of Object.entries(expected)) {
+    const template = atPath(PF1, path);
+    assert.equal(template.replace(/\{(\w+)\}/g, (_, key) => names[key]), message, path);
+  }
+  assert.equal(PF1.Warning.FormulaMustBeSimple, "Формула должна быть простой, без переменных, бросков костей и других нечисловых элементов.");
+  assert.equal(PF1.Warning.FormulaMustBeDeterministic, "Формула не должна содержать бросков костей или других случайных элементов.");
+});
+
+test("PF1 pack labels resolve by the original collection suffix without changing document or attack labels", async () => {
+  const env = environment();
+  const { PF1 } = env.game.i18n.translations;
+  Object.assign(PF1, { PACKS: { "class-abilities": "Class Abilities", other: "Other" }, Feats: "Черты", Features: "Особенности" });
+  await applyTranslations(env);
+  assert.deepEqual(PF1.PACKS, {
+    classes: "Классы", "mythic-paths": "Мифические пути", feats: "Черты",
+    races: "Народы", "class-abilities": "Классовые особенности", other: "Other"
+  });
+  assert.equal(PF1.Subtypes.Item.feat.classFeat.Single, "Классовая особенность");
+  assert.equal(PF1.Subtypes.Item.attack.ability.Plural, "Классовые способности");
+  assert.equal(PF1.Feats, "Черты");
+  assert.equal(PF1.Features, "Особенности");
+  assert.equal(PF1.Subtypes.Item.feat.classFeat.Plural, "Классовые особенности");
+});
+
+test("the first-class hint wraps the intact browser link in quotes and keeps the separate create icon", async () => {
+  const env = environment();
+  const { PF1 } = env.game.i18n.translations;
+  PF1.Info_FirstClass_Compendium = "Библиотеки классов";
+  PF1.ClassPlural = "Классы";
+  await applyTranslations(env);
+  assert.equal(PF1.Info_FirstClass_Compendium, "Библиотеки классов");
+  for (const filters of ["base", "base,npc,racial"]) {
+    const link = `<a data-action="browse" data-category="classes" data-filters="classType=${filters}" data-tooltip="PF1.BrowseClasses"><i class="fa-solid fa-folder-plus"></i> ${PF1.Info_FirstClass_Compendium}</a>`;
+    const plus = '<i class="fa-solid fa-plus"></i>';
+    const html = PF1.Info_FirstClass.replace("{browser}", link).replace("{create}", plus);
+    assert.equal(html, `Перетащите класс из раздела «${link}»<br>или нажмите кнопку ${plus} выше, чтобы создать класс с нуля.`);
+  }
+  assert.equal(PF1.Info_MissingClass, "У персонажа нет класса. Откройте раздел «Классы» на вкладке «Сводка» листа персонажа.");
+  assert.equal(PF1.ClassPlural, "Классы");
+});
+
+test("feat totals reuse base captions and keep technical tags and manual health separate", async () => {
+  const env = environment();
+  const dict = env.game.i18n.translations;
+  Object.assign(dict.PF1, {
+    BonusFeatFormula: "Бонусные черты", Tag: "Тэг", ByBonus: "За бонус", ByLevel: "За уровень",
+    Total: "Всего", Value: "Стоимость", Custom: "Пользовательские"
+  });
+  await applyTranslations(env);
+  const { PF1 } = dict;
+  assert.equal(PF1.BonusFeatFormula, "Формула дополнительных черт");
+  assert.deepEqual([PF1.ByBonus, PF1.ByLevel, PF1.Excess, PF1.Total], ["За счёт бонусов", "По уровню", "Сверх нормы", "Всего"]);
+  assert.equal(PF1.Tag, "Тег");
+  assert.equal(PF1.DisplayInChat, "Показать в чате");
+  assert.equal(PF1.Value, "Стоимость");
+  assert.equal(dict.PF1RU.LevelUp.Health.Value, "Значение");
+  assert.equal(PF1.Custom, "Пользовательские");
 });
