@@ -82,7 +82,8 @@
     "ClassSkills": "Классовые навыки",
     "SpellCasting": "Сотворение заклинаний",
     "SpellcastingAbility": "Характеристика заклинателя",
-    "CROffset": "Поправка к классу опасности"
+    "CROffset": "Поправка к классу опасности",
+    "LinkTypeChildren": "Дочерние предметы"
   },
   "EFFECT": {
     "StatusHover": "Парение",

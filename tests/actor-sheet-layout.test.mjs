@@ -1292,3 +1292,27 @@ test("action names and PF1 confirmations can wrap without resizing fields or oth
   assert.match(dialogs, /& > \.window-title\s*\{[^{}]*white-space: normal/);
   assert.doesNotMatch(rule + dialogs, /font-size:|text-overflow:|word-break:/);
 });
+
+test("Add Change tooltip is scoped to the stock Russian changes button and reversible", async () => {
+  const env = environment();
+  env.events.get("i18nInit")();
+  const sheet = new ItemSheetPF();
+  const button = { dataset: { tooltip: "PF1.Add", action: "add", target: "change" } };
+  const element = { ...root(false), matches: () => true, querySelector(selector) {
+    if (selector === '.tab.changes .changes-list .change-control.add-change[data-target="change"][data-action="add"]') return button;
+    if (selector === '.tab.advanced[data-tab="advanced"]') return {};
+  } };
+  const render = app => env.events.get("renderItemSheet")(app, [element]);
+  render(Object.assign(new ItemSheetPF(), { template: "other/buff.hbs" }));
+  assert.equal(button.dataset.tooltip, "PF1.Add");
+  render(sheet);
+  assert.deepEqual(button.dataset, { tooltip: "PF1.Application.ChangeEditor.AddChange", action: "add", target: "change" });
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "en"; });
+  assert.equal(button.dataset.tooltip, "PF1.Add");
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "ru"; });
+  assert.equal(button.dataset.tooltip, "PF1.Application.ChangeEditor.AddChange");
+  button.dataset.tooltip = "Other.Hint";
+  render(sheet);
+  env.events.get("closeItemSheet")(sheet);
+  assert.equal(button.dataset.tooltip, "Other.Hint");
+});
