@@ -65,6 +65,7 @@ function environment({ lang = "ru", system = "pf1", active = true, helper = fals
         "PF1.Custom": "Пользовательские",
         "PF1.Formula": "Формула",
         "PF1RU.Materials.Custom": "Свой материал",
+        "PF1RU.LevelUp.Health.Value": "Значение",
         "PF1RU.DictionaryFlags.Value": "Значение",
         "PF1RU.LittleHelper.NoItemOptions": "Для предметов этого типа нет доступных настроек",
         "PF1.Time.Period.round.Label": "Раунд(ов)",
@@ -1199,4 +1200,45 @@ test("Russian feature layout wraps intact subtype and ability selects only in th
   assert.equal(element.hasAttribute("data-pf1-ru-item-layout"), true);
   await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "en"; });
   assert.equal(element.hasAttribute("data-pf1-ru-item-layout"), false);
+});
+
+test("manual HP caption follows only the stock PF1 level-up form and restores on close or language change", async () => {
+  for (const options of [{ lang: "en" }, { active: false }, { system: "other" }, {}]) {
+    const env = environment(options);
+    if (options.system === "other" || options.active === false) {
+      assert.equal(env.events.has("renderLevelUpForm"), false);
+      continue;
+    }
+    env.events.get("i18nInit")();
+    const label = { textContent: "Стоимость", matches: selector => selector === "label" };
+    const manual = Object.freeze({ name: "health.manual", value: "7", previousElementSibling: label });
+    const form = root(false);
+    form.matches = selector => selector === ".app.pf1.level-up";
+    form.querySelector = selector => selector === '.segment.health input[name="health.manual"]' ? manual : undefined;
+    const app = { template: "custom.hbs", element: [form] };
+    const show = () => env.events.get("renderLevelUpForm")(app, [form]);
+    show();
+    assert.equal(label.textContent, "Стоимость");
+    app.template = "systems/pf1/templates/apps/level-up.hbs";
+    label.childElementCount = 1;
+    show();
+    assert.equal(label.textContent, "Стоимость");
+    label.childElementCount = 0;
+    show();
+    if (Object.keys(options).length) {
+      assert.equal(label.textContent, "Стоимость");
+      continue;
+    }
+    assert.equal(label.textContent, "Значение");
+    await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "en"; });
+    assert.equal(label.textContent, "Стоимость");
+    env.game.i18n.lang = "ru";
+    show();
+    show();
+    assert.equal(label.textContent, "Значение");
+    env.events.get("closeLevelUpForm")(app);
+    assert.equal(label.textContent, "Стоимость");
+    assert.equal(manual.value, "7");
+    assert.equal(env.links.size, 0);
+  }
 });

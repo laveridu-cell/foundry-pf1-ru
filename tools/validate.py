@@ -17,6 +17,7 @@ CONTEXT_LABELS = {
     "PF1RU.Features.AssociatedClasses": "PF1.LinkTypeClassAssociations",
     "PF1RU.Features.Count": "LittleHelper.Count",
     "PF1RU.Materials.Custom": "PF1.Custom",
+    "PF1RU.LevelUp.Health.Value": "PF1.Value",
     "PF1RU.DictionaryFlags.Value": "PF1.Value",
     "PF1RU.LittleHelper.NoItemOptions": "PF1RU.LittleHelper.NoItemOptions",
 }

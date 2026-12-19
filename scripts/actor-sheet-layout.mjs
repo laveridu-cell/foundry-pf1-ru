@@ -3,6 +3,8 @@ import { MODULE_ID } from "./localization.mjs";
 const ACTOR_MARKER = "data-pf1-ru-layout";
 const ITEM_MARKER = "data-pf1-ru-item-layout";
 const ACTION_MARKER = "data-pf1-ru-action-layout";
+const LEVEL_UP_MARKER = "data-pf1-ru-level-up-layout";
+const LEVEL_UP_TEMPLATE = "systems/pf1/templates/apps/level-up.hbs";
 const SENSES_MARKER = "data-pf1-ru-senses-layout";
 const ACTOR_WINDOW = ".pf1.sheet.actor";
 const ITEM_WINDOW = ".pf1.sheet.item";
@@ -226,6 +228,15 @@ export function installActorSheetLayout({
     }
   }
 
+  function syncHealthCaption(root, enabled) {
+    // PF1.Value also labels item prices. Only touch the plain label next to the manual HP input.
+    const input = root.querySelector('.segment.health input[name="health.manual"]');
+    const label = input?.previousElementSibling;
+    if (label?.matches("label") && !label.childElementCount) {
+      syncItemCaption(label, "PF1RU.LevelUp.Health.Value", enabled);
+    }
+  }
+
   function syncMaterialFields(root, enabled) {
     for (const input of root.querySelectorAll(MATERIAL_CUSTOM)) {
       input.closest(".form-group").toggleAttribute("data-pf1-ru-material", enabled);
@@ -294,6 +305,7 @@ export function installActorSheetLayout({
 
     for (const { root, marker } of roots.values()) {
       if (marker === ACTOR_MARKER && root.hasAttribute(marker) !== Boolean(enabled)) syncActorLabels(root, enabled);
+      if (marker === LEVEL_UP_MARKER) syncHealthCaption(root, enabled);
       if (marker === ITEM_MARKER) syncItemCaptions(root, enabled);
       if (marker === ITEM_MARKER || marker === ACTION_MARKER) syncMaterialFields(root, enabled);
       root.toggleAttribute(marker, enabled);
@@ -316,6 +328,7 @@ export function installActorSheetLayout({
     if (previous && previous.root !== root) {
       previous.root.removeAttribute(previous.marker);
       if (previous.marker === ACTOR_MARKER) syncActorLabels(previous.root, false);
+      if (previous.marker === LEVEL_UP_MARKER) syncHealthCaption(previous.root, false);
       if (previous.marker === ITEM_MARKER) syncItemCaptions(previous.root, false);
       if (previous.marker === ITEM_MARKER || previous.marker === ACTION_MARKER) syncMaterialFields(previous.root, false);
     }
@@ -338,6 +351,12 @@ export function installActorSheetLayout({
     const root = fullSheet ? sheetRoot(sheet, html, ACTOR_WINDOW) : undefined;
     trackRoot(sheet, root, ACTOR_MARKER);
     if (root?.hasAttribute(ACTOR_MARKER)) syncActorLabels(root, isRussian());
+    refresh();
+  });
+
+  hooks.on("renderLevelUpForm", (app, html) => {
+    const root = app.template === LEVEL_UP_TEMPLATE ? sheetRoot(app, html, ".app.pf1.level-up") : undefined;
+    trackRoot(app, root, LEVEL_UP_MARKER);
     refresh();
   });
 
@@ -430,7 +449,7 @@ export function installActorSheetLayout({
     )) option.textContent = labels[option.value];
   });
 
-  for (const name of ["ActorSheet", "ItemSheet", "ItemActionSheet", "SensesSelector", "CompendiumBrowser"]) {
+  for (const name of ["ActorSheet", "ItemSheet", "ItemActionSheet", "SensesSelector", "CompendiumBrowser", "LevelUpForm"]) {
     hooks.on(`close${name}`, (sheet) => {
       trackRoot(sheet);
       usageForms.delete(sheet);

@@ -544,7 +544,7 @@ test("health settings overlay all 33 labels before use without writing settings 
   }
   const dictionary = env.game.i18n.translations.PF1.Application.Settings.Health;
   dictionary.ThirdParty = "Настройка другого модуля";
-  env.game.i18n.translations.PF1.LevelUp = { Summary: { Label: "Прежний перевод итогов повышения уровня" } };
+  env.game.i18n.translations.PF1.LevelUp = { Summary: { ThirdParty: "Дополнение к итогам" } };
   env.game.settings = new Proxy({}, { get: () => assert.fail("localization must not read/write world settings") });
   let wrapped;
   installLocalization({ ...env, wrapper: { register: (_id, _target, fn) => { wrapped = fn; } } });
@@ -566,7 +566,7 @@ test("health settings overlay all 33 labels before use without writing settings 
   assert.match(dictionary.Instructions, /Pathfinder Society/);
   assert.match(dictionary.Hint, /ПЗ/);
   assert.equal(dictionary.ThirdParty, "Настройка другого модуля");
-  assert.equal(env.game.i18n.translations.PF1.LevelUp.Summary.Label, "Прежний перевод итогов повышения уровня");
+  assert.equal(env.game.i18n.translations.PF1.LevelUp.Summary.ThirdParty, "Дополнение к итогам");
   assert.equal(env.game.i18n.translations.PF1.EquipSlots.body, "Одежда");
   assert.equal(env.game.i18n.translations.PF1.SpellComponents.Type.material.Abbr, "Р");
   assert.equal(env.game.i18n.translations.PF1.Save, "Сохранить");
@@ -661,10 +661,9 @@ test("level-up health restores the missing None description and localizes all tw
   const levelUp = env.game.i18n.translations.PF1.LevelUp;
   const dictionary = levelUp.Health;
   assert.equal(dictionary.None, undefined, "restore the namespace absent from Phenomen");
-  levelUp.Summary = { Label: "Итоги" };
-  levelUp.Chat = { Health: { Roll: "Чужой перевод чата" } };
-  levelUp.FC = { HP: { Label: "Прежняя подпись бонуса" } };
-  const untouched = structuredClone({ Summary: levelUp.Summary, Chat: levelUp.Chat, FC: levelUp.FC });
+  levelUp.Summary = { Extra: "Дополнение" };
+  levelUp.Chat = { Health: { Extra: "Чужой перевод чата" } };
+  levelUp.FC = { HP: { Extra: "Дополнительная подпись бонуса" } };
   env.game.settings = new Proxy({}, { get: () => assert.fail("overlay must not access world settings") });
   let wrapped;
   installLocalization({ ...env, wrapper: { register: (_id, _target, fn) => { wrapped = fn; } } });
@@ -677,10 +676,10 @@ test("level-up health restores the missing None description and localizes all tw
   }
   assert.equal(dictionary.None.Desc, "Кости здоровья не добавляются.");
   assert.equal(dictionary.Auto.Desc.replace("{rate}", "50"), "ПЗ рассчитываются автоматически с заданным коэффициентом (50%).");
-  assert.deepEqual({ Summary: levelUp.Summary, Chat: levelUp.Chat, FC: levelUp.FC }, {
-    ...untouched,
-    FC: { ...untouched.FC, Skill: { Label: "Пункт навыка" } }
-  });
+  assert.equal(levelUp.Summary.Extra, "Дополнение");
+  assert.equal(levelUp.Chat.Health.Extra, "Чужой перевод чата");
+  assert.equal(levelUp.FC.HP.Extra, "Дополнительная подпись бонуса");
+  assert.equal(levelUp.FC.Skill.Label, "Пункт навыка");
   const settings = env.game.i18n.translations.PF1.Application.Settings.Health;
   const own = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
   assert.deepEqual(settings, own.PF1.Application.Settings.Health, "all 33 settings captions survive the new batch");
@@ -930,7 +929,7 @@ test("action editor and actor captions use their assigned layers and preserve in
   const retained = {
     "PF1.ExtraAttacks.Advanced": "Iteratives + Custom",
     "PF1.Iterative": "Повторяющийся",
-    "PF1.LevelUp.Increase": "Level up {class}",
+    "PF1.LevelUp.External": "Level up {class}",
     "LittleHelper.QuickSkills.ActorTitle": "Quick Skills for {name} [{id}]"
   };
   const env = environment();
@@ -3005,4 +3004,80 @@ test("the template offset alone corrects Phenomen and the feature browser reuses
   assert.equal(Object.keys(system.PF1.RacialTraitCategories).length, 8);
   assert.equal(Object.keys(system.PF1.RaceTypes).length, 3);
   assert.equal(glossary.terms.find(t => t.en === "Race Trait" && t.status === "approved")?.ru, "Штрих народа");
+});
+
+test("level-up wizard and report use approved labels and preserve inherited captions, costs and placeholders", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const inherited = {
+    "PF1.NewClassFeaturePlural": "Новые классовые особенности",
+    "PF1.Default": "По умолчанию",
+    "PF1.Base": "Базовый",
+    "PF1.Value": "Стоимость",
+    "PF1.LevelUp.Chat.AbilityScore.Gain": "{abl}: +{value}"
+  };
+  for (const [k, v] of Object.entries(inherited)) setPath(dictionary, k, v);
+  const approved = {
+    "PF1.Manual": "Вручную",
+    "PF1.Finish": "Завершить",
+    "PF1.LevelUp.FC.Label": "Бонус избранного класса",
+    "PF1.LevelUp.FC.None.Label": "Без бонуса",
+    "PF1.LevelUp.FC.None.Desc": "Вы не получаете бонус, поскольку этот класс не предусматривает бонуса избранного класса или вы не выбрали бонус.",
+    "PF1.LevelUp.FC.HP.Label": "Пункт здоровья",
+    "PF1.LevelUp.FC.HP.Desc": "Вы получаете один пункт здоровья.",
+    "PF1.LevelUp.FC.Skill.Label": "Пункт навыка",
+    "PF1.LevelUp.FC.Skill.Desc": "Вы получаете один пункт навыка, который можете потратить по своему усмотрению.",
+    "PF1.LevelUp.FC.Alt.Label": "Альтернативный бонус",
+    "PF1.LevelUp.FC.Alt.Desc": "Вы получаете особый бонус, зависящий от вашего класса и народа.",
+    "PF1.LevelUp.AbilityScore.Label": "Значение характеристики",
+    "PF1.LevelUp.AbilityScore.NextTier": "Следующее повышение при достижении мифического ранга {tier}.",
+    "PF1.LevelUp.AbilityScore.NextLevel": "Следующее повышение при достижении уровня персонажа {level}.",
+    "PF1.LevelUp.AbilityScore.PointsLeft": "Осталось пунктов: {value}",
+    "PF1.LevelUp.AbilityScore.Item.Name": "Повышение характеристик",
+    "PF1.LevelUp.AbilityScore.Item.Desc": "<p>Эта особенность позволяет отслеживать изменения значений характеристик при получении костей здоровья.</p>",
+    "PF1.LevelUp.Chat.Header": "Отчёт о повышении уровня",
+    "PF1.LevelUp.Chat.Health.Header": "Здоровье",
+    "PF1.LevelUp.Chat.FC.Header": "Бонус избранного класса",
+    "PF1.LevelUp.Chat.AbilityScore.Header": "Повышение характеристики",
+    "PF1.LevelUp.Chat.Extra.Header": "Дополнительно",
+    "PF1.LevelUp.Chat.Extra.NewFeat": "Выберите одну новую черту",
+    "PF1.LevelUp.Chat.Extra.NewFeats": "Новых черт на выбор: {newValue}",
+    "PF1.LevelUp.Chat.Health.Manual": "Вручную: {add}",
+    "PF1.LevelUp.Chat.Health.Roll": "Бросок: {add}",
+    "PF1.LevelUp.Chat.Health.Auto": "Автоматически: {add}",
+    "PF1.LevelUp.Chat.Health.Static": "Фиксированное значение: {add}",
+    "PF1.LevelUp.Summary.Label": "Итоги",
+    "PF1.LevelUp.SkipHint": "Добавить уровень класса без учёта выбранных в этом окне параметров. Персонаж всё равно получит связанные с классом особенности и базовые улучшения, включая повышение БМА.",
+    "PF1.LevelUp.NewTier": "Новый ранг",
+    "PF1.LevelUp.NewLevel": "Новый уровень",
+    "PF1.LevelUp.Increase": "Повышение уровня: {class}",
+    "PF1.LevelUp.Add": "Добавление класса: {class}",
+    "PF1.LevelUp.Action": "Повысить уровень",
+    "PF1.Chat.Visibility.Public": "Публично",
+    "PF1.Chat.Visibility.Private": "Приватно для ведущего",
+    "PF1.Chat.Visibility.Self": "Только себе",
+    "PF1.Chat.Visibility.Blind": "Вслепую для ведущего",
+    "PF1RU.LevelUp.Health.Value": "Значение"
+  };
+  const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
+  const glossary = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  await applyTranslations(env);
+  for (const [key, text] of Object.entries(inherited)) {
+    assert.equal(atPath(dictionary, key), text, key);
+    assert.equal(atPath(system, key), undefined, key);
+  }
+  for (const [key, text] of Object.entries(approved)) {
+    assert.equal(atPath(dictionary, key), text, key);
+    assert.equal(glossary.terms.find(term => term.key === key)?.ru, text, key);
+  }
+  const { AbilityScore, Chat } = dictionary.PF1.LevelUp;
+  assert.equal(AbilityScore.NextTier.replace("{tier}", 4), "Следующее повышение при достижении мифического ранга 4.");
+  assert.equal(AbilityScore.NextLevel.replace("{level}", 8), "Следующее повышение при достижении уровня персонажа 8.");
+  assert.equal(AbilityScore.PointsLeft.replace("{value}", 1), "Осталось пунктов: 1");
+  assert.equal(Chat.AbilityScore.Gain.replace("{abl}", "Сила").replace("{value}", 2), "Сила: +2");
+  assert.equal(Chat.Extra.NewFeats.replace("{newValue}", 3), "Новых черт на выбор: 3");
+  const anchor = '<a class="inline-roll">+6</a>';
+  for (const mode of ["Manual", "Roll", "Auto", "Static"]) {
+    assert.ok(Chat.Health[mode].replace("{add}", anchor).endsWith(": " + anchor), mode);
+  }
 });
