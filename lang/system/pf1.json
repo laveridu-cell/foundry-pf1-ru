@@ -114,10 +114,13 @@
         "Title": "Редактор записей"
       },
       "ItemSelector": {
-        "Quantity": "Количество"
+        "Quantity": "Количество",
+        "Title": "Выбор предмета",
+        "Items": "Предметы"
       },
       "DocumentSelector": {
-        "None": "Нет"
+        "None": "Нет",
+        "Title": "Выбор документа"
       },
       "Settings": {
         "Health": {
@@ -146,7 +149,7 @@
           "Class": {
             "base": "КЗ класса",
             "npc": "КЗ класса NPC",
-            "racial": "КЗ вида"
+            "racial": "КЗ народа"
           },
           "WoundsAndVigor": {
             "Label": "Раны и энергия",
@@ -292,7 +295,8 @@
       "CommandParse": "Не удалось разобрать команду чата.",
       "NoSave": "Не удалось выполнить испытание. Возможно, актёр не поддерживает его.",
       "EmptySkillTag": "Тег навыка не может быть пустым",
-      "SkillTagAlreadyExists": "Тег навыка «{tag}» уже существует"
+      "SkillTagAlreadyExists": "Тег навыка «{tag}» уже существует",
+      "NoFreeSpellbooks": "Нет свободных книг заклинаний"
     },
     "DamageTypes": {
       "untyped": {
@@ -631,6 +635,18 @@
         "class": {
           "base": {
             "Single": "Базовый класс"
+          },
+          "prestige": {
+            "Single": "Престиж-класс"
+          },
+          "npc": {
+            "Single": "Класс NPC"
+          },
+          "racial": {
+            "Single": "КЗ народа"
+          },
+          "mythic": {
+            "Single": "Мифический путь"
           }
         },
         "buff": {
@@ -1429,7 +1445,31 @@
       "thrown": "Метательное",
       "tribal": "Племенное оружие"
     },
-    "WeaponGroups": "Группы оружия"
+    "WeaponGroups": "Группы оружия",
+    "LinkHelpClassAssociations": "При достижении указанного уровня класса связанные предметы автоматически добавляются персонажу. Здесь можно указать только предметы из библиотек.",
+    "AssociatedClass": "Связанный класс",
+    "HealthPerTier": "ПЗ за ранг",
+    "CustomHitDice": "Своя формула КЗ",
+    "CustomHitDiceHint": "Например, floor(@item.level / 2)",
+    "Any": "Любое",
+    "StartingWealth": "Начальное богатство",
+    "AverageShort": "В среднем",
+    "CustomSkill": "Свой навык",
+    "FavouredClass": {
+      "Bonuses": {
+        "Label": "Бонусы избранного класса",
+        "hp": "Пункты здоровья",
+        "skill": "Пункты навыков",
+        "alt": "Альтернативный бонус"
+      }
+    },
+    "FavouredClassBonus": {
+      "HP": "Пункт здоровья",
+      "Skill": "Пункт навыка",
+      "Alt": "Альтернативный бонус"
+    },
+    "LevelOffset": "Поправка к УЗ",
+    "CreateSpellbook": "Создать книгу заклинаний"
   },
   "EFFECT": {
     "StatusSwim": "Плавание"
@@ -1476,7 +1516,8 @@
       }
     },
     "Features": {
-      "Count": "Количество"
+      "Count": "Количество",
+      "AssociatedClasses": "Связанные классы"
     },
     "Materials": {
       "Custom": "Свой материал"

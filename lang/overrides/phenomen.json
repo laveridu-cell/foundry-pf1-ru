@@ -74,7 +74,14 @@
     "RecoverChancePercentage": "Шанс возврата, %",
     "RecoverAmmunition": "Вернуть боеприпасы",
     "ForceRecover": "Вернуть принудительно",
-    "WeaponProperties": "Свойства оружия"
+    "WeaponProperties": "Свойства оружия",
+    "LinkTypeClassAssociations": "Связанные особенности",
+    "Tags": "Теги",
+    "Vigor": "Пункты энергии",
+    "BAB": "Базовый модификатор атаки",
+    "ClassSkills": "Классовые навыки",
+    "SpellCasting": "Сотворение заклинаний",
+    "SpellcastingAbility": "Характеристика заклинателя"
   },
   "EFFECT": {
     "StatusHover": "Парение",
