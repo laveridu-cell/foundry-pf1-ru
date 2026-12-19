@@ -774,3 +774,59 @@ form.application.pf1-v2.html-editor:has([name="system.description.instructions"]
     line-height: 1.3;
   }
 }
+
+/* Content sources: keep long document and book titles clear of window controls. */
+.pf1.sheet.content-source-editor[data-pf1-ru-source-editor]:not(.minimized) > .window-header,
+.application[data-pf1-ru-source-delete]:not(.minimized) > .window-header {
+  flex: 0 0 auto;
+  height: auto;
+  min-height: var(--header-height, 30px);
+
+  & > .window-title {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+  }
+}
+
+.pf1.sheet.content-source-editor[data-pf1-ru-source-editor] form {
+  & header nav {
+    min-width: 0;
+  }
+
+  & header nav .nav-entry.source {
+    flex: 1 1 max-content;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  & .form-fields[data-pf1-ru-source-hint]:has(> input:placeholder-shown) {
+    flex-wrap: wrap;
+
+    & > input::placeholder {
+      color: transparent;
+    }
+
+    &::after {
+      content: attr(data-pf1-ru-source-hint);
+      flex: 0 0 100%;
+      white-space: normal;
+    }
+  }
+}
+
+/* Reserve a line for source metadata above the editable item name. */
+.pf1.sheet.item[data-pf1-ru-item-layout] .sheet-header .header-details > .content-source {
+  position: static;
+  order: -1;
+  flex: 0 0 100%;
+  justify-content: flex-end;
+  min-width: 0;
+
+  & .source {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

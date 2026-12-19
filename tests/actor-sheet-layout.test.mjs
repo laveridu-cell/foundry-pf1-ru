@@ -1316,3 +1316,54 @@ test("Add Change tooltip is scoped to the stock Russian changes button and rever
   env.events.get("closeItemSheet")(sheet);
   assert.equal(button.dataset.tooltip, "Other.Hint");
 });
+
+test("Russian source examples wrap only in the stock editor and do not change submitted values", async () => {
+  const env = environment();
+  env.events.get("i18nInit")();
+  const sheet = { template: "systems/pf1/templates/apps/content-source-editor.hbs" };
+  const group = { dataset: {} };
+  const input = {
+    name: "system.sources.0.pages", value: "124,270", placeholder: "Номер страницы, диапазон или список",
+    closest: () => group
+  };
+  const element = { ...root(false), matches: selector => selector === ".pf1.sheet.content-source-editor",
+    querySelectorAll: selector => selector.includes('[name$=".pages"]') ? [input] : [] };
+  const render = env.events.get("renderContentSourceEditor");
+  render({ template: "other/content-source-editor.hbs" }, [element]);
+  assert.deepEqual(group.dataset, {});
+  render(sheet, [element]);
+  assert.equal(group.dataset.pf1RuSourceHint, input.placeholder);
+  assert.ok(element.hasAttribute("data-pf1-ru-source-editor"));
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "en"; });
+  assert.deepEqual(group.dataset, {});
+  assert.equal(element.hasAttribute("data-pf1-ru-source-editor"), false);
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "ru"; });
+  env.events.get("closeContentSourceEditor")(sheet);
+  assert.deepEqual(group.dataset, {});
+  assert.equal(input.name, "system.sources.0.pages");
+  assert.equal(input.value, "124,270");
+});
+
+test("only the confirmation matching both localized strings of an open source gets a wrapping title", () => {
+  const env = environment();
+  env.events.get("i18nInit")();
+  const texts = JSON.parse(readFileSync(new URL("../lang/system/pf1.json", import.meta.url))).PF1.ContentSource;
+  env.game.i18n.format = (key, { entry }) => texts[key.split(".").at(-1)].replace("{entry}", entry);
+  const editor = { template: "systems/pf1/templates/apps/content-source-editor.hbs" };
+  const element = { ...root(false), matches: () => true,
+    querySelectorAll: selector => selector.startsWith("nav") ? [{ textContent: " Core Rulebook " }] : [] };
+  const dialog = { title: "Удаление источника: Core Rulebook", options: { content: "Удалить источник «Core Rulebook»?" } };
+  const target = root(false);
+  const marker = "data-pf1-ru-source-delete";
+  const render = env.events.get("renderDialogV2");
+  render(dialog, target);
+  assert.equal(target.hasAttribute(marker), false);
+  env.events.get("renderContentSourceEditor")(editor, [element]);
+  render({ ...dialog, title: "Other" }, target);
+  render({ ...dialog, options: { content: "Other" } }, target);
+  assert.equal(target.hasAttribute(marker), false);
+  render(dialog, target);
+  assert.ok(target.hasAttribute(marker));
+  env.events.get("closeDialogV2")(dialog);
+  assert.equal(target.hasAttribute(marker), false);
+});

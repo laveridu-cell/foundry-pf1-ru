@@ -59,6 +59,26 @@ class AuditTests(unittest.TestCase):
         self.assertIn("technical:html_tags", base["phenomen_technical_issues"])
         self.assertIn("technical:html_tags", base["effective_technical_issues"])
 
+    def test_use_hint_requires_shared_attacks_only_in_our_overlay(self):
+        key = "PF1.ScriptCalls.Use.Info"
+        original = "Scope <code>attacks</code>"
+        fixed = "Массив <code>shared.attacks</code>"
+
+        def issues(name, text):
+            own = {name: {"value": text, "path": "lang/system/pf1.json"}}
+            row = audit.build_inventory({name: original}, {name: original}, own, self.policy)["entries"][0]
+            return row["effective_technical_issues"]
+
+        self.assertEqual(issues(key, fixed), [])
+        self.assertIn("technical:code", issues(key, original))
+        self.assertIn("technical:code", issues(key, fixed.replace("shared.", "other.")))
+        self.assertIn("technical:code", issues("PF1.Other.Info", fixed))
+        self.assertIn("technical:html_tags", issues(key, fixed.replace("code", "i")))
+        self.assertIn("technical:placeholders", issues(key, fixed + "{name}"))
+        base = audit.build_inventory({key: original}, {key: fixed}, {}, self.policy)["entries"][0]
+        self.assertIn("technical:code", base["phenomen_technical_issues"])
+        self.assertIn("technical:code", base["effective_technical_issues"])
+
     def test_placeholder_multiplicity_markup_links_and_rolls(self):
         original = '<a href="/one" data-id="fixed">{name} {name}</a> [[/r 1d6]] @UUID[Actor.a] <code>@hp.max</code>'
         changed = '<a href="/two" data-id="changed">{name}</a> [[/r 2d6]] @UUID[Actor.b] <code>@hp.min</code>'
