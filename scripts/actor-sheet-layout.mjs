@@ -86,7 +86,7 @@ function numericTimeLabel(text, unit) {
 }
 
 export function installActorSheetLayout({
-  game, hooks, utils, wrapper, getActorSheets, getItemSheets, getActionSheet, getSensesSelector, document
+  game, hooks, utils, wrapper, getActorSheets, getItemSheets, getFeatBrowser, getActionSheet, getSensesSelector, document
 }) {
   const isActive = () => game.system.id === "pf1" && game.modules.get(MODULE_ID)?.active;
   if (!isActive()) return;
@@ -523,6 +523,15 @@ export function installActorSheetLayout({
       casting: { ...casting, progression: { ...casting.progression, ...SPELL_PROGRESSION } }
     };
   }, "WRAPPER");
+
+  // The browser covers every feat subtype. The actor counter still counts feats alone.
+  wrapper.register(MODULE_ID, "pf1.applications.compendiumBrowser.CompendiumBrowser.prototype.title",
+    function (wrapped, ...args) {
+      const title = wrapped(...args);
+      if (!isRussian() || this.constructor !== getFeatBrowser() || this.constructor.typeName !== "PF1.Feats") return title;
+      const browserTitle = key => game.i18n.format("PF1.CompendiumBrowserTitle", { type: game.i18n.localize(key) });
+      return title === browserTitle("PF1.Feats") ? browserTitle("PF1.Features") : title;
+    }, "WRAPPER");
 
   wrapper.register(MODULE_ID, "pf1.applications.compendiumBrowser.CompendiumBrowser.prototype.getData",
     async function (wrapped, ...args) {

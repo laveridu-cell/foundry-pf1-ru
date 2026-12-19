@@ -702,3 +702,28 @@
   display: inline-block;
   white-space: nowrap;
 }
+
+/* Russian feat selectors share a row while both labels and the native arrows fit. */
+.pf1.sheet.item.type-feat[data-pf1-ru-item-layout] .tab.details[data-tab="details"]
+  .form-group.select:has(> .form-fields > select[name="system.subType"] + select[name="system.abilityType"]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+
+  & > label {
+    flex: 0 0 auto;
+  }
+
+  & > .form-fields {
+    display: flex;
+    flex: 1 1 430px;
+    flex-wrap: wrap;
+    min-inline-size: 0;
+    gap: 4px 8px;
+  }
+
+  & > .form-fields > select {
+    flex: 1 1 max(196px, 15em);
+    min-inline-size: 0;
+  }
+}
