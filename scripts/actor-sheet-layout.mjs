@@ -99,6 +99,7 @@ export function installActorSheetLayout({
   const infinityCounters = new WeakMap();
   const helperLabels = new WeakMap();
   const itemCaptions = new WeakMap();
+  const changeButtons = new WeakSet();
   const abilityHints = new WeakMap();
   let localeReady = false;
   let stylesheet;
@@ -267,6 +268,17 @@ export function installActorSheetLayout({
   }
 
   function syncItemCaptions(root, enabled) {
+    // PF1 11.11 uses the generic Add tooltip for both changes and context notes.
+    const add = root.querySelector?.('.tab.changes .changes-list .change-control.add-change[data-target="change"][data-action="add"]');
+    const tooltip = "PF1.Application.ChangeEditor.AddChange";
+    if (enabled && add?.dataset?.tooltip === "PF1.Add") {
+      changeButtons.add(add);
+      add.dataset.tooltip = tooltip;
+    } else if (!enabled && changeButtons.has(add)) {
+      if (add.dataset.tooltip === tooltip) add.dataset.tooltip = "PF1.Add";
+      changeButtons.delete(add);
+    }
+
     // PF1 reads data-title on click and formats the item and actor names itself.
     const classes = root.querySelector?.(CLASS_LIST);
     const original = "PF1.LinkTypeClassAssociations";

@@ -872,7 +872,7 @@ test("item and inventory overlays preserve health, values, identification and th
   assert.equal(env.game.i18n.translations.LittleHelper, undefined);
 });
 
-test("script call headings localize while event ids, explanations and script data stay intact", async () => {
+test("script calls preserve event IDs, unrelated explanations and user script data", async () => {
   const events = [
     ["use", "Use", "Использование"],
     ["postUse", "PostUse", "После использования"],
@@ -900,7 +900,9 @@ test("script call headings localize while event ids, explanations and script dat
   for (const [id, , translation] of events) {
     const { name, info } = registry.find((entry) => entry.id === id);
     assert.equal(atPath(dictionary, name), translation, id);
-    assert.equal(atPath(dictionary, info), `Example event: ${id}`, id);
+    if (["equip", "changeQuantity", "implant"].includes(id)) {
+      assert.equal(atPath(dictionary, info), `Example event: ${id}`, id);
+    }
   }
   assert.equal(env.game.items.get("item").scriptCalls, scripts);
   assert.deepEqual(scripts.map(({ category }) => category), events.map(([id]) => id));
@@ -1906,7 +1908,7 @@ test("effect editor captions preserve shared labels and match the operator and p
   const preserved = {
     "PF1.Value": "Стоимость",
     "PF1.Unlimited": "Неограниченная",
-    "PF1.Application.ChangeEditor.AddChange": "Add Change",
+    "PF1.Add": "Добавить",
     "PF1.Time.Format": "{value} {unit}"
   };
   for (const [key, label] of Object.entries(preserved)) setPath(dictionary, key, label);
@@ -3140,4 +3142,61 @@ test("shared item actions, charges and notes retain the upstream names, markup a
   assert.equal(PF1.UnidentifiedDescription, "Описание");
   assert.equal(PF1.EffectNotes, "Примечания к эффектам");
   assert.equal(PF1.Footnotes, "Примечания к действию");
+});
+
+test("item links, changes and scripts use approved layers and keep code literals intact", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const read = async file => JSON.parse(await readFile(new URL(file, root)));
+  const system = await read("lang/system/pf1.json");
+  const overrides = await read("lang/overrides/phenomen.json");
+  const glossary = await read("terminology/glossary.json");
+  const upstream = (await read("tests/fixtures/upstream-keys.json")).pf1.keys;
+  const expected = {
+    "PF1.Application.ChangeEditor.AddChange": "Добавить изменение",
+    "PF1.LinkTypeChildren": "Дочерние предметы",
+    "PF1.LinkHelpChildren": "При удалении этого предмета у персонажа также удаляются связанные с ним дочерние предметы.",
+    "PF1.LinkHelpCharges": "Связанные предметы используют общий запас зарядов этого предмета.",
+    "PF1.LinkTypeSupplements": "Дополнения",
+    "PF1.LinkHelpSupplements": "При добавлении этого предмета персонажу вместе с ним добавляются все указанные дополнения.",
+    "PF1.Hidden": "Скрыто",
+    "PF1.ScriptCalls.Create": "Добавить вызов встроенного скрипта",
+    "PF1.ScriptCalls.NewName": "Новый вызов скрипта",
+    "PF1.ScriptCalls.Use.Info": "Скрипт выполняется при использовании предмета, например при атаке или употреблении зелья. Дополнительный массив <code>attacks</code> содержит броски атаки этого действия, если они есть.",
+    "PF1.ScriptCalls.PostUse.Info": "Скрипт выполняется после использования предмета, когда система завершит обработку действия.",
+    "PF1.ScriptCalls.Toggle.Info": "Скрипт выполняется при включении или отключении эффекта или особенности. Доступна дополнительная логическая переменная <code>state</code>.",
+    "PF1.ScriptCalls.ChangeLevel.Info": "Скрипт выполняется при изменении уровня класса или эффекта. Дополнительные числовые переменные <code>level.previous</code> и <code>level.new</code> содержат предыдущий и новый уровень соответственно."
+  };
+  for (const key of Object.keys(expected)) setPath(dictionary, key, upstream[key]);
+  dictionary.PF1.LinkTypeChildren = "Подссылки";
+  await applyTranslations(env);
+  for (const [key, text] of Object.entries(expected)) {
+    const correction = key === "PF1.LinkTypeChildren";
+    assert.equal(atPath(dictionary, key), text, key);
+    assert.equal(atPath(correction ? overrides : system, key), text, key);
+    assert.equal(atPath(correction ? system : overrides, key), undefined, key);
+    assert.equal(glossary.terms.find(term => term.key === key)?.ru, text, key);
+    assert.deepEqual(text.match(/<code>.*?<\/code>/g), upstream[key].match(/<code>.*?<\/code>/g), key);
+  }
+});
+
+test("mechanical flags, custom flags, tags and class links stay distinct across contexts", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const inherited = {
+    Flags: "Метки", Name: "Имя", FlagsBoolean: "Логические метки", FlagsDictionary: "Словарные метки",
+    Value: "Стоимость", LinkTypeCharges: "Заряды", Priority: "Приоритет", Target: "Цель", Add: "Добавить"
+  };
+  Object.assign(dictionary.PF1, inherited, { CheckFlags: "Метки" });
+  await applyTranslations(env);
+  const { PF1, PF1RU } = dictionary;
+  for (const [key, text] of Object.entries(inherited)) assert.equal(PF1[key], text, key);
+  assert.equal(PF1.EnabledCheckFlags, "Активные флаги");
+  assert.equal(PF1.CheckFlags, "Флаги");
+  assert.equal(PF1.Tags, "Теги");
+  assert.equal(PF1RU.DictionaryFlags.Value, "Значение");
+  assert.equal(PF1RU.LevelUp.Health.Value, "Значение");
+  assert.equal(PF1.LinkTypeClassAssociations, "Связанные особенности");
+  assert.equal(PF1RU.Features.AssociatedClasses, "Связанные классы");
+  assert.equal(PF1.DeleteChildLinks, "Также будут удалены следующие связанные предметы");
 });
