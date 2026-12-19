@@ -18,6 +18,10 @@ const SPELL_PROGRESSION = {
   med: "PF1RU.Spell.Progression.Medium",
   low: "PF1RU.Spell.Progression.Low"
 };
+const CLASS_FILTER_FIELDS = new Set([
+  "system.bab", "system.savingThrows.fort.value", "system.savingThrows.ref.value", "system.savingThrows.will.value"
+]);
+const CLASS_LIST = '.type-feat .tab.details .entry-selector[data-for="system.associations.classes"]';
 const DURATION_FORMATS = new Set(["PF1.Time.Format", "PF1.EnrichedText.Condition.Duration"]);
 const NUMERIC_PERIODS = new Set(["turn", "round", "second", "minute", "hour", "day", "month", "year"]);
 const TIMED_ACTIVATIONS = new Set(["round", "minute", "hour"]);
@@ -236,6 +240,13 @@ export function installActorSheetLayout({
   }
 
   function syncItemCaptions(root, enabled) {
+    // PF1 reads data-title on click and formats the item and actor names itself.
+    const classes = root.querySelector?.(CLASS_LIST);
+    const original = "PF1.LinkTypeClassAssociations";
+    const associated = "PF1RU.Features.AssociatedClasses";
+    if (classes?.dataset?.title === (enabled ? original : associated)) {
+      classes.dataset.title = enabled ? associated : original;
+    }
     syncItemCaption(root.querySelector?.(SPELL_CLASS_LABEL), "TYPES.Item.class", enabled);
     syncItemCaption(root.querySelector?.(DICTIONARY_VALUE_HEADING), DICTIONARY_VALUE, enabled);
     const withHelper = enabled && game.modules.get(LITTLE_HELPER_ID)?.active;
@@ -330,6 +341,16 @@ export function installActorSheetLayout({
     refresh();
   });
 
+  hooks.on("renderCompendiumBrowser", (app, html, data) => {
+    if (app.constructor.typeName !== "PF1.Classes") return;
+    // Filter IDs are random. Identify the field in the current render data.
+    const bab = data?.filters?.find(filter => filter.field === "system.bab");
+    const root = sheetRoot(app, html, ".pf1.compendium-browser");
+    const heading = bab && root?.querySelector(`.filter[data-filter-id="${bab.id}"] > h3`);
+    trackRoot(app, heading, "data-pf1-ru-bab-filter");
+    refresh();
+  });
+
   hooks.on("renderItemSheet", (sheet, html) => {
     const classes = getItemSheets();
     const stockClass = [classes?.ItemSheetPF, classes?.ItemSheetPF_Container].includes(sheet.constructor);
@@ -409,7 +430,7 @@ export function installActorSheetLayout({
     )) option.textContent = labels[option.value];
   });
 
-  for (const name of ["ActorSheet", "ItemSheet", "ItemActionSheet", "SensesSelector"]) {
+  for (const name of ["ActorSheet", "ItemSheet", "ItemActionSheet", "SensesSelector", "CompendiumBrowser"]) {
     hooks.on(`close${name}`, (sheet) => {
       trackRoot(sheet);
       usageForms.delete(sheet);
@@ -478,6 +499,43 @@ export function installActorSheetLayout({
     properties[index] = label;
     return { ...data, properties };
   }, "WRAPPER");
+
+  wrapper.register(MODULE_ID, "pf1.applications.item.ItemSheetPF.prototype.getData", async function (wrapped, ...args) {
+    const context = await wrapped(...args);
+    if (!isRussian() || this.constructor !== getItemSheets()?.ItemSheetPF || this.item.type !== "class" ||
+      this.template !== "systems/pf1/templates/items/class.hbs") return context;
+
+    // BAB and saves already contain localized text. The spell select localizes keys at render time.
+    const { config, system, labels, casting } = context;
+    const formula = game.i18n.localize("PF1.Formula");
+    const saves = { ...labels.saves };
+    for (const id of ["fort", "ref", "will"]) {
+      if (system.savingThrows[id]?.value === "custom") saves[id] = formula;
+    }
+    return {
+      ...context,
+      config: {
+        ...config,
+        classBAB: { ...config.classBAB, custom: formula },
+        classSavingThrows: { ...config.classSavingThrows, custom: formula }
+      },
+      labels: { ...labels, bab: system.bab === "custom" ? formula : labels.bab, saves },
+      casting: { ...casting, progression: { ...casting.progression, ...SPELL_PROGRESSION } }
+    };
+  }, "WRAPPER");
+
+  wrapper.register(MODULE_ID, "pf1.applications.compendiumBrowser.CompendiumBrowser.prototype.getData",
+    async function (wrapped, ...args) {
+      const context = await wrapped(...args);
+      if (!isRussian() || this.constructor.typeName !== "PF1.Classes") return context;
+      const formula = game.i18n.localize("PF1.Formula");
+      const filters = context.filters.map(filter => {
+        if (!CLASS_FILTER_FIELDS.has(filter.field)) return filter;
+        const choices = filter.choices.map(choice => choice.key === "custom" ? { ...choice, label: formula } : choice);
+        return { ...filter, choices };
+      });
+      return { ...context, filters };
+    }, "WRAPPER");
 
   wrapper.register(MODULE_ID, "pf1.applications.actor.ActorSheetPF.prototype.getData", async function (wrapped, ...args) {
     const context = await wrapped(...args);

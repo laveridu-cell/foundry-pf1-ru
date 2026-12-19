@@ -61,6 +61,7 @@ function environment({ lang = "ru", system = "pf1", active = true, helper = fals
         "PF1RU.Spell.Progression.Low": "Низкая",
         "PF1RU.Features.Count": "Количество",
         "PF1.Custom": "Пользовательские",
+        "PF1.Formula": "Формула",
         "PF1RU.Materials.Custom": "Свой материал",
         "PF1RU.DictionaryFlags.Value": "Значение",
         "PF1RU.LittleHelper.NoItemOptions": "Для предметов этого типа нет доступных настроек",
@@ -117,7 +118,7 @@ function environment({ lang = "ru", system = "pf1", active = true, helper = fals
     getSensesSelector: () => SensesSelector, document
   });
   return {
-    events, links, module, game, routes, observers,
+    events, links, module, game, routes, observers, wrappers,
     languageWrapper: wrappers.get("foundry.helpers.Localization.prototype.setLanguage"),
     formatWrapper: wrappers.get("foundry.helpers.Localization.prototype.format"),
     actionLabelsWrapper: wrappers.get("pf1.components.ItemAction.prototype.getLabels"),
@@ -1046,4 +1047,105 @@ test("Russian selector headers can grow without changing other window titles or 
   assert.match(rule, /> \.window-header\s*\{[^{}]*height: auto;/);
   assert.match(rule, /& > \.window-title\s*\{[^{}]*white-space: normal;/);
   assert.doesNotMatch(rule, /font-size:|text-overflow:|word-break:/);
+});
+
+test("the feature editor only changes the class list title key and restores it on locale change", async () => {
+  const env = environment();
+  env.events.get("i18nInit")();
+  const sheet = Object.assign(new ItemSheetPF(), {
+    item: { type: "feat" }, template: "systems/pf1/templates/items/feat.hbs"
+  });
+  const original = { for: "system.associations.classes", fields: "PF1.ClassPlural", title: "PF1.LinkTypeClassAssociations" };
+  const entry = { dataset: { ...original } };
+  const element = { ...root(false), matches: () => true, querySelector(selector) {
+    if (selector === '.type-feat .tab.details .entry-selector[data-for="system.associations.classes"]') return entry;
+    if (selector === '.tab.advanced[data-tab="advanced"]') return {};
+  } };
+  env.events.get("renderItemSheet")(sheet, [element]);
+  assert.deepEqual(entry.dataset, { ...original, title: "PF1RU.Features.AssociatedClasses" });
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "en"; });
+  assert.deepEqual(entry.dataset, original);
+  entry.dataset.title = "Other.CustomTitle";
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "ru"; });
+  assert.equal(entry.dataset.title, "Other.CustomTitle");
+});
+
+test("stock class sheet localizes progression labels without touching config, system or spell IDs", async () => {
+  const env = environment();
+  const render = env.wrappers.get("pf1.applications.item.ItemSheetPF.prototype.getData");
+  const sheet = Object.assign(new ItemSheetPF(), {
+    item: { type: "class" }, template: "systems/pf1/templates/items/class.hbs"
+  });
+  const custom = "Пользовательские";
+  const config = {
+    classBAB: { low: "Низкий", med: "Средний", high: "Высокий", custom },
+    classSavingThrows: { high: "Хорошая", low: "Плохая", custom },
+    maneuverability: { custom }
+  };
+  const context = {
+    config,
+    labels: { bab: custom, saves: { fort: "Хорошая", ref: "Плохая", will: custom } },
+    system: { bab: "custom", tag: "Wizard", savingThrows: {
+      fort: { value: "high" }, ref: { value: "low" }, will: { value: "custom", custom: "@level / 2" }
+    } },
+    casting: { progression: { low: "PF1.Low", med: "PF1.Medium", high: "PF1.High", extra: "Other" } }
+  };
+  const original = structuredClone(context);
+  const get = () => render.call(sheet, async () => context);
+  assert.equal(await get(), context);
+  env.events.get("i18nInit")();
+  const view = await get();
+  assert.deepEqual(view.config.classBAB, { ...config.classBAB, custom: "Формула" });
+  assert.deepEqual(view.config.classSavingThrows, { ...config.classSavingThrows, custom: "Формула" });
+  assert.deepEqual(view.labels, { bab: "Формула", saves: { fort: "Хорошая", ref: "Плохая", will: "Формула" } });
+  assert.deepEqual(Object.keys(view.casting.progression), ["low", "med", "high", "extra"]);
+  assert.deepEqual(Object.values(view.casting.progression).map(env.game.i18n.localize), ["Низкая", "Средняя", "Высокая", "Other"]);
+  assert.equal(view.system, context.system);
+  assert.equal(view.config.maneuverability, config.maneuverability);
+  assert.deepEqual(context, original);
+  sheet.template = "other/class.hbs";
+  assert.equal(await get(), context);
+  assert.equal(await render.call(new ItemSheetPF(), async () => context), context);
+});
+
+test("class browser changes only the four custom progression captions, retaining choices and search state", async () => {
+  const env = environment();
+  env.events.get("i18nInit")();
+  const render = env.wrappers.get("pf1.applications.compendiumBrowser.CompendiumBrowser.prototype.getData");
+  const fields = ["system.bab", ...["fort", "ref", "will"].map(id => `system.savingThrows.${id}.value`), "system.tags"];
+  const choices = [{ key: "custom", label: "Пользовательские", active: true }, { key: "none", label: "Нет" }];
+  const context = { query: "custom", filters: fields.map(field => ({ field, choices })) };
+  const original = structuredClone(context);
+  const get = typeName => render.call({ constructor: { typeName } }, async () => context);
+  const view = await get("PF1.Classes");
+  assert.equal(view.query, "custom");
+  for (const [i, filter] of view.filters.entries()) {
+    assert.equal(filter.field, fields[i]);
+    assert.deepEqual(filter.choices, i === 4 ? choices : [{ ...choices[0], label: "Формула" }, choices[1]]);
+  }
+  assert.deepEqual(context, original);
+  assert.equal(await get("PF1.Feats"), context);
+  env.game.i18n.lang = "en";
+  assert.equal(await get("PF1.Classes"), context);
+});
+
+test("only the class browser BAB heading gets space for the active filter count", async () => {
+  const env = environment();
+  env.events.get("i18nInit")();
+  const app = { constructor: { typeName: "PF1.Classes" } };
+  const heading = root(false);
+  const win = {
+    matches: selector => selector === ".pf1.compendium-browser",
+    querySelector: selector => selector === '.filter[data-filter-id="abc123"] > h3' ? heading : null
+  };
+  const data = { filters: [{ field: "system.tags", id: "tags" }, { field: "system.bab", id: "abc123" }] };
+  const render = env.events.get("renderCompendiumBrowser");
+  render({ constructor: { typeName: "PF1.Items" } }, [win], data);
+  assert.equal(heading.hasAttribute("data-pf1-ru-bab-filter"), false);
+  render(app, [win], data);
+  assert.equal(heading.hasAttribute("data-pf1-ru-bab-filter"), true);
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "en"; });
+  assert.equal(heading.hasAttribute("data-pf1-ru-bab-filter"), false);
+  env.events.get("closeCompendiumBrowser")(app);
+  assert.equal(env.links.size, 0);
 });

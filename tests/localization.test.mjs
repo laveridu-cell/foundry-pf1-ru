@@ -558,7 +558,7 @@ test("health settings overlay all 33 labels before use without writing settings 
   assert.equal(dictionary.MaximizedLimit, "Число максимальных КЗ");
   assert.equal(dictionary.Class.base, "КЗ класса");
   assert.equal(dictionary.Class.npc, "КЗ класса NPC");
-  assert.equal(dictionary.Class.racial, "КЗ вида");
+  assert.equal(dictionary.Class.racial, "КЗ народа");
   assert.equal(dictionary.WoundsAndVigor.Label, "Раны и энергия");
   assert.equal(dictionary.WoundThresholds.Label, "Пороги ранений");
   assert.equal(dictionary.WoundThresholds.Gritty, "Удвоенные штрафы");
@@ -613,7 +613,7 @@ test("editorial overrides fix full labels while CasterLevel and unrelated health
 test("editorial terminology replaces old captions without revoking HP abbreviation or implementing the pending class-row label", async () => {
   const glossary = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
   const own = JSON.parse(await readFile(new URL("lang/overrides/phenomen.json", root)));
-  const hp = glossary.terms.filter(({ en }) => en === "Hit Points");
+  const hp = glossary.terms.filter(({ en, key }) => en === "Hit Points" && key !== "PF1.FavouredClass.Bonuses.hp");
   assert.equal(hp.length, 2, "creature health and item durability have independent terms");
   const health = hp.find(({ key }) => key === "PF1.HitPoints");
   const durability = hp.find(({ ru }) => ru === "Пункты прочности");
@@ -625,10 +625,14 @@ test("editorial terminology replaces old captions without revoking HP abbreviati
   assert.equal(changed.length, 5);
   for (const term of changed) {
     assert.equal(term.status, "approved");
-    assert.equal(term.history.length, 1);
-    assert.equal(term.history[0].status, "superseded");
-    assert.equal(term.history[0].replacedBy, term.ru);
-    assert.notEqual(term.history[0].ru, term.ru);
+    const racial = term.key.endsWith(".racial");
+    assert.equal(term.history.length, racial ? 2 : 1);
+    if (racial) assert.deepEqual(term.history.map(t => t.ru), ["Видовые кости здоровья", "КЗ вида"]);
+    for (const [index, previous] of term.history.entries()) {
+      assert.equal(previous.status, "superseded");
+      assert.equal(previous.replacedBy, term.history[index + 1]?.ru ?? term.ru);
+      assert.notEqual(previous.ru, term.ru);
+    }
   }
   const pending = glossary.contextReview.find(({ id }) => id === "UI-16-CL");
   assert.equal(pending.approvedLabelRu, "Классы");
@@ -926,7 +930,6 @@ test("action editor and actor captions use their assigned layers and preserve in
     "PF1.ExtraAttacks.Advanced": "Iteratives + Custom",
     "PF1.Iterative": "Повторяющийся",
     "PF1.LevelUp.Increase": "Level up {class}",
-    "PF1.Subtypes.Item.class.prestige.Single": "Prestige Class",
     "LittleHelper.QuickSkills.ActorTitle": "Quick Skills for {name} [{id}]"
   };
   const env = environment();
@@ -1529,7 +1532,7 @@ test("skill and ability overlays format names and keep the shared roll dialog, P
   assert.equal(dictionary.PF1.Roll, "Бросок");
   assert.equal(dictionary.PF1.Rolls.Check.OverrideHint, "напр. 2d20kl");
   assert.equal(dictionary.PF1.Rolls.BonusHint, "напр. 1d6[Inspiration] + 2[Aid] + 1");
-  assert.equal(dictionary.PF1.Subtypes.Item.class.prestige.Single, "Prestige Class");
+  assert.equal(dictionary.PF1.Subtypes.Item.class.prestige.Single, "Престиж-класс");
   assert.equal(dictionary.LittleHelper.QuickSkills.DefaultTitle, "Default Quick Skills");
 });
 
@@ -2335,7 +2338,7 @@ test("scrolling feedback keeps signed amounts and names of abilities in the supp
     "+1 пунктов ран", "+2 пунктов ран", "+5 пунктов ран"
   ]);
   assert.equal(dictionary.PF1.Wounds, "Wounds");
-  assert.equal(dictionary.PF1.Vigor, "Vigor");
+  assert.equal(dictionary.PF1.Vigor, "Пункты энергии");
 });
 
 test("English and other systems receive no overlay requests", async () => {
@@ -2827,8 +2830,8 @@ test("selector titles format both specifiers and preserve inherited templates an
   assert.equal(EntrySelector.TitleIsolated, "{item} – {title}");
   assert.equal(EntrySelector.TitleOwned, "{item} – {actor} – {title}");
   assert.equal(EntrySelector.Title, "Редактор записей");
-  assert.deepEqual(ItemSelector, { Items: "Items", Title: "Item Selector", Quantity: "Количество" });
-  assert.deepEqual(DocumentSelector, { Title: "Document Selector", None: "Нет" });
+  assert.deepEqual(ItemSelector, { Items: "Предметы", Title: "Выбор предмета", Quantity: "Количество" });
+  assert.deepEqual(DocumentSelector, { Title: "Выбор документа", None: "Нет" });
 });
 
 test("interface localization preserves exact base types, custom proficiencies and existing attacks", async () => {
@@ -2849,4 +2852,71 @@ test("interface localization preserves exact base types, custom proficiencies an
   const custom = new Set(actor.system.traits.weaponProf);
   assert.ok(weapon.system.baseTypes.some(value => custom.has(value)));
   for (const value of ["dagger", "Dagger ", "Кинжал (Dagger)", "Мой вид"]) assert.ok(!custom.has(value));
+});
+
+test("class associations, HD, casting and favoured class captions match the approved glossary and layers", async () => {
+  const expected = {
+    "PF1.LinkTypeClassAssociations": "Связанные особенности",
+    "PF1.LinkHelpClassAssociations": "При достижении указанного уровня класса связанные предметы автоматически добавляются персонажу. Здесь можно указать только предметы из библиотек.",
+    "PF1.Tags": "Теги",
+    "PF1.AssociatedClass": "Связанный класс",
+    "PF1.Application.DocumentSelector.Title": "Выбор документа",
+    "PF1.Application.ItemSelector.Title": "Выбор предмета",
+    "PF1.Application.ItemSelector.Items": "Предметы",
+    "PF1.Subtypes.Item.class.prestige.Single": "Престиж-класс",
+    "PF1.Subtypes.Item.class.npc.Single": "Класс NPC",
+    "PF1.Subtypes.Item.class.racial.Single": "КЗ народа",
+    "PF1.Subtypes.Item.class.mythic.Single": "Мифический путь",
+    "PF1.HealthPerTier": "ПЗ за ранг",
+    "PF1.CustomHitDice": "Своя формула КЗ",
+    "PF1.CustomHitDiceHint": "Например, floor(@item.level / 2)",
+    "PF1.Vigor": "Пункты энергии",
+    "PF1.Application.Settings.Health.Class.racial": "КЗ народа",
+    "PF1.BAB": "Базовый модификатор атаки",
+    "PF1.Any": "Любое",
+    "PF1.StartingWealth": "Начальное богатство",
+    "PF1.AverageShort": "В среднем",
+    "PF1.ClassSkills": "Классовые навыки",
+    "PF1.CustomSkill": "Свой навык",
+    "PF1.FavouredClass.Bonuses.Label": "Бонусы избранного класса",
+    "PF1.FavouredClass.Bonuses.hp": "Пункты здоровья",
+    "PF1.FavouredClassBonus.HP": "Пункт здоровья",
+    "PF1.FavouredClass.Bonuses.skill": "Пункты навыков",
+    "PF1.FavouredClassBonus.Skill": "Пункт навыка",
+    "PF1.FavouredClass.Bonuses.alt": "Альтернативный бонус",
+    "PF1.FavouredClassBonus.Alt": "Альтернативный бонус",
+    "PF1.SpellCasting": "Сотворение заклинаний",
+    "PF1.SpellcastingAbility": "Характеристика заклинателя",
+    "PF1.LevelOffset": "Поправка к УЗ",
+    "PF1.CreateSpellbook": "Создать книгу заклинаний",
+    "PF1.Error.NoFreeSpellbooks": "Нет свободных книг заклинаний",
+    "PF1RU.Features.AssociatedClasses": "Связанные классы"
+  };
+  const corrections = new Set([
+    "PF1.LinkTypeClassAssociations", "PF1.Tags", "PF1.Vigor", "PF1.BAB", "PF1.ClassSkills",
+    "PF1.SpellCasting", "PF1.SpellcastingAbility"
+  ]);
+  const [system, overrides, glossary] = await Promise.all([
+    "lang/system/pf1.json", "lang/overrides/phenomen.json", "terminology/glossary.json"
+  ].map(async file => JSON.parse(await readFile(new URL(file, root)))));
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const inherited = {
+    "PF1.Custom": "Пользовательские", "PF1.Formula": "Формула", "PF1.Low": "Низкий",
+    "PF1.Medium": "Средний", "PF1.High": "Высокий", "PF1.Good": "Хорошая", "PF1.Poor": "Плохая"
+  };
+  for (const [k, label] of Object.entries(inherited)) setPath(dictionary, k, label);
+  await applyTranslations(env);
+  for (const [key, label] of Object.entries(expected)) {
+    const [active, other] = corrections.has(key) ? [overrides, system] : [system, overrides];
+    assert.equal(atPath(active, key), label, key);
+    assert.equal(atPath(other, key), undefined, key);
+    assert.equal(atPath(dictionary, key), label, key);
+    assert.equal(glossary.terms.find(t => t.key === key && t.status === "approved")?.ru, label, key);
+  }
+  for (const [key, value] of Object.entries(inherited)) {
+    assert.equal(atPath(dictionary, key), value);
+    assert.equal(atPath(system, key), undefined);
+    assert.equal(atPath(overrides, key), undefined);
+  }
 });

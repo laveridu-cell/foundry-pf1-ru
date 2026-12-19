@@ -695,3 +695,10 @@
     line-height: 1.3;
   }
 }
+
+/* Let the active count wrap as a unit after the long BAB heading. */
+.app.pf1.compendium-browser .window-content .sidebar .filter-container > .filter > h3[data-pf1-ru-bab-filter] > .filter-count {
+  position: static;
+  display: inline-block;
+  white-space: nowrap;
+}
