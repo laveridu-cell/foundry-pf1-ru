@@ -129,6 +129,28 @@ class AuditTests(unittest.TestCase):
                                        "25 ft. plus five feet per level", self.policy)[0], "untranslated")
         self.assertEqual(audit.coverage("PF1.Format", "{value} – {unit}", "{value} – {unit}", self.policy)[0], "notation")
 
+    def test_inherited_class_sheet_labels_keep_approved_meanings_without_overrides(self):
+        rows = {e["key"]: e for e in audit.read_json(audit.AUDIT / "inventory.json")["entries"]}
+        inherited = {
+            "PF1.BrowseFeats": "Посмотреть особенности",
+            "PF1.BrowseClasses": "Посмотреть классы",
+            "PF1.BrowseRaces": "Посмотреть народы",
+            "PF1.Info_FirstClass_Compendium": "Библиотеки классов",
+            "PF1.Summary": "Сводка",
+            "PF1.Source": "Источник",
+            "PF1.Compendium": "Библиотека",
+            "PF1.Total": "Всего",
+            "PF1.CreateItem": "Создать предмет",
+            "PF1.DuplicateItem": "Дублировать предмет",
+            "PF1.Usage": "Применение",
+            "PF1.Action": "Действие",
+            "PF1.Custom": "Пользовательские",
+        }
+        for key, text in inherited.items():
+            with self.subTest(key=key):
+                self.assertEqual(rows[key]["phenomen"]["sha256"], audit.digest(text))
+                self.assertFalse(rows[key]["module"]["present"])
+
     def test_public_inventory_is_consistent_and_has_no_full_upstream_text(self):
         audit.check_inventory(audit.AUDIT / "inventory.json")
 

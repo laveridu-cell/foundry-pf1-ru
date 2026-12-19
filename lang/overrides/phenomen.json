@@ -83,7 +83,9 @@
     "SpellCasting": "Сотворение заклинаний",
     "SpellcastingAbility": "Характеристика заклинателя",
     "CROffset": "Поправка к классу опасности",
-    "LinkTypeChildren": "Дочерние предметы"
+    "LinkTypeChildren": "Дочерние предметы",
+    "BonusFeatFormula": "Формула дополнительных черт",
+    "ByBonus": "За счёт бонусов"
   },
   "EFFECT": {
     "StatusHover": "Парение",
