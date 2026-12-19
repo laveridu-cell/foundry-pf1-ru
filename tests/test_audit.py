@@ -39,6 +39,26 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(row["phenomen"]["sha256"], audit.digest("Испытание"))
         self.assertIsNone(row["phenomen"]["value"])
 
+    def test_extra_paragraph_is_required_only_for_our_equipment_hint(self):
+        key = "PF1.BaseTypes.Description"
+        original = "First<p>Example"
+        extra = "Начало<p>Пример<p>Пояснение"
+
+        def issues(name, value):
+            overlay = {name: {"value": value, "path": "lang/system/pf1.json"}}
+            row = audit.build_inventory({name: original}, {name: original}, overlay, self.policy)["entries"][0]
+            return row["effective_technical_issues"]
+
+        self.assertEqual(issues(key, extra), [])
+        for changed in ["Начало<p>Пример", extra + "<p>Ещё", extra.replace("<p>", "<br>")]:
+            self.assertIn("technical:html_tags", issues(key, changed))
+        self.assertIn("technical:html_attributes", issues(key, extra.replace("<p>", '<p class="changed">')))
+        self.assertIn("technical:placeholders", issues(key, extra + "{unexpected}"))
+        self.assertIn("technical:html_tags", issues("PF1.Other.Description", extra))
+        base = audit.build_inventory({key: original}, {key: extra}, {}, self.policy)["entries"][0]
+        self.assertIn("technical:html_tags", base["phenomen_technical_issues"])
+        self.assertIn("technical:html_tags", base["effective_technical_issues"])
+
     def test_placeholder_multiplicity_markup_links_and_rolls(self):
         original = '<a href="/one" data-id="fixed">{name} {name}</a> [[/r 1d6]] @UUID[Actor.a] <code>@hp.max</code>'
         changed = '<a href="/two" data-id="changed">{name}</a> [[/r 2d6]] @UUID[Actor.b] <code>@hp.min</code>'
