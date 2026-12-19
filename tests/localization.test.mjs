@@ -1607,7 +1607,6 @@ test("chat card captions format numbers and keep neighboring labels and deferred
   }
   const preserved = {
     "PF1.SkillTypeBackground": "Фоновые",
-    "PF1.FootnotesHint": "Notes printed at the bottom of a chat card only.",
     "PF1.Activation.standard.Plural": "Standard Actions",
     "PF1.CasterLevel": "Уровень заклинателя",
     "LittleHelper.QuickSkills.DefaultTitle": "Default Quick Skills",
@@ -2580,7 +2579,7 @@ test("action and item editors use the approved shared captions without relabelin
     BaseFormula: "Базовая формула", AddBaseInstance: "Добавить компонент базового урона", Offsets: "Поправки",
     QuickCombat: "Вкладка Бой", CastsPerDayUsedFormula: "Формула расхода суточных применений",
     SpellSlotCost: "Количество расходуемых ячеек", SpellPointsCost: "Стоимость в пунктах заклинаний",
-    QuickCombatHint: "Existing hint"
+    QuickCombatHint: "Также показывать этот предмет на вкладке «Бой»."
   })) assert.equal(pf1[key], value, key);
 });
 
@@ -3080,4 +3079,65 @@ test("level-up wizard and report use approved labels and preserve inherited capt
   for (const mode of ["Manual", "Roll", "Auto", "Static"]) {
     assert.ok(Chat.Health[mode].replace("{add}", anchor).endsWith(": " + anchor), mode);
   }
+});
+
+test("shared item actions, charges and notes retain the upstream names, markup and approved contexts", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
+  const glossary = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const inherited = {
+    "PF1.Base": "Базовый",
+    "PF1.MaximumUsesFormula": "Максимум применений",
+    "PF1.Value": "Стоимость",
+    "PF1.Unlimited": "Неограниченная"
+  };
+  const expected = {
+    "PF1.NoDescription": "Нет описания.",
+    "PF1.Instructions": "Инструкции",
+    "PF1.NoInstrutions": "Инструкций нет.",
+    "PF1.QuickCombatHint": "Также показывать этот предмет на вкладке «Бой».",
+    "PF1.Delete": "Удалить",
+    "PF1.DeleteItemTitle": "Удаление предмета: {name}",
+    "PF1.DeleteChildLinks": "Также будут удалены следующие связанные предметы",
+    "PF1.EditAction": "Редактировать действие",
+    "PF1.DuplicateAction": "Дублировать действие",
+    "PF1.DeleteAction": "Удалить действие",
+    "PF1.DeleteActionTitle": "Удаление действия: {name}",
+    "PF1.DeleteActionConfirmation": "Удалить это действие из «{name}»?",
+    "PF1.ChargeSource": "Источник зарядов",
+    "PF1.ChargeCostItemFormulaHint": "Сколько зарядов, применений, пунктов заклинаний и других ресурсов предмет расходует по умолчанию. Отрицательные значения восстанавливают заряды.",
+    "PF1.ChargeCostFormula": "Формула расхода зарядов",
+    "PF1.RechargeFormulaHint": "При восстановлении количество зарядов становится равным результату формулы. Чтобы изменить текущее количество зарядов на заданную величину, включите в формулу <code>@item.uses.value</code>.",
+    "PF1.RechargeFormula": "Формула восстановления зарядов",
+    "PF1.PricePerCharge": "Цена за заряд",
+    "PF1.EffectNotesHint": "Эти примечания отображаются отдельно для каждого результата, например для каждой атаки.",
+    "PF1.FootnotesHint": "Эти примечания отображаются только внизу карточки чата."
+  };
+  for (const key of Object.keys(expected)) setPath(dictionary, key, fixtures.pf1.keys[key]);
+  for (const [key, text] of Object.entries(inherited)) setPath(dictionary, key, text);
+  await applyTranslations(env);
+  for (const [key, text] of Object.entries(expected)) {
+    assert.equal(atPath(dictionary, key), text, key);
+    assert.equal(atPath(system, key), text, key);
+    assert.equal(glossary.terms.find(term => term.key === key)?.ru, text, key);
+  }
+  for (const [key, text] of Object.entries(inherited)) {
+    assert.equal(atPath(dictionary, key), text, key);
+    assert.equal(atPath(system, key), undefined, key);
+  }
+  const { PF1, PF1RU } = dictionary;
+  assert.equal(PF1.NoInstructions, undefined);
+  assert.equal(PF1.DeleteItemTitle.replace("{name}", "Предмет"), "Удаление предмета: Предмет");
+  assert.equal(PF1.DeleteActionTitle.replace("{name}", "Атака"), "Удаление действия: Атака");
+  assert.equal(PF1.DeleteActionConfirmation.replace("{name}", "Лук"), "Удалить это действие из «Лук»?");
+  assert.equal(PF1.StackDetails.Base.replace("{value}", "12"), "Базовое значение: 12");
+  assert.equal(PF1.Infinite, "Бессрочно");
+  assert.equal(PF1RU.LimitedUses.Unlimited, "Неограниченно");
+  assert.equal(PF1RU.LevelUp.Health.Value, "Значение");
+  assert.equal(PF1RU.DictionaryFlags.Value, "Значение");
+  assert.equal(PF1.UnidentifiedDescription, "Описание");
+  assert.equal(PF1.EffectNotes, "Примечания к эффектам");
+  assert.equal(PF1.Footnotes, "Примечания к действию");
 });

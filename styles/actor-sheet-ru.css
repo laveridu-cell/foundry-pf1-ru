@@ -752,3 +752,25 @@
 .app.pf1.level-up[data-pf1-ru-level-up-layout] form .fcb ul.choices li.choice h3 > .value {
   position: static;
 }
+
+/* Russian item actions. Allow a long name to wrap beside its counter and controls. */
+.pf1.sheet.item[data-pf1-ru-item-layout] .action-parts .action-part > .item-name > h4 {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* PF1 adds the document name to these titles. Leave unrelated editors and dialogs alone. */
+dialog.application.pf1-v2:is(.delete-item, .delete-action):not(.minimized) > .window-header,
+form.application.pf1-v2.html-editor:has([name="system.description.instructions"]) > .window-header,
+.pf1.sheet.item-action[data-pf1-ru-action-layout]:not(.minimized) > .window-header {
+  flex-basis: auto;
+  height: auto;
+  min-height: var(--header-height, 36px);
+
+  & > .window-title {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+  }
+}

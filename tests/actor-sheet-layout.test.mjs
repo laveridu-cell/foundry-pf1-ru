@@ -1242,3 +1242,53 @@ test("manual HP caption follows only the stock PF1 level-up form and restores on
     assert.equal(env.links.size, 0);
   }
 });
+
+test("only level-up ability tooltips reuse the base-value format and preserve PF1's numeric text", async () => {
+  const env = environment();
+  const i18n = env.game.i18n;
+  const localize = i18n.localize;
+  i18n.localize = key => key === "PF1.Base" ? "Базовый" : localize(key);
+  i18n.format = (key, { value }) => {
+    assert.equal(key, "PF1.StackDetails.Base");
+    return "Базовое значение: " + value;
+  };
+  const form = root(false);
+  form.matches = selector => selector === ".app.pf1.level-up";
+  const values = ["Базовый: 12", "Базовый: −2,50", "Чужая подсказка"];
+  const cells = values.map(tooltip => ({ dataset: { tooltip }, textContent: "14" }));
+  form.querySelector = () => undefined;
+  form.querySelectorAll = selector => selector === ".ability-scores > .ability-score > .value[data-tooltip]" ? cells : [];
+  const app = { template: "custom.hbs" };
+  const show = () => env.events.get("renderLevelUpForm")(app, [form]);
+  const hints = () => cells.map(cell => cell.dataset.tooltip);
+  env.events.get("i18nInit")();
+  show();
+  assert.deepEqual(hints(), values);
+  app.template = "systems/pf1/templates/apps/level-up.hbs";
+  show();
+  show();
+  assert.deepEqual(hints(), ["Базовое значение: 12", "Базовое значение: −2,50", values[2]]);
+  assert.ok(cells.every(cell => cell.textContent === "14"));
+  cells[0].dataset.tooltip = "Базовый: 13";
+  show();
+  assert.equal(hints()[0], "Базовое значение: 13");
+  await env.languageWrapper.call(i18n, async () => { i18n.lang = "en"; });
+  assert.deepEqual(hints(), ["Базовый: 13", values[1], values[2]]);
+  await env.languageWrapper.call(i18n, async () => { i18n.lang = "ru"; });
+  cells[1].dataset.tooltip = "Подсказка другого модуля";
+  env.events.get("closeLevelUpForm")(app);
+  assert.deepEqual(hints(), ["Базовый: 13", "Подсказка другого модуля", values[2]]);
+});
+
+test("action names and PF1 confirmations can wrap without resizing fields or other dialogs", () => {
+  const css = readFileSync(new URL("../styles/actor-sheet-ru.css", import.meta.url), "utf8");
+  const scope = ".pf1.sheet.item[data-pf1-ru-item-layout] .action-parts .action-part > .item-name > h4";
+  const rule = css.slice(css.indexOf(scope)).split("\n}")[0];
+  assert.ok(rule.startsWith(scope));
+  assert.match(rule, /white-space: normal/);
+  const dialogs = css.slice(css.indexOf("dialog.application.pf1-v2:is(.delete-item, .delete-action)")).split("\n}")[0];
+  assert.match(dialogs, /html-editor:has\(\[name="system\.description\.instructions"\]\)/);
+  assert.match(dialogs, /item-action\[data-pf1-ru-action-layout\]/);
+  assert.match(dialogs, /& > \.window-title\s*\{[^{}]*white-space: normal/);
+  assert.doesNotMatch(rule + dialogs, /font-size:|text-overflow:|word-break:/);
+});
