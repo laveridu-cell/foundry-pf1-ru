@@ -196,6 +196,9 @@ def build_inventory(english, russian, overlays, policy, usages=None, private=Fal
         expected = original
         if own and key == "PF1.BaseTypes.Description" and original.count("<p>") == 1:
             expected += "<p>"
+        # PF1 11.11 passes the attacks array on shared, not as a top-level parameter (№75.7).
+        if own and key == "PF1.ScriptCalls.Use.Info":
+            expected = expected.replace("<code>attacks</code>", "<code>shared.attacks</code>", 1)
         effective_issues = differences(expected, effective)
         flags = list(effective_issues)
         if state == "review":

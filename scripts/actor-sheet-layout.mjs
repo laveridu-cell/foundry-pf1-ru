@@ -5,6 +5,9 @@ const ITEM_MARKER = "data-pf1-ru-item-layout";
 const ACTION_MARKER = "data-pf1-ru-action-layout";
 const LEVEL_UP_MARKER = "data-pf1-ru-level-up-layout";
 const LEVEL_UP_TEMPLATE = "systems/pf1/templates/apps/level-up.hbs";
+const SOURCE_MARKER = "data-pf1-ru-source-editor";
+const SOURCE_TEMPLATE = "systems/pf1/templates/apps/content-source-editor.hbs";
+const SOURCE_DELETE_MARKER = "data-pf1-ru-source-delete";
 const SENSES_MARKER = "data-pf1-ru-senses-layout";
 const ACTOR_WINDOW = ".pf1.sheet.actor";
 const ITEM_WINDOW = ".pf1.sheet.item";
@@ -317,6 +320,19 @@ export function installActorSheetLayout({
     if (checkboxCaption?.nodeType === 3) checkboxCaption.textContent = ` ${prepared}`;
   }
 
+  // Single-line inputs cannot wrap these examples. Let CSS repeat the original
+  // placeholder below an empty field without changing its name or value.
+  function syncSourceHints(root, enabled) {
+    for (const input of root.querySelectorAll(
+      '.source input[name^="system.sources."][placeholder]:is([name$=".pages"], [name$=".id"])'
+    )) {
+      const fields = input.closest(".form-fields");
+      if (!fields) continue;
+      if (enabled) fields.dataset.pf1RuSourceHint = input.placeholder;
+      else delete fields.dataset.pf1RuSourceHint;
+    }
+  }
+
   function refresh() {
     const enabled = isRussian();
     if (enabled && roots.size) {
@@ -333,6 +349,7 @@ export function installActorSheetLayout({
 
     for (const { root, marker } of roots.values()) {
       if (marker === ACTOR_MARKER && root.hasAttribute(marker) !== Boolean(enabled)) syncActorLabels(root, enabled);
+      if (marker === SOURCE_MARKER) syncSourceHints(root, enabled);
       if (marker === LEVEL_UP_MARKER) syncLevelUpCaptions(root, enabled);
       if (marker === ITEM_MARKER) syncItemCaptions(root, enabled);
       if (marker === ITEM_MARKER || marker === ACTION_MARKER) syncMaterialFields(root, enabled);
@@ -356,6 +373,7 @@ export function installActorSheetLayout({
     if (previous && previous.root !== root) {
       previous.root.removeAttribute(previous.marker);
       if (previous.marker === ACTOR_MARKER) syncActorLabels(previous.root, false);
+      if (previous.marker === SOURCE_MARKER) syncSourceHints(previous.root, false);
       if (previous.marker === LEVEL_UP_MARKER) syncLevelUpCaptions(previous.root, false);
       if (previous.marker === ITEM_MARKER) syncItemCaptions(previous.root, false);
       if (previous.marker === ITEM_MARKER || previous.marker === ACTION_MARKER) syncMaterialFields(previous.root, false);
@@ -380,6 +398,29 @@ export function installActorSheetLayout({
     trackRoot(sheet, root, ACTOR_MARKER);
     if (root?.hasAttribute(ACTOR_MARKER)) syncActorLabels(root, isRussian());
     refresh();
+  });
+
+  hooks.on("renderContentSourceEditor", (app, html) => {
+    const root = app.template === SOURCE_TEMPLATE ? sheetRoot(app, html, ".pf1.sheet.content-source-editor") : undefined;
+    trackRoot(app, root, SOURCE_MARKER);
+    refresh();
+  });
+
+  // PF1 does not assign a specific class to this DialogV2. Match both localized
+  // strings against the same open source entry before allowing the title to wrap.
+  hooks.on("renderDialogV2", (dialog, element) => {
+    if (!isRussian() || typeof dialog.options?.content !== "string") return;
+    for (const { root, marker } of roots.values()) {
+      if (marker !== SOURCE_MARKER) continue;
+      for (const name of root.querySelectorAll('nav[data-group="sources"] .source > .name')) {
+        const entry = name.textContent.trim();
+        if (dialog.title !== game.i18n.format("PF1.ContentSource.DelTitle", { entry })) continue;
+        if (dialog.options.content !== game.i18n.format("PF1.ContentSource.DelEntryDesc", { entry })) continue;
+        trackRoot(dialog, element, SOURCE_DELETE_MARKER);
+        refresh();
+        return;
+      }
+    }
   });
 
   hooks.on("renderLevelUpForm", (app, html) => {
@@ -477,8 +518,12 @@ export function installActorSheetLayout({
     )) option.textContent = labels[option.value];
   });
 
-  for (const name of ["ActorSheet", "ItemSheet", "ItemActionSheet", "SensesSelector", "CompendiumBrowser", "LevelUpForm"]) {
+  for (const name of [
+    "ActorSheet", "ItemSheet", "ItemActionSheet", "SensesSelector", "CompendiumBrowser", "LevelUpForm",
+    "ContentSourceEditor", "DialogV2"
+  ]) {
     hooks.on(`close${name}`, (sheet) => {
+      if (!roots.has(sheet) && !usageForms.has(sheet)) return;
       trackRoot(sheet);
       usageForms.delete(sheet);
       refresh();

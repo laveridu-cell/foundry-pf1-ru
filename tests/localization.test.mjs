@@ -3156,13 +3156,13 @@ test("item links, changes and scripts use approved layers and keep code literals
     "PF1.Application.ChangeEditor.AddChange": "Добавить изменение",
     "PF1.LinkTypeChildren": "Дочерние предметы",
     "PF1.LinkHelpChildren": "При удалении этого предмета у персонажа также удаляются связанные с ним дочерние предметы.",
-    "PF1.LinkHelpCharges": "Связанные предметы используют общий запас зарядов этого предмета.",
+    "PF1.LinkHelpCharges": "Связанные предметы используют общий запас зарядов этого предмета. При создании связи их собственные настройки применений и восстановления зарядов сбрасываются.",
     "PF1.LinkTypeSupplements": "Дополнения",
     "PF1.LinkHelpSupplements": "При добавлении этого предмета персонажу вместе с ним добавляются все указанные дополнения.",
     "PF1.Hidden": "Скрыто",
     "PF1.ScriptCalls.Create": "Добавить вызов встроенного скрипта",
     "PF1.ScriptCalls.NewName": "Новый вызов скрипта",
-    "PF1.ScriptCalls.Use.Info": "Скрипт выполняется при использовании предмета, например при атаке или употреблении зелья. Дополнительный массив <code>attacks</code> содержит броски атаки этого действия, если они есть.",
+    "PF1.ScriptCalls.Use.Info": "Скрипт выполняется при использовании предмета, например при атаке или употреблении зелья. Массив <code>shared.attacks</code>, если он доступен, содержит сведения об атаках этого действия.",
     "PF1.ScriptCalls.PostUse.Info": "Скрипт выполняется после использования предмета, когда система завершит обработку действия.",
     "PF1.ScriptCalls.Toggle.Info": "Скрипт выполняется при включении или отключении эффекта или особенности. Доступна дополнительная логическая переменная <code>state</code>.",
     "PF1.ScriptCalls.ChangeLevel.Info": "Скрипт выполняется при изменении уровня класса или эффекта. Дополнительные числовые переменные <code>level.previous</code> и <code>level.new</code> содержат предыдущий и новый уровень соответственно."
@@ -3176,7 +3176,10 @@ test("item links, changes and scripts use approved layers and keep code literals
     assert.equal(atPath(correction ? overrides : system, key), text, key);
     assert.equal(atPath(correction ? system : overrides, key), undefined, key);
     assert.equal(glossary.terms.find(term => term.key === key)?.ru, text, key);
-    assert.deepEqual(text.match(/<code>.*?<\/code>/g), upstream[key].match(/<code>.*?<\/code>/g), key);
+    const code = key === "PF1.ScriptCalls.Use.Info"
+      ? ["<code>shared.attacks</code>"]
+      : upstream[key].match(/<code>.*?<\/code>/g);
+    assert.deepEqual(text.match(/<code>.*?<\/code>/g), code, key);
   }
 });
 
@@ -3199,4 +3202,73 @@ test("mechanical flags, custom flags, tags and class links stay distinct across 
   assert.equal(PF1.LinkTypeClassAssociations, "Связанные особенности");
   assert.equal(PF1RU.Features.AssociatedClasses, "Связанные классы");
   assert.equal(PF1.DeleteChildLinks, "Также будут удалены следующие связанные предметы");
+});
+
+test("content source UI keeps PF1 formats, examples and document placeholders", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const read = async file => JSON.parse(await readFile(new URL(file, root)));
+  const upstream = (await read("tests/fixtures/upstream-keys.json")).pf1.keys;
+  const system = await read("lang/system/pf1.json");
+  const glossary = await read("terminology/glossary.json");
+  const expected = {
+    "PF1.ContentSource.Info.Edition": "Издание",
+    "PF1.ContentSource.Info.Errata": "Эррата",
+    "PF1.ContentSource.Info.Release": "Дата выхода",
+    "PF1.ContentSource.Info.Publisher": "Издатель",
+    "PF1.ContentSource.Info.Title": "Название",
+    "PF1.ContentSource.Info.TitleHint": "Название источника, обычно название книги.",
+    "PF1.ContentSource.Info.EditionHint": "Например, 6",
+    "PF1.ContentSource.Info.Pages": "Страницы",
+    "PF1.ContentSource.Info.PagesHint": "Номер страницы, диапазон (например, 276-278) или список (например, 124,270)",
+    "PF1.ContentSource.Info.IDHint": "Идентификатор книги или аналогичный код, например PZO1110",
+    "PF1.ContentSource.Info.ErrataHint": "Версия или дата исправлений",
+    "PF1.ContentSource.Info.PublisherHint": "Например, Paizo",
+    "PF1.ContentSource.Extras": "Дополнительные источники",
+    "PF1.ContentSource.Pages": "с. {pages}",
+    "PF1.ContentSource.EditHint": "Изменить сведения об источнике",
+    "PF1.ContentSource.NewEntry": "Новый источник",
+    "PF1.ContentSource.DelEntry": "Удалить источник",
+    "PF1.ContentSource.AddEntry": "Добавить источник",
+    "PF1.ContentSource.Autofill": "Заполнено автоматически из реестра источников.",
+    "PF1.ContentSource.Title": "Источники: {name}",
+    "PF1.ContentSource.DelTitle": "Удаление источника: {entry}",
+    "PF1.ContentSource.DelEntryDesc": "Удалить источник «{entry}»?",
+    "PF1.ContentSource.Errors.DuplicateID": "Источник с таким ID уже существует."
+  };
+  dictionary.PF1.ContentSource = { Info: { ID: "ID" }, DateFormat: "YYYY-MM-DD" };
+  for (const key of Object.keys(expected)) setPath(dictionary, key, upstream[key]);
+  await applyTranslations(env);
+  for (const [key, text] of Object.entries(expected)) {
+    assert.equal(atPath(dictionary, key), text, key);
+    assert.equal(glossary.terms.find(term => term.key === key)?.ru, text, key);
+    assert.deepEqual(text.match(/\{\w+\}/g), upstream[key].match(/\{\w+\}/g), key);
+  }
+  const sources = dictionary.PF1.ContentSource;
+  assert.equal(sources.Info.ID, "ID");
+  assert.equal(sources.DateFormat, "YYYY-MM-DD");
+  assert.equal(system.PF1.ContentSource.Info.ID, undefined);
+  assert.equal(system.PF1.ContentSource.DateFormat, undefined);
+  assert.equal(sources.Missing, "Нет сведений об источнике");
+  for (const pages of ["124", "276-278", "124,270"]) {
+    assert.equal(sources.Pages.replace("{pages}", pages), "с. " + pages);
+  }
+});
+
+test("source translations leave registry entries, stored metadata and other locales untouched", async () => {
+  for (const lang of ["en", "ru"]) {
+    const env = environment({ lang });
+    const dictionary = env.game.i18n.translations;
+    dictionary.PF1.ContentSource = { Info: { Publisher: "Publisher" } };
+    const registry = new Map([["PZO1110", { name: "Core Rulebook", abbr: "CRB", publisher: "Paizo" }]]);
+    const sources = [{ id: "PZO1110", edition: 6, pages: "276-278" },
+      { title: "Test", date: "2020-12-31", publisher: "Paizo", errata: "v2", pages: "124,270" }];
+    env.game.pf1 = { registry: { sources: registry } };
+    env.game.items = [{ system: { sources } }];
+    const original = structuredClone([env.game.pf1, env.game.items]);
+    await applyTranslations(env);
+    assert.deepEqual([env.game.pf1, env.game.items], original);
+    assert.equal(dictionary.PF1.ContentSource.Info.Publisher, lang === "ru" ? "Издатель" : "Publisher");
+    if (lang === "en") assert.deepEqual(env.requested, []);
+  }
 });
