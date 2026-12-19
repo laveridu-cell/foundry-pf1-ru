@@ -29,6 +29,8 @@ class ItemSheetPF_Container extends ItemSheetPF {
   template = "systems/pf1/templates/items/container.hbs";
 }
 
+class FeatBrowser { static typeName = "PF1.Feats"; }
+
 class ItemActionSheet {
   template = "systems/pf1/templates/apps/item-action.hbs";
 }
@@ -114,7 +116,8 @@ function environment({ lang = "ru", system = "pf1", active = true, helper = fals
   const getActorSheets = () => ({ ActorSheetPFCharacter, ActorSheetPFNPC });
   const getItemSheets = () => ({ ItemSheetPF, ItemSheetPF_Container });
   installActorSheetLayout({
-    game, hooks, utils, wrapper, getActorSheets, getItemSheets, getActionSheet: () => ItemActionSheet,
+    game, hooks, utils, wrapper, getActorSheets, getItemSheets, getFeatBrowser: () => FeatBrowser,
+    getActionSheet: () => ItemActionSheet,
     getSensesSelector: () => SensesSelector, document
   });
   return {
@@ -1148,4 +1151,52 @@ test("only the class browser BAB heading gets space for the active filter count"
   assert.equal(heading.hasAttribute("data-pf1-ru-bab-filter"), false);
   env.events.get("closeCompendiumBrowser")(app);
   assert.equal(env.links.size, 0);
+});
+
+test("only the stock feat browser title uses the broader Features label", () => {
+  const { game, events, wrappers } = environment();
+  const labels = Object.freeze({ "PF1.Feats": "Черты", "PF1.Features": "Особенности" });
+  game.i18n.localize = key => labels[key] ?? key;
+  game.i18n.format = (key, data) => {
+    assert.equal(key, "PF1.CompendiumBrowserTitle");
+    return `Поиск — ${data.type}`;
+  };
+  const getter = wrappers.get("pf1.applications.compendiumBrowser.CompendiumBrowser.prototype.title");
+  const browser = new FeatBrowser();
+  const title = (app, original = "Поиск — Черты") => getter.call(app, () => original);
+  assert.equal(title(browser), "Поиск — Черты");
+  events.get("i18nInit")();
+  assert.equal(title(browser), "Поиск — Особенности");
+  assert.equal(FeatBrowser.typeName, "PF1.Feats");
+  assert.equal(game.i18n.localize("PF1.Feats"), "Черты");
+  assert.equal(title(browser, "Особое окно"), "Особое окно");
+  class OtherBrowser extends FeatBrowser {}
+  assert.equal(title(new OtherBrowser()), "Поиск — Черты");
+  assert.equal(title({ constructor: { typeName: "PF1.Classes" } }, "Поиск — Классы"), "Поиск — Классы");
+  game.i18n.lang = "en";
+  assert.equal(title(browser, "Compendium Browser: Feats"), "Compendium Browser: Feats");
+});
+
+test("Russian feature layout wraps intact subtype and ability selects only in the stock details pair", async () => {
+  const css = readFileSync(new URL("../styles/actor-sheet-ru.css", import.meta.url), "utf8");
+  const selector = '.pf1.sheet.item.type-feat[data-pf1-ru-item-layout] .tab.details[data-tab="details"]';
+  const start = css.indexOf(selector);
+  assert.ok(start >= 0);
+  const rule = css.slice(start, css.indexOf("\n}", start) + 2);
+  assert.ok(rule.includes('.form-group.select:has(> .form-fields > select[name="system.subType"] + select[name="system.abilityType"])'));
+  assert.match(rule, /& > \.form-fields \{[^}]*flex-wrap: wrap/);
+  assert.match(rule, /& > \.form-fields > select \{[^}]*flex: 1 1 max\(196px, 15em\)/);
+  assert.doesNotMatch(rule, /font-size|text-overflow|overflow: hidden/);
+
+  const env = environment();
+  env.events.get("i18nInit")();
+  const sheet = Object.assign(new ItemSheetPF(), {
+    item: { type: "feat" }, template: "systems/pf1/templates/items/feat.hbs"
+  });
+  const element = { ...root(false), matches: () => true,
+    querySelector: selector => selector === '.tab.advanced[data-tab="advanced"]' ? {} : null };
+  env.events.get("renderItemSheet")(sheet, [element]);
+  assert.equal(element.hasAttribute("data-pf1-ru-item-layout"), true);
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "en"; });
+  assert.equal(element.hasAttribute("data-pf1-ru-item-layout"), false);
 });

@@ -81,7 +81,8 @@
     "BAB": "Базовый модификатор атаки",
     "ClassSkills": "Классовые навыки",
     "SpellCasting": "Сотворение заклинаний",
-    "SpellcastingAbility": "Характеристика заклинателя"
+    "SpellcastingAbility": "Характеристика заклинателя",
+    "CROffset": "Поправка к классу опасности"
   },
   "EFFECT": {
     "StatusHover": "Парение",

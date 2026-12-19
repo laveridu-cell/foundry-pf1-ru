@@ -8,6 +8,7 @@ Hooks.once("init", () => {
     game, hooks: Hooks, utils: foundry.utils, wrapper: globalThis.libWrapper,
     getActorSheets: () => globalThis.pf1?.applications?.actor,
     getItemSheets: () => globalThis.pf1?.applications?.item,
+    getFeatBrowser: () => globalThis.pf1?.applications?.compendiumBrowser?.FeatBrowser,
     getActionSheet: () => globalThis.pf1?.applications?.component?.ItemActionSheet,
     getSensesSelector: () => globalThis.pf1?.applications?.SensesSelector,
     document: globalThis.document

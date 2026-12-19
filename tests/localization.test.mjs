@@ -213,7 +213,7 @@ test("item and action overlays replace English labels without replacing unrelate
   env.game.i18n.translations.TYPES = { Item: { ...items, thirdParty: "Другой модуль" } };
   Object.assign(env.game.i18n.translations.PF1, {
     ActionTypes: { ...actions, thirdParty: "Другое действие" },
-    Subtypes: { Item: { feat: { feat: { Single: "Черта из базового перевода", Plural: "Feats" } } } },
+    Subtypes: { Item: { feat: { feat: { Single: "Feat", Plural: "Feats" }, extra: { Single: "Свой подтип" } } } },
     SavingThrow: "Испытание",
     LimitedUses: { Periods: { single: "Single Use", thirdParty: "Период другого модуля" } }
   });
@@ -231,7 +231,8 @@ test("item and action overlays replace English labels without replacing unrelate
   assert.equal(dictionary.PF1.ActionTypes.thirdParty, "Другое действие");
   const { buff, feat } = dictionary.PF1.Subtypes.Item;
   assert.ok(buff, "the approved buff categories are a separate subtree");
-  assert.deepEqual(feat.feat, { Single: "Черта из базового перевода", Plural: "Черты" });
+  assert.deepEqual(feat.feat, { Single: "Черта", Plural: "Черты" });
+  assert.equal(feat.extra.Single, "Свой подтип");
   assert.equal(dictionary.PF1.LimitedUses.Periods.thirdParty, "Период другого модуля");
   assert.equal(dictionary.PF1.LimitedUses.Periods.single, "Однократно");
   assert.deepEqual(Object.fromEntries(["race", "buff", "consumable", "implant"].map((id) => [id, dictionary.TYPES.Item[id]])), {
@@ -2919,4 +2920,89 @@ test("class associations, HD, casting and favoured class captions match the appr
     assert.equal(atPath(system, key), undefined);
     assert.equal(atPath(overrides, key), undefined);
   }
+});
+
+test("singular feat and attack labels preserve distinct subtypes and the broader buff category", async () => {
+  const env = environment();
+  await applyTranslations(env);
+  const { PF1, TYPES } = env.game.i18n.translations;
+  const { feat, attack, buff } = PF1.Subtypes.Item;
+  const check = (group, id, Single, Plural) => assert.deepEqual(group[id], { Single, Plural }, id);
+  check(feat, "feat", "Черта", "Черты");
+  check(feat, "classFeat", "Классовая особенность", "Классовые особенности");
+  check(feat, "trait", "Штрих", "Штрихи");
+  check(feat, "racial", "Особенность народа", "Особенности народа");
+  check(feat, "template", "Шаблон", "Шаблоны");
+  check(feat, "misc", "Разное", "Разное");
+  check(attack, "weapon", "Атака оружием", "Атаки оружием");
+  check(attack, "natural", "Естественная атака", "Естественные атаки");
+  check(attack, "ability", "Классовая способность", "Классовые способности");
+  check(attack, "racialAbility", "Способность народа", "Способности народа");
+  check(attack, "item", "Предмет", "Предметы");
+  check(attack, "misc", "Разное", "Разное");
+  check(buff, "feat", "Особенности", "Особенности");
+  assert.equal(TYPES.Item.feat, "Особенность");
+  assert.equal(PF1.Error.FeatDisabled, "Эта особенность отключена");
+  for (const [id, label] of Object.entries({
+    na: "Естественная (Ест)", ex: "Экстраординарная (Экс)", su: "Сверхъестественная (Св)", sp: "Псевдозаклинание (Пс)"
+  })) {
+    const { Label, Short } = PF1.AbilityTypes[id];
+    assert.equal(`${Label} (${Short})`, label);
+  }
+});
+
+test("trait and race builder dictionaries retain all IDs, third-party choices and separate template and movement labels", async () => {
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const retained = {
+    "PF1.Feats": "Черты", "PF1.Features": "Особенности", "PF1.PACKS.class-abilities": "Class Abilities",
+    "PF1.Race": "Народ", "PF1.Advanced": "Продвинутый", "PF1.ChallengeRatingShort": "КО",
+    "PF1.Movement.Short": "{speed} {unit} {mode}", "PF1.Trait.extra": "Свой штрих",
+    "PF1.RaceTypes.extra": "Свой вариант", "PF1.RacialTraitCategories.extra": "Своя категория"
+  };
+  for (const [key, value] of Object.entries(retained)) setPath(dictionary, key, value);
+  dictionary.PF1.CROffset = "Класс опасности";
+  await applyTranslations(env);
+  for (const [key, value] of Object.entries(retained)) assert.equal(atPath(dictionary, key), value, key);
+  const { PF1 } = dictionary;
+  assert.equal(PF1.TraitType, "Тип штриха");
+  assert.deepEqual(PF1.Trait, {
+    combat: "Боевой", magic: "Магический", faith: "Веры", social: "Социальный", campaign: "Кампании",
+    cosmic: "Космический", equipment: "Экипировки", exemplar: "Образцовый", faction: "Фракции",
+    family: "Семейный", mount: "Ездового животного", race: "Народа", region: "Региональный",
+    religion: "Религиозный", drawback: "Недостаток", extra: "Свой штрих"
+  });
+  assert.equal(PF1.ModifierType.trait, "Штрих");
+  assert.deepEqual(PF1.RacialTraitCategories, {
+    defense: "Защита", featSkills: "Черты и навыки", magical: "Магия", movement: "Передвижение",
+    senses: "Чувства", offense: "Нападение", other: "Прочее", weakness: "Слабости", extra: "Своя категория"
+  });
+  assert.equal(PF1.RaceType, "Сила народа");
+  assert.deepEqual(PF1.RaceTypes, {
+    standard: "Стандартный", advanced: "Продвинутый", monstrous: "Чудовищный", extra: "Свой вариант"
+  });
+  assert.equal(PF1.RacePoints, "Пункты народа");
+  assert.equal(PF1.Subtypes.Item.class.racial.Single, "КЗ народа");
+  assert.equal(PF1.CROffset, "Поправка к классу опасности");
+  assert.deepEqual(PF1.Template, {
+    Inherited: "Врождённый", Acquired: "Приобретённый", Simple: "Простой", UsableWithSummons: "Применим к призванным существам"
+  });
+  assert.equal(PF1.InheritAs, "Наследуется ({inherited})");
+  assert.equal(PF1.Movement.Label, "Передвижение");
+});
+
+test("the template offset alone corrects Phenomen and the feature browser reuses inherited labels", async () => {
+  const [system, overrides, glossary] = await Promise.all([
+    "lang/system/pf1.json", "lang/overrides/phenomen.json", "terminology/glossary.json"
+  ].map(async file => JSON.parse(await readFile(new URL(file, root)))));
+  assert.equal(overrides.PF1.CROffset, "Поправка к классу опасности");
+  assert.equal(system.PF1.CROffset, undefined);
+  for (const key of ["PF1.Feats", "PF1.Features", "PF1.PACKS.class-abilities", "PF1.Advanced", "PF1.Race"]) {
+    assert.equal(atPath(system, key), undefined, key);
+    assert.equal(atPath(overrides, key), undefined, key);
+  }
+  assert.equal(Object.keys(system.PF1.Trait).length, 15);
+  assert.equal(Object.keys(system.PF1.RacialTraitCategories).length, 8);
+  assert.equal(Object.keys(system.PF1.RaceTypes).length, 3);
+  assert.equal(glossary.terms.find(t => t.en === "Race Trait" && t.status === "approved")?.ru, "Штрих народа");
 });

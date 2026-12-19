@@ -296,7 +296,8 @@
       "NoSave": "Не удалось выполнить испытание. Возможно, актёр не поддерживает его.",
       "EmptySkillTag": "Тег навыка не может быть пустым",
       "SkillTagAlreadyExists": "Тег навыка «{tag}» уже существует",
-      "NoFreeSpellbooks": "Нет свободных книг заклинаний"
+      "NoFreeSpellbooks": "Нет свободных книг заклинаний",
+      "FeatDisabled": "Эта особенность отключена"
     },
     "DamageTypes": {
       "untyped": {
@@ -572,7 +573,8 @@
           "good": "Хорошая",
           "perfect": "Безупречная"
         }
-      }
+      },
+      "Label": "Передвижение"
     },
     "Sense": {
       "darkvision": "Ночное зрение",
@@ -677,22 +679,28 @@
         },
         "attack": {
           "weapon": {
-            "Plural": "Атаки оружием"
+            "Plural": "Атаки оружием",
+            "Single": "Атака оружием"
           },
           "natural": {
-            "Plural": "Естественные атаки"
+            "Plural": "Естественные атаки",
+            "Single": "Естественная атака"
           },
           "ability": {
-            "Plural": "Классовые способности"
+            "Plural": "Классовые способности",
+            "Single": "Классовая способность"
           },
           "racialAbility": {
-            "Plural": "Способности народа"
+            "Plural": "Способности народа",
+            "Single": "Способность народа"
           },
           "item": {
-            "Plural": "Предметы"
+            "Plural": "Предметы",
+            "Single": "Предмет"
           },
           "misc": {
-            "Plural": "Разное"
+            "Plural": "Разное",
+            "Single": "Разное"
           }
         },
         "loot": {
@@ -713,22 +721,28 @@
         },
         "feat": {
           "classFeat": {
-            "Plural": "Классовые особенности"
+            "Plural": "Классовые особенности",
+            "Single": "Классовая особенность"
           },
           "feat": {
-            "Plural": "Черты"
+            "Plural": "Черты",
+            "Single": "Черта"
           },
           "trait": {
-            "Plural": "Штрихи"
+            "Plural": "Штрихи",
+            "Single": "Штрих"
           },
           "racial": {
-            "Plural": "Особенности народа"
+            "Plural": "Особенности народа",
+            "Single": "Особенность народа"
           },
           "template": {
-            "Plural": "Шаблоны"
+            "Plural": "Шаблоны",
+            "Single": "Шаблон"
           },
           "misc": {
-            "Plural": "Разное"
+            "Plural": "Разное",
+            "Single": "Разное"
           }
         },
         "weapon": {
@@ -1469,7 +1483,48 @@
       "Alt": "Альтернативный бонус"
     },
     "LevelOffset": "Поправка к УЗ",
-    "CreateSpellbook": "Создать книгу заклинаний"
+    "CreateSpellbook": "Создать книгу заклинаний",
+    "TraitType": "Тип штриха",
+    "Trait": {
+      "combat": "Боевой",
+      "magic": "Магический",
+      "faith": "Веры",
+      "social": "Социальный",
+      "campaign": "Кампании",
+      "cosmic": "Космический",
+      "equipment": "Экипировки",
+      "exemplar": "Образцовый",
+      "faction": "Фракции",
+      "family": "Семейный",
+      "mount": "Ездового животного",
+      "race": "Народа",
+      "region": "Региональный",
+      "religion": "Религиозный",
+      "drawback": "Недостаток"
+    },
+    "RacialTraitCategories": {
+      "defense": "Защита",
+      "featSkills": "Черты и навыки",
+      "magical": "Магия",
+      "movement": "Передвижение",
+      "senses": "Чувства",
+      "offense": "Нападение",
+      "other": "Прочее",
+      "weakness": "Слабости"
+    },
+    "RaceType": "Сила народа",
+    "RaceTypes": {
+      "standard": "Стандартный",
+      "advanced": "Продвинутый",
+      "monstrous": "Чудовищный"
+    },
+    "RacePoints": "Пункты народа",
+    "Template": {
+      "Inherited": "Врождённый",
+      "Acquired": "Приобретённый",
+      "Simple": "Простой",
+      "UsableWithSummons": "Применим к призванным существам"
+    }
   },
   "EFFECT": {
     "StatusSwim": "Плавание"
