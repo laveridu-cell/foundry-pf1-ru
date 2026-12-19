@@ -64,6 +64,7 @@
 | Этап | Наблюдения из пользовательской проверки |
 | --- | --- |
 | Листы персонажей | Quick Skills, Base Class, Level Up. [Реализованы в №69](action-editor-sheet-labels.md#подписи-и-контексты) |
+| Классы, особенности и народы | [Исследование №75.1](classes-features.md). Согласовать подписи в двух направлениях связи и полях класса, затем подтипы, повышение уровня и общие формы. Открыты [проверки в мире](classes-features.md#открытые-проверки-в-foundry), включая выдачу и удаление копий. Отдельно проверить Babele и ссылку Spiritualist на уровне 5 |
 | Редактор действия и карточки заклинаний | BAB Override, Extra Attacks, Iteratives, Per Attack, Enhancement Bonus Override, Inherit, On-critical Bonus Formula, Add On-critical Instance, Non-multiplying Bonus Formula, Add Non-multiplying Instance. Подписи CL, SL и ft в карточках, поправки к УЗ и кругу. [Реализованы в №69](action-editor-sheet-labels.md#подписи-и-контексты) |
 | Общие редакторы предметов | Enhancement, Resizing, Artifact, Timeworn, Proficient (Attack), Aura, Faint, Cursed, Identifier, Script Calls, Use, Post-Use, Equip, Change Quantity и Value в словарных метках локализованы. Различие «Темновидение» и «Ночное зрение» подтверждено. [Решения №70](item-editor-common.md) |
 | Раскрываемые карточки инвентаря | Superficial Details, Identified Properties, Value, HP, Hardness, Critical, Qualities, ft и gp проверены и локализованы. [Решения №70](item-editor-common.md) |
