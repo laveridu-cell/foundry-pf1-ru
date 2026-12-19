@@ -99,6 +99,7 @@ export function installActorSheetLayout({
   const infinityCounters = new WeakMap();
   const helperLabels = new WeakMap();
   const itemCaptions = new WeakMap();
+  const abilityHints = new WeakMap();
   let localeReady = false;
   let stylesheet;
   const isRussian = () => localeReady && isActive() && game.i18n.lang === "ru";
@@ -228,12 +229,27 @@ export function installActorSheetLayout({
     }
   }
 
-  function syncHealthCaption(root, enabled) {
+  function syncLevelUpCaptions(root, enabled) {
     // PF1.Value also labels item prices. Only touch the plain label next to the manual HP input.
     const input = root.querySelector('.segment.health input[name="health.manual"]');
     const label = input?.previousElementSibling;
     if (label?.matches("label") && !label.childElementCount) {
       syncItemCaption(label, "PF1RU.LevelUp.Health.Value", enabled);
+    }
+
+    // ability-score.hbs already formatted the number. Preserve it exactly, including its sign.
+    const prefix = game.i18n.localize("PF1.Base") + ": ";
+    for (const cell of root.querySelectorAll(".ability-scores > .ability-score > .value[data-tooltip]")) {
+      const current = cell.dataset.tooltip;
+      const previous = abilityHints.get(cell);
+      if (!enabled) {
+        if (previous?.rendered === current) cell.dataset.tooltip = previous.original;
+        abilityHints.delete(cell);
+      } else if (current.startsWith(prefix)) {
+        const rendered = game.i18n.format("PF1.StackDetails.Base", { value: current.slice(prefix.length) });
+        abilityHints.set(cell, { original: current, rendered });
+        cell.dataset.tooltip = rendered;
+      }
     }
   }
 
@@ -305,7 +321,7 @@ export function installActorSheetLayout({
 
     for (const { root, marker } of roots.values()) {
       if (marker === ACTOR_MARKER && root.hasAttribute(marker) !== Boolean(enabled)) syncActorLabels(root, enabled);
-      if (marker === LEVEL_UP_MARKER) syncHealthCaption(root, enabled);
+      if (marker === LEVEL_UP_MARKER) syncLevelUpCaptions(root, enabled);
       if (marker === ITEM_MARKER) syncItemCaptions(root, enabled);
       if (marker === ITEM_MARKER || marker === ACTION_MARKER) syncMaterialFields(root, enabled);
       root.toggleAttribute(marker, enabled);
@@ -328,7 +344,7 @@ export function installActorSheetLayout({
     if (previous && previous.root !== root) {
       previous.root.removeAttribute(previous.marker);
       if (previous.marker === ACTOR_MARKER) syncActorLabels(previous.root, false);
-      if (previous.marker === LEVEL_UP_MARKER) syncHealthCaption(previous.root, false);
+      if (previous.marker === LEVEL_UP_MARKER) syncLevelUpCaptions(previous.root, false);
       if (previous.marker === ITEM_MARKER) syncItemCaptions(previous.root, false);
       if (previous.marker === ITEM_MARKER || previous.marker === ACTION_MARKER) syncMaterialFields(previous.root, false);
     }

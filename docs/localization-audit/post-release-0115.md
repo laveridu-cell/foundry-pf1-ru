@@ -64,7 +64,7 @@
 | Этап | Наблюдения из пользовательской проверки |
 | --- | --- |
 | Листы персонажей | Quick Skills, Base Class, Level Up. [Реализованы в №69](action-editor-sheet-labels.md#подписи-и-контексты) |
-| Классы, особенности и народы | [№75.1–75.4](classes-features.md). Строки 1–267, 430–433 и 444 готовы. Проверить обе связи, получение и удаление особенностей, названия и ширину списков в Foundry. Проверить мастер уровня и фактическую видимость отчёта с КЗ и без них. |
+| Классы, особенности и народы | [№75.1–75.5](classes-features.md). Строки 1–323, 430–433 и 444 готовы. Проверить обе связи, получение и удаление особенностей, названия и ширину списков в Foundry. Проверить мастер уровня, видимость отчёта с КЗ и без них, действия, общие заряды и примечания. |
 | Редактор действия и карточки заклинаний | BAB Override, Extra Attacks, Iteratives, Per Attack, Enhancement Bonus Override, Inherit, On-critical Bonus Formula, Add On-critical Instance, Non-multiplying Bonus Formula, Add Non-multiplying Instance. Подписи CL, SL и ft в карточках, поправки к УЗ и кругу. [Реализованы в №69](action-editor-sheet-labels.md#подписи-и-контексты) |
 | Общие редакторы предметов | Enhancement, Resizing, Artifact, Timeworn, Proficient (Attack), Aura, Faint, Cursed, Identifier, Script Calls, Use, Post-Use, Equip, Change Quantity и Value в словарных метках локализованы. Различие «Темновидение» и «Ночное зрение» подтверждено. [Решения №70](item-editor-common.md) |
 | Раскрываемые карточки инвентаря | Superficial Details, Identified Properties, Value, HP, Hardness, Critical, Qualities, ft и gp проверены и локализованы. [Решения №70](item-editor-common.md) |
