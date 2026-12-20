@@ -35,6 +35,10 @@ class ItemActionSheet {
   template = "systems/pf1/templates/apps/item-action.hbs";
 }
 
+class ExperienceDistributor {
+  static PARTS = { form: { template: "systems/pf1/templates/apps/experience-distributor.hbs" } };
+}
+
 class SensesSelector {
   static PARTS = { form: { template: "systems/pf1/templates/apps/senses-selector.hbs" } };
 }
@@ -119,6 +123,7 @@ function environment({ lang = "ru", system = "pf1", active = true, helper = fals
   installActorSheetLayout({
     game, hooks, utils, wrapper, getActorSheets, getItemSheets, getFeatBrowser: () => FeatBrowser,
     getActionSheet: () => ItemActionSheet,
+    getExperienceDistributor: () => ExperienceDistributor,
     getSensesSelector: () => SensesSelector, document
   });
   return {
@@ -1366,4 +1371,32 @@ test("only the confirmation matching both localized strings of an open source ge
   assert.ok(target.hasAttribute(marker));
   env.events.get("closeDialogV2")(dialog);
   assert.equal(target.hasAttribute(marker), false);
+});
+
+test("only the stock Russian XP distributor gets the layout, even without an actor sheet", async () => {
+  const env = environment({ lang: "en" });
+  const app = new ExperienceDistributor();
+  const element = { ...root(false), matches: (selector) => selector === ".pf1-v2.experience-distributor" };
+  const attr = "data-pf1-ru-xp-layout";
+  const show = env.events.get("renderExperienceDistributor");
+  const setLanguage = (lang) => env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = lang; });
+  env.events.get("i18nInit")();
+  show(app, element);
+  assert.equal(element.hasAttribute(attr), false);
+  await setLanguage("ru");
+  assert.equal(element.hasAttribute(attr), true);
+  assert.equal(env.links.size, 1);
+  await setLanguage("en");
+  assert.equal(element.hasAttribute(attr), false);
+  assert.equal(env.links.size, 0);
+  await setLanguage("ru");
+  env.events.get("closeExperienceDistributor")(app);
+  assert.equal(element.hasAttribute(attr), false);
+  show({}, element);
+  assert.equal(env.links.size, 0);
+  app.element = element;
+  show(app, root(false));
+  assert.equal(element.hasAttribute(attr), true);
+  env.events.get("closeExperienceDistributor")(app);
+  assert.equal(env.links.size, 0);
 });

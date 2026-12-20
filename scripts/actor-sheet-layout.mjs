@@ -8,6 +8,9 @@ const LEVEL_UP_TEMPLATE = "systems/pf1/templates/apps/level-up.hbs";
 const SOURCE_MARKER = "data-pf1-ru-source-editor";
 const SOURCE_TEMPLATE = "systems/pf1/templates/apps/content-source-editor.hbs";
 const SOURCE_DELETE_MARKER = "data-pf1-ru-source-delete";
+const XP_MARKER = "data-pf1-ru-xp-layout";
+const XP_WINDOW = ".pf1-v2.experience-distributor";
+const XP_TEMPLATE = "systems/pf1/templates/apps/experience-distributor.hbs";
 const SENSES_MARKER = "data-pf1-ru-senses-layout";
 const ACTOR_WINDOW = ".pf1.sheet.actor";
 const ITEM_WINDOW = ".pf1.sheet.item";
@@ -91,7 +94,8 @@ function numericTimeLabel(text, unit) {
 }
 
 export function installActorSheetLayout({
-  game, hooks, utils, wrapper, getActorSheets, getItemSheets, getFeatBrowser, getActionSheet, getSensesSelector, document
+  game, hooks, utils, wrapper, getActorSheets, getItemSheets, getFeatBrowser, getActionSheet,
+  getSensesSelector, getExperienceDistributor, document
 }) {
   const isActive = () => game.system.id === "pf1" && game.modules.get(MODULE_ID)?.active;
   if (!isActive()) return;
@@ -464,6 +468,13 @@ export function installActorSheetLayout({
     }
   });
 
+  hooks.on("renderExperienceDistributor", (app, html) => {
+    const stock = app.constructor === getExperienceDistributor?.() && app.constructor.PARTS?.form?.template === XP_TEMPLATE;
+    const root = html?.matches?.(XP_WINDOW) ? html : app.element;
+    trackRoot(app, stock && root?.matches?.(XP_WINDOW) ? root : undefined, XP_MARKER);
+    refresh();
+  });
+
   hooks.on("renderSensesSelector", (app, html) => {
     const stock = app.constructor === getSensesSelector?.() && app.constructor.PARTS?.form?.template === SENSES_TEMPLATE;
     const root = html?.matches?.(SENSES_WINDOW) ? html : app.element;
@@ -520,7 +531,7 @@ export function installActorSheetLayout({
 
   for (const name of [
     "ActorSheet", "ItemSheet", "ItemActionSheet", "SensesSelector", "CompendiumBrowser", "LevelUpForm",
-    "ContentSourceEditor", "DialogV2"
+    "ContentSourceEditor", "ExperienceDistributor", "DialogV2"
   ]) {
     hooks.on(`close${name}`, (sheet) => {
       if (!roots.has(sheet) && !usageForms.has(sheet)) return;
