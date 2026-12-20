@@ -579,7 +579,7 @@ test("health settings keep eight explicit decisions after the five editorial rep
     ["CanMaximize", "Class.base", "Class.npc", "Class.racial", "MaximizedLimit", "WoundThresholds.Gritty", "WoundThresholds.Label", "WoundsAndVigor.Label"]);
   assert.ok(healthTerms.every(({ approvedBy, status }) => approvedBy === "user" && status === "approved"));
   const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
-  assert.deepEqual(Object.keys(system.PF1.Application.Settings), ["Health"]);
+  assert.deepEqual(Object.keys(system.PF1.Application.Settings).sort(), ["Experience", "Health"]);
 });
 
 test("editorial overrides fix full labels while CasterLevel and unrelated health terminology stay contextual", async () => {
@@ -600,7 +600,8 @@ test("editorial overrides fix full labels while CasterLevel and unrelated health
   assert.equal(result.CasterLevel, "Уровень заклинателя", "never rename caster level globally to Classes");
   assert.equal(result.HPShort, "ПЗ");
   assert.equal(result.HitDie, "Прежняя подпись КЗ");
-  assert.equal(result.PCs, "PCs"); assert.equal(result.NPCs, "NPCs");
+  assert.equal(result.PCs, "Персонажи игроков");
+  assert.equal(result.NPCs, "Персонажи ведущего");
   assert.equal(result.Application.Settings.Health.CanMaximizeHint,
     "Учитывать кости здоровья этого типа в лимите костей с максимальным результатом.");
   assert.equal(result.SpellComponents.Type.material.Label, "Реагент");
@@ -3348,4 +3349,82 @@ test("feat totals reuse base captions and keep technical tags and manual health 
   assert.equal(PF1.Value, "Стоимость");
   assert.equal(dict.PF1RU.LevelUp.Health.Value, "Значение");
   assert.equal(PF1.Custom, "Пользовательские");
+});
+
+test("experience and reward captions match the approved glossary without reading actors or settings", async () => {
+  const env = environment();
+  const translations = env.game.i18n.translations;
+  const { terms } = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  const { pf1 } = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const expected = {
+    "PF1.Application.Settings.Experience.Title": "Настройки опыта",
+    "PF1.Application.Settings.Experience.Label": "Настроить опыт",
+    "PF1.Application.Settings.Experience.Hint": "Настройте учёт опыта и условия повышения уровня.",
+    "PF1.Application.Settings.Experience.Reset": "Восстановлены стандартные настройки опыта. Сохраните изменения, чтобы применить их.",
+    "PF1.Application.Settings.Experience.Disable": "Отключить учёт опыта",
+    "PF1.Application.Settings.Experience.DisableHint": "Скрывает опыт и шкалу опыта на листах персонажей игроков. Позволяет повышать уровень независимо от накопленного опыта. Отключает автоматическое открытие окна распределения опыта после боя. Накопленный опыт сохраняется.",
+    "PF1.Application.Settings.Experience.Track.Label": "Темп развития персонажа",
+    "PF1.Application.Settings.Experience.Track.Hint": "Определяет, сколько опыта нужно для перехода на следующий уровень.",
+    "PF1.Application.Settings.Experience.Track.Options.Slow": "Медленный",
+    "PF1.Application.Settings.Experience.Track.Options.Medium": "Средний",
+    "PF1.Application.Settings.Experience.Track.Options.Fast": "Быстрый",
+    "PF1.Application.Settings.Experience.Track.Options.Custom": "Пользовательский",
+    "PF1.Application.Settings.Experience.Track.CustomPlaceholder": "Например, @level * 1000",
+    "PF1.Application.Settings.Experience.Track.CustomUsage": "Введите формулу расчёта опыта для каждого повышения уровня. Полученные значения складываются. Например, при <code>1000</code> для каждого повышения требуется 1000 пунктов опыта. При <code>@level * 1000</code> пороги составят 1000, 3000, 6000 и т. д. В формуле можно использовать данные персонажа. Переменная <code>@level</code> обозначает уровень перед повышением, начиная с 1.",
+    "PF1.Application.Settings.Experience.Distributor": "Открывать окно распределения опыта",
+    "PF1.Application.Settings.Experience.DistributorHint": "Открывает окно распределения опыта после боя с участием персонажей игроков. Если включена настройка «Пропускать запросы действий», флажок работает наоборот. Удерживайте Shift при завершении боя, чтобы разово изменить поведение этой настройки.",
+    "PF1.Application.XPDistributor.Title": "Распределение опыта",
+    "PF1.Application.XPDistributor.Options.BonusExperience": "Дополнительный опыт",
+    "PF1.Application.XPDistributor.Reward": "Награда",
+    "PF1.Application.XPDistributor.SplitExperience": "Доля каждого",
+    "PF1.Application.XPDistributor.TotalExperience": "Всего опыта",
+    "PF1.Application.XPDistributor.SplitEvenly": "Разделить поровну",
+    "PF1.Application.XPDistributor.GiveToAll": "Каждому всю сумму",
+    "PF1.Application.XPDistributor.Warnings.NoRecipients": "Не выбраны получатели опыта.",
+    "PF1.Application.XPDistributor.Warnings.NoReward": "Нечего начислять. Проверьте сумму награды и число получателей.",
+    "PF1.Application.XPDistributor.Result": "Опыт на персонажа: {xp}.",
+    "PF1.PCs": "Персонажи игроков",
+    "PF1.NPCs": "Персонажи ведущего",
+    "PF1.Options": "Параметры",
+    "PF1.XPValue": "Опыт: {value}"
+  };
+  const preserved = {
+    "PF1.Application.Settings.Experience.Name": "Experience Configuration",
+    "PF1.Application.Settings.Experience.Track.Options.thirdParty": "Custom progression",
+    "PF1.Application.XPDistributor.Options.other": "Other",
+    "PF1.Application.PartyRest.Title": "Party Rest",
+    "PF1.SETTINGS.SkipActionDialogsN": "Skip Action Prompts",
+    "PF1.Experience": "Опыт", "PF1.Formula": "Формула"
+  };
+  for (const key of Object.keys(expected)) {
+    assert.ok(pf1.keys[key], key);
+    setPath(translations, key, pf1.keys[key]);
+    const term = terms.find((entry) => entry.key === key);
+    assert.equal(term?.ru, expected[key], key);
+    assert.equal(term.en, pf1.keys[key], key);
+  }
+  for (const [key, value] of Object.entries(preserved)) setPath(translations, key, value);
+  for (const name of ["settings", "actors", "combat"]) {
+    Object.defineProperty(env.game, name, { get: () => assert.fail(name) });
+  }
+  await applyTranslations(env);
+  for (const [key, value] of Object.entries({ ...expected, ...preserved })) {
+    assert.equal(atPath(translations, key), value, key);
+  }
+  assert.equal(translations.PF1.LevelUp.Action, "Повысить уровень");
+  assert.equal(terms.find(({ en }) => en === "Experience Points")?.ru, "Пункты опыта");
+});
+
+test("experience formulas retain the three code spans and reward placeholders stay distinct", async () => {
+  const env = environment();
+  await applyTranslations(env);
+  const { Application, XPValue } = env.game.i18n.translations.PF1;
+  const track = Application.Settings.Experience.Track;
+  assert.deepEqual(track.CustomUsage.match(/<code>[^<]+<\/code>/g), [
+    "<code>1000</code>", "<code>@level * 1000</code>", "<code>@level</code>"
+  ]);
+  assert.doesNotMatch(track.CustomUsage, /PF2|единиц опыта|очков опыта/);
+  assert.equal(Application.XPDistributor.Result.replace("{xp}", "133"), "Опыт на персонажа: 133.");
+  assert.equal(XPValue.replace("{value}", "400"), "Опыт: 400");
+  assert.notEqual(Application.XPDistributor.SplitEvenly, Application.XPDistributor.GiveToAll);
 });

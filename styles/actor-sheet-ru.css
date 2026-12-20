@@ -830,3 +830,19 @@ form.application.pf1-v2.html-editor:has([name="system.description.instructions"]
     overflow-wrap: anywhere;
   }
 }
+
+/* The distributor also opens without an actor sheet. Keep each reward action intact. */
+.application.pf1-v2.experience-distributor[data-pf1-ru-xp-layout] .form-footer {
+  flex-wrap: wrap;
+}
+
+.application.pf1-v2.experience-distributor[data-pf1-ru-xp-layout] .form-footer > button {
+  flex: 1 0 auto;
+}
+
+/* PF1 centers these flex children inside fixed 96px cells. */
+.application.pf1-v2.experience-distributor[data-pf1-ru-xp-layout] .actor-selector > .actor > span {
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

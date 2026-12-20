@@ -10,6 +10,7 @@ Hooks.once("init", () => {
     getItemSheets: () => globalThis.pf1?.applications?.item,
     getFeatBrowser: () => globalThis.pf1?.applications?.compendiumBrowser?.FeatBrowser,
     getActionSheet: () => globalThis.pf1?.applications?.component?.ItemActionSheet,
+    getExperienceDistributor: () => globalThis.pf1?.applications?.ExperienceDistributor,
     getSensesSelector: () => globalThis.pf1?.applications?.SensesSelector,
     document: globalThis.document
   });
