@@ -1,5 +1,6 @@
 {
   "PF1": {
+    "MaximumRangeIncrements": "Максимальное число шагов дистанции",
     "ArmorClass": "Класс брони",
     "IdentifyDC": "СЛ опознания",
     "IdentifyCurseDC": "СЛ обнаружения проклятия",

@@ -579,7 +579,7 @@ test("health settings keep eight explicit decisions after the five editorial rep
     ["CanMaximize", "Class.base", "Class.npc", "Class.racial", "MaximizedLimit", "WoundThresholds.Gritty", "WoundThresholds.Label", "WoundsAndVigor.Label"]);
   assert.ok(healthTerms.every(({ approvedBy, status }) => approvedBy === "user" && status === "approved"));
   const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
-  assert.deepEqual(Object.keys(system.PF1.Application.Settings).sort(), ["Experience", "Health"]);
+  assert.deepEqual(Object.keys(system.PF1.Application.Settings).sort(), ["Experience", "Health", "Performance"]);
 });
 
 test("editorial overrides fix full labels while CasterLevel and unrelated health terminology stay contextual", async () => {
@@ -3427,4 +3427,65 @@ test("experience formulas retain the three code spans and reward placeholders st
   assert.equal(Application.XPDistributor.Result.replace("{xp}", "133"), "Опыт на персонажа: 133.");
   assert.equal(XPValue.replace("{value}", "400"), "Опыт: 400");
   assert.notEqual(Application.XPDistributor.SplitEvenly, Application.XPDistributor.GiveToAll);
+});
+
+test("performance settings and only the two approved reach house rules use the system layer", async () => {
+  const env = environment();
+  const translations = env.game.i18n.translations;
+  const { terms } = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  const { pf1 } = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
+  const overrides = JSON.parse(await readFile(new URL("lang/overrides/phenomen.json", root)));
+  const expected = {
+    "PF1.Application.Settings.Performance.Title": "Настройки производительности",
+    "PF1.Application.Settings.Performance.Button": "Настроить производительность",
+    "PF1.Application.Settings.Performance.Hint": "Настройте подсветку зоны досягаемости, чтобы снизить нагрузку на ваше устройство.",
+    "PF1.Application.Settings.Performance.Reset": "Восстановлены стандартные настройки производительности. Сохраните изменения, чтобы применить их.",
+    "PF1.Application.Settings.Performance.Options.reachLimit.Label": "Предел подсветки зоны досягаемости",
+    "PF1.Application.Settings.Performance.Options.reachLimit.Hint": "Значения от 0 до 9 отключают подсветку при наведении. При значении 10 и выше первый шаг дистанции отображается полностью. На квадратной сетке дополнительные шаги отображаются в пределах указанной дистанции в футах или метрах. Стандартное значение — 60. На дистанцию самой атаки настройка не влияет.",
+    "PF1.SETTINGS.Houserules.AltReach": "Альтернативное правило досягаемости",
+    "PF1.SETTINGS.Houserules.AltReachHint": "При подсветке зоны досягаемости в 10 футов учитывается стоимость перемещения по диагонали на квадратной сетке. Внешние угловые клетки могут оказаться за пределами зоны досягаемости.",
+    "PF1.MaximumRangeIncrements": "Максимальное число шагов дистанции"
+  };
+  const correction = "PF1.MaximumRangeIncrements";
+  assert.deepEqual(Object.keys(system.PF1.SETTINGS.Houserules).sort(), ["AltReach", "AltReachHint"]);
+  const untouched = {
+    "PF1.SETTINGS.Houserules.NPCProficiencies": "NPC proficiencies",
+    "PF1.Application.Settings.Performance.Options.other.Label": "Other",
+    "PF1.Range": "Дистанция",
+    "PF1.MinRange": "Минимальная дистанция"
+  };
+  for (const [key, value] of Object.entries(expected)) {
+    const term = terms.find((entry) => entry.key === key);
+    assert.equal(term?.ru, value, key);
+    assert.equal(term.en, pf1.keys[key], key);
+    assert.equal(atPath(system, key), key === correction ? undefined : value, key);
+    assert.equal(atPath(overrides, key), key === correction ? value : undefined, key);
+    setPath(translations, key, key === correction ? "Максимальное увеличение дистанции" : pf1.keys[key]);
+  }
+  for (const [key, value] of Object.entries(untouched)) setPath(translations, key, value);
+  for (const name of ["settings", "actors", "scenes", "canvas", "targets"]) {
+    Object.defineProperty(env.game, name, { get: () => assert.fail(name) });
+  }
+  await applyTranslations(env);
+  for (const [key, value] of Object.entries({ ...expected, ...untouched })) {
+    assert.equal(atPath(translations, key), value, key);
+  }
+});
+
+test("reach, weapon properties, distance steps and formatted range captions remain distinct", async () => {
+  const env = environment();
+  await applyTranslations(env);
+  const pf1 = env.game.i18n.translations.PF1;
+  assert.equal(pf1.Reach, "Зона досягаемости");
+  assert.equal(pf1.Distance.reach, pf1.Reach);
+  assert.equal(pf1.BuffTarReach, "Природная зона досягаемости");
+  assert.equal(pf1.WeaponProperty.Reach, "Длинное");
+  assert.equal(pf1.WeaponProperty.Performance, "Постановочное");
+  assert.equal(pf1.Application.Settings.Performance.Title, "Настройки производительности");
+  assert.equal(pf1.MaximumRangeIncrements, "Максимальное число шагов дистанции");
+  assert.equal(pf1.RangeNote, "Дистанция: {distance} {units}");
+  assert.equal(pf1.MaxRangeNote, "Макс. дистанция: {distance} {units}");
+  const { terms } = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  assert.equal(terms.find(({ en }) => en === "Range Increment")?.ru, "Шаг дистанции");
 });
