@@ -579,7 +579,7 @@ test("health settings keep eight explicit decisions after the five editorial rep
     ["CanMaximize", "Class.base", "Class.npc", "Class.racial", "MaximizedLimit", "WoundThresholds.Gritty", "WoundThresholds.Label", "WoundsAndVigor.Label"]);
   assert.ok(healthTerms.every(({ approvedBy, status }) => approvedBy === "user" && status === "approved"));
   const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
-  assert.deepEqual(Object.keys(system.PF1.Application.Settings).sort(), ["Experience", "Health", "Performance"]);
+  assert.deepEqual(Object.keys(system.PF1.Application.Settings).sort(), ["Experience", "Health", "Integration", "Performance"]);
 });
 
 test("editorial overrides fix full labels while CasterLevel and unrelated health terminology stay contextual", async () => {
@@ -2412,7 +2412,7 @@ test("entrypoint registers Babele before nested init events can fire", async (t)
   callbacks.get("babele.init")({ register: (data) => registrations.push(data) });
   callbacks.get("init")();
   assert.equal(installed, true);
-  assert.equal(registrations.length, 1);
+  assert.deepEqual(registrations, [{ module: MODULE_ID, lang: "ru", dir: "compendium/ru" }]);
 });
 
 test("spellbook terminology keeps the numeric circle IDs, shared levels, and independent casting times", async () => {
@@ -3488,4 +3488,95 @@ test("reach, weapon properties, distance steps and formatted range captions rema
   assert.equal(pf1.MaxRangeNote, "Макс. дистанция: {distance} {units}");
   const { terms } = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
   assert.equal(terms.find(({ en }) => en === "Range Increment")?.ru, "Шаг дистанции");
+});
+
+test("PF1 integration settings use the approved world, reset and module explanations", async () => {
+  const { terms } = JSON.parse(await readFile(new URL("terminology/glossary.json", root)));
+  const { approved_terms } = JSON.parse(await readFile(new URL("docs/localization-audit/policy.json", root)));
+  const { pf1 } = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const system = JSON.parse(await readFile(new URL("lang/system/pf1.json", root)));
+  const expected = {
+    Title: "Интеграция с модулями",
+    Label: "Настроить интеграции",
+    Hint: "Выберите, с какими активными модулями будет взаимодействовать PF1. Эти настройки действуют для всего мира.",
+    Reset: "Восстановлены стандартные настройки интеграций. Сохраните изменения, чтобы применить их.",
+    Modules: {
+      babele: {
+        Info: "Перед составлением списка классов для заклинаний PF1 дождётся загрузки переводов Babele. Если снять флажок, названия классов могут остаться на английском языке. Сам модуль Babele продолжит работать."
+      },
+      "dice-so-nice": {
+        Label: "Dice So Nice!",
+        Info: "PF1 объединяет броски атаки и урона для совместного отображения трёхмерных костей. Подтверждение критического попадания и критический урон отображаются отдельно. Отключение интеграции может скрыть эти анимации, но не повлияет на результаты бросков."
+      },
+      "drag-ruler": {
+        Info: "Скорость передвижения существа определяет границы цветных зон линейки Drag Ruler. Встроенная линейка Foundry 13 работает независимо от этой настройки."
+      }
+    }
+  };
+  assert.deepEqual(system.PF1.Application.Settings.Integration, expected);
+  const keys = Object.keys(approved_terms).filter(key =>
+    key.startsWith("PF1.Application.Settings.Integration.") || key.startsWith("PF1.SETTINGS.DragRuler"));
+  assert.equal(keys.length, 13);
+  for (const key of keys) {
+    const value = approved_terms[key];
+    const term = terms.find(t => (t.key ?? t.baseKey) === key);
+    assert.equal(term?.ru, value, key);
+    if (term.key) {
+      assert.equal(term.en, pf1.keys[key], key);
+      assert.equal(atPath(system, key), value, key);
+    } else {
+      assert.equal(atPath(system, key), undefined, key);
+    }
+  }
+});
+
+test("integration labels preserve base names and module IDs regardless of availability", async () => {
+  for (const active of [undefined, false, true]) {
+    const env = environment();
+    for (const id of ["babele", "drag-ruler", "dice-so-nice"]) {
+      if (active === undefined) env.game.modules.delete(id);
+      else env.game.modules.set(id, { active });
+    }
+    const before = structuredClone(env.game.modules);
+    const translations = env.game.i18n.translations;
+    setPath(translations, "PF1.Application.Settings.Integration.Modules", {
+      babele: { Label: "Babele" },
+      "drag-ruler": { Label: "Drag Ruler" },
+      "dice-so-nice": { Label: "Dice So Nice" },
+      extra: { Label: "Other module" }
+    });
+    for (const name of ["settings", "dice3d", "packs", "babele"]) {
+      Object.defineProperty(env.game, name, { get: () => assert.fail(name) });
+    }
+    await applyTranslations(env);
+    const modules = translations.PF1.Application.Settings.Integration.Modules;
+    assert.equal(modules.babele.Label, "Babele");
+    assert.equal(modules["drag-ruler"].Label, "Drag Ruler");
+    assert.equal(modules["dice-so-nice"].Label, "Dice So Nice!");
+    assert.deepEqual(modules.extra, { Label: "Other module" });
+    assert.equal(translations.PF1.Application.Settings.Performance.Title, "Настройки производительности");
+    assert.deepEqual(env.game.modules, before);
+  }
+});
+
+test("Drag Ruler ranges fit both unchanged Phenomen color templates", async () => {
+  const env = environment();
+  const translations = env.game.i18n.translations;
+  const color = { name: "Цвет для {colorName}", hint: "Цвет заливки клеток на расстоянии {colorName}" };
+  setPath(translations, "drag-ruler.settings.speedProviderSettings.color", { ...color });
+  const reserved = { DragRulerUseElevationName: "Use elevation", DragRulerUseElevationHint: "Elevation hint" };
+  translations.PF1.SETTINGS = { ...reserved };
+  await applyTranslations(env);
+  assert.deepEqual(translations["drag-ruler"].settings.speedProviderSettings.color, color);
+  const settings = translations.PF1.SETTINGS;
+  for (const [key, value] of Object.entries(reserved)) assert.equal(settings[key], value);
+  const ranges = [settings.DragRulerWalk, settings.DragRulerDash, settings.DragRulerRun];
+  assert.deepEqual(ranges.map(name => color.name.replace("{colorName}", name)), [
+    "Цвет для перемещения", "Цвет для двойного перемещения", "Цвет для бега"
+  ]);
+  assert.deepEqual(ranges.map(name => color.hint.replace("{colorName}", name)), [
+    "Цвет заливки клеток на расстоянии перемещения",
+    "Цвет заливки клеток на расстоянии двойного перемещения",
+    "Цвет заливки клеток на расстоянии бега"
+  ]);
 });
