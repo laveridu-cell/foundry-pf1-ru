@@ -11,10 +11,10 @@ def distribution_files():
     # The glossary and documentation cite this policy; keep those links usable in ZIPs.
     files = {ROOT / name for name in ("module.json", "README.md", "AGENTS.md", *LAYOUT_FILES)}
     audit = ROOT / "docs/localization-audit"
-    system_issues = ROOT / "docs/system-issues.md"
+    internal_docs = {ROOT / "docs/system-issues.md", ROOT / "docs/pf1-save-audit.md"}
     for directory in ["scripts", "lang", "compendium", "terminology", "docs"]:
         files.update(path for path in (ROOT / directory).rglob("*")
-                     if path.is_file() and path != system_issues and not path.is_relative_to(audit))
+                     if path.is_file() and path not in internal_docs and not path.is_relative_to(audit))
     for name in LAYOUT_FILES:
         require((ROOT / name).is_file(), f"Отсутствует файл адаптации листа: {name}")
     return sorted(files)

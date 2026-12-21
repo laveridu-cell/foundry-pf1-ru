@@ -166,6 +166,7 @@ class ReleaseTests(unittest.TestCase):
         with ZipFile(archive) as bundle:
             self.assertFalse(any(name.startswith("docs/localization-audit/") for name in bundle.namelist()))
             self.assertNotIn("docs/system-issues.md", bundle.namelist())
+            self.assertNotIn("docs/pf1-save-audit.md", bundle.namelist())
         with ZipFile(archive, "a") as bundle:
             bundle.write(self.root / "docs/system-issues.md", "docs/system-issues.md")
         self.run_tool("check_release.py", success=False)
