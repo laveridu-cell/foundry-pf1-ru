@@ -1,5 +1,11 @@
 {
   "PF1": {
+    "BaseSetup": "Основные настройки",
+    "SpellBookPrimary": "Основная",
+    "SpellBookSecondary": "Дополнительная (1)",
+    "SpellBookTertiary": "Дополнительная (2)",
+    "SpellBookSpelllike": "Псевдозаклинания",
+    "UtilityFunctions": "Вспомогательные функции",
     "AbilityStr": "Сила",
     "AbilityDex": "Ловкость",
     "AbilityCon": "Выносливость",
@@ -110,6 +116,10 @@
     "SelectSpecific": "Выбор: {specifier}",
     "Select": "Выбрать",
     "Application": {
+      "PointBuy": {
+        "Title": "Калькулятор покупки характеристик",
+        "SetupHint": "Здесь калькулятор покупки характеристик доступен временно. Его всегда можно открыть на вкладке «Настройки»."
+      },
       "EntrySelector": {
         "Title": "Редактор записей"
       },
@@ -525,6 +535,7 @@
     "Success": "Успех",
     "Failure": "Провал",
     "SETTINGS": {
+      "NoManeuvers": "Без боевых манёвров",
       "Chat": {
         "ObscureSaveDCs": "Скрывать СЛ",
         "ObscureSaveDCsHint": "Скрывает числовую СЛ на карточках чата от игроков."
@@ -744,6 +755,7 @@
       "Label": "Передвижение"
     },
     "Sense": {
+      "lowlight": "Сумеречное зрение",
       "darkvision": "Ночное зрение",
       "tremorsense": "Виброчувствительность",
       "blindsense": "Слепое чутьё",

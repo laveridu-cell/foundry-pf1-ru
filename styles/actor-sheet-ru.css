@@ -297,6 +297,37 @@
   min-inline-size: 0;
 }
 
+/* Share spare width after measuring each caption, including tabs added by modules. */
+.pf1.sheet.actor[data-pf1-ru-layout] nav.sheet-navigation.tabs[data-group="primary"] {
+  flex-wrap: wrap;
+
+  & > .item[data-tab] {
+    flex-basis: auto;
+  }
+}
+
+/* Match inventory category headings. Keep PF1's common column for both rows. */
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.inventory > header > .currencies > .currency > h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 4px;
+  font: bold var(--font-size-12, 12px)/1.25 var(--font-primary, sans-serif);
+}
+
+.pf1.sheet.actor[data-pf1-ru-layout] .tab.settings {
+  & > .base-setup .spellbook-usage label.checkbox {
+    height: auto;
+  }
+
+  /* The full combat maneuver label may need two lines. */
+  & > .ability-scores > .links > div > label {
+    height: auto;
+    min-height: 2em;
+  }
+}
+
 /* Move the speed group below health when both groups reach their minimum width. */
 .pf1.sheet.actor[data-pf1-ru-layout] .tab.summary > .attributes {
   flex-wrap: wrap;
@@ -684,6 +715,7 @@
 
 /* PF1 appends document and actor names to these titles. The sheet stylesheet
    is loaded only for Russian PF1 clients while a supported sheet is open. */
+form.application.pf1-v2.pointbuy-calculator:not(.minimized) > .window-header,
 .application.pf1-v2:is(.document-selector, .entry-selector[id^="EntrySelector-system-baseTypes-"]):not(.minimized)
   > .window-header {
   flex-basis: auto;

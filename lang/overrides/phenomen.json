@@ -1,5 +1,9 @@
 {
   "PF1": {
+    "AbilityScoreLinks": "Привязка характеристик",
+    "SkillFly": "Полёт",
+    "CMB": "Модификатор боевых манёвров",
+    "BonusCarryStrength": "Бонус Силы для расчета грузоподъемности",
     "MaximumRangeIncrements": "Максимальное число шагов дистанции",
     "ArmorClass": "Класс брони",
     "IdentifyDC": "СЛ опознания",

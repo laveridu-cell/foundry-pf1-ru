@@ -440,16 +440,17 @@ test("awaited language loading exposes actor type labels before an i18nInit cons
   assert.equal(env.game.modules.get(MODULE_ID).api.localizationStatus().error, null);
 });
 
-test("approved skill points override the base while R-01 and R-02 captions stay untouched", async () => {
+test("approved skill points and R-01 override Phenomen while R-02 stays untouched", async () => {
   const env = environment();
-  const unresolved = ["AbilityScoreLinks", "AutomaticSpellSlots"];
-  for (const key of unresolved) env.game.i18n.translations.PF1[key] = `base:${key}`;
+  env.game.i18n.translations.PF1.AbilityScoreLinks = "Расчета параметров";
+  env.game.i18n.translations.PF1.AutomaticSpellSlots = "Автоматические ячейки заклинаний";
   env.game.i18n.translations.PF1.SkillRankPlural = "Пункты навыка";
   env.game.i18n.translations.PF1.BGSkillRanks = "Ранги фоновых навыков";
   await applyTranslations(env);
   assert.equal(env.game.i18n.translations.PF1.SkillRankPlural, "Пункты навыков");
   assert.equal(env.game.i18n.translations.PF1.BGSkillRanks, "Пункты фоновых навыков");
-  for (const key of unresolved) assert.equal(env.game.i18n.translations.PF1[key], `base:${key}`);
+  assert.equal(env.game.i18n.translations.PF1.AbilityScoreLinks, "Привязка характеристик");
+  assert.equal(env.game.i18n.translations.PF1.AutomaticSpellSlots, "Автоматические ячейки заклинаний");
 });
 
 test("Foundry package paths never repeat the module directory", async () => {
@@ -1462,7 +1463,6 @@ const preservedSkillAbilityLabels = {
   Used: "Использовано",
   QuickActions: "Быстрые действия",
   Base: "Базовый",
-  AbilityScoreLinks: "Расчета параметров",
   Bonus: "Bonus"
 };
 
@@ -1494,7 +1494,7 @@ test("skill and ability captions match all 36 approved decisions in their assign
     assert.equal(system.PF1[key], undefined, key);
     assert.equal(overrides.PF1[key], undefined, key);
   }
-  for (const id of ["R-01", "R-02", "R-03", "ST-06"]) {
+  for (const id of ["R-02", "R-03", "ST-06"]) {
     assert.ok(policy.reviews.some((review) => review.id === id), id);
   }
 });
@@ -2083,12 +2083,12 @@ test("shared attack notes and flags resolve by their existing PF1 IDs without ch
   const dictionary = env.game.i18n.translations;
   const preserved = {
     ...changeTargetLabels.preserved,
-    "PF1.Sense.lowlight": "Low-light",
     "PF1.SavingThrowPlural": "Испытания",
     "PF1.Damage": "Урон",
     "PF1.BuffTarAllSkills": "Все навыки"
   };
   for (const [key, label] of Object.entries(preserved)) setPath(dictionary, key, label);
+  setPath(dictionary, "PF1.Sense.lowlight", "Low-light");
   setPath(dictionary, "PF1.AttackRollPlural", "Проверки атаки");
   setPath(dictionary, "PF1.CheckFlags", "Метки");
   setPath(dictionary, "PF1.MeleeSpell", "Заклинание ближнего боя");
@@ -2097,6 +2097,7 @@ test("shared attack notes and flags resolve by their existing PF1 IDs without ch
   await applyTranslations(env);
 
   for (const [key, label] of Object.entries(preserved)) assert.equal(atPath(dictionary, key), label, key);
+  assert.equal(dictionary.PF1.Sense.lowlight, "Сумеречное зрение");
   assert.equal(dictionary.PF1.Sense.darkvision, "Ночное зрение");
   assert.equal(dictionary.PF1.Reach, "Зона досягаемости");
   for (const [key, label] of Object.entries({ ...changeTargetLabels.system, ...changeTargetLabels.overrides })) {
@@ -2136,6 +2137,7 @@ test("reference labels keep the PF1 IDs for senses, flight, size, age, reach and
   await applyTranslations(env);
   const dictionary = env.game.i18n.translations.PF1;
   assert.deepEqual(dictionary.Sense, {
+    lowlight: "Сумеречное зрение",
     darkvision: "Ночное зрение",
     tremorsense: "Виброчувствительность",
     blindsense: "Слепое чутьё",
@@ -3579,4 +3581,69 @@ test("Drag Ruler ranges fit both unchanged Phenomen color templates", async () =
     "Цвет заливки клеток на расстоянии двойного перемещения",
     "Цвет заливки клеток на расстоянии бега"
   ]);
+});
+
+test("full sheet captions resolve in their assigned PF1 layers and close only R-01", async () => {
+  const load = async (path) => JSON.parse(await readFile(new URL(path, root)));
+  const { terms } = await load("terminology/glossary.json");
+  const { pf1 } = await load("tests/fixtures/upstream-keys.json");
+  const policy = await load("docs/localization-audit/policy.json");
+  const system = await load("lang/system/pf1.json");
+  const overrides = await load("lang/overrides/phenomen.json");
+  const added = {
+    "PF1.Application.PointBuy.Title": "Калькулятор покупки характеристик",
+    "PF1.Application.PointBuy.SetupHint": "Здесь калькулятор покупки характеристик доступен временно. Его всегда можно открыть на вкладке «Настройки».",
+    "PF1.Sense.lowlight": "Сумеречное зрение",
+    "PF1.BaseSetup": "Основные настройки",
+    "PF1.SpellBookPrimary": "Основная",
+    "PF1.SpellBookSecondary": "Дополнительная (1)",
+    "PF1.SpellBookTertiary": "Дополнительная (2)",
+    "PF1.SpellBookSpelllike": "Псевдозаклинания",
+    "PF1.UtilityFunctions": "Вспомогательные функции",
+    "PF1.SETTINGS.NoManeuvers": "Без боевых манёвров"
+  };
+  const corrections = {
+    "PF1.AbilityScoreLinks": "Привязка характеристик",
+    "PF1.SkillFly": "Полёт",
+    "PF1.CMB": "Модификатор боевых манёвров",
+    "PF1.BonusCarryStrength": "Бонус Силы для расчета грузоподъемности"
+  };
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  Object.assign(dictionary.PF1, { CMBAbbr: "МБМ", SkillFly: "Полет", CMB: "Модификатор боевых маневров",
+    BonusCarryStrength: "Бонус силы переноски", AbilityScoreLinks: "Расчета параметров" });
+  for (const key of Object.keys(added)) setPath(dictionary, key, pf1.keys[key]);
+  await applyTranslations(env);
+  for (const [key, label] of Object.entries({ ...added, ...corrections })) {
+    const override = Object.hasOwn(corrections, key);
+    assert.equal(atPath(override ? overrides : system, key), label, key);
+    assert.equal(atPath(override ? system : overrides, key), undefined, key);
+    assert.equal(atPath(dictionary, key), label, key);
+    assert.equal(policy.approved_terms[key], label, key);
+    const matches = terms.filter((entry) => entry.key === key);
+    assert.equal(matches.length, 1, key);
+    assert.equal(matches[0].en, pf1.keys[key], key);
+    assert.equal(matches[0].ru, label, key);
+  }
+  assert.equal(dictionary.PF1.CMBAbbr, "МБМ");
+  assert.ok(!policy.reviews.some(({ id }) => id === "R-01"));
+  const resolved = policy.resolved_reviews.find(({ id }) => id === "R-01");
+  assert.deepEqual(resolved.keys, ["PF1.AbilityScoreLinks"]);
+  assert.equal(resolved.status, "approved");
+});
+
+test("actor overrides translate only the Little Helper caption and preserve the original lizard span", async () => {
+  const key = "LittleHelper.Settings.ActorOverridesButton";
+  const fixtures = JSON.parse(await readFile(new URL("tests/fixtures/upstream-keys.json", root)));
+  const original = fixtures["little-helper"].keys[key];
+  const expected = "Little Helper <span class='lil-thing'>🦎</span> Индивидуальные настройки";
+  assert.equal(original.replace("Overrides", "Индивидуальные настройки"), expected);
+  for (const active of [true, false]) {
+    const env = environment();
+    env.game.modules.get("koboldworks-pf1-little-helper").active = active;
+    const dictionary = env.game.i18n.translations;
+    setPath(dictionary, key, original);
+    await applyTranslations(env);
+    assert.equal(atPath(dictionary, key), active ? expected : original);
+  }
 });
