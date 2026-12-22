@@ -69,6 +69,7 @@ function environment({ lang = "ru", system = "pf1", active = true, helper = fals
         "PF1.Custom": "Пользовательские",
         "PF1.Formula": "Формула",
         "PF1RU.Materials.Custom": "Свой материал",
+        "PF1RU.Item.CustomAura": "Указать вручную",
         "PF1RU.LevelUp.Health.Value": "Значение",
         "PF1RU.DictionaryFlags.Value": "Значение",
         "PF1RU.LittleHelper.NoItemOptions": "Для предметов этого типа нет доступных настроек",
@@ -1421,4 +1422,139 @@ test("full Russian sheets share spare primary tab width and retain visible curre
   assert.match(settings, /\.spellbook-usage label\.checkbox \{\s+height: auto;/);
   assert.match(settings, /\.ability-scores > \.links > div > label \{\s+height: auto;/);
   assert.doesNotMatch(tabs + currency + settings, /display: none|overflow: hidden|text-overflow: ellipsis/);
+});
+
+test("the GM name and action threshold get separate hints without replacing player data or existing tips", async () => {
+  const env = environment();
+  const item = itemWindow().win;
+  const action = itemWindow({ action: true }).win;
+  const name = { dataset: { tooltip: "PF1.UnidentifiedName" }, value: "Лук +1", placeholder: "Название неопознанного предмета" };
+  const caption = { nodeType: 3, textContent: " Пользовательские" };
+  const aura = { nextSibling: caption, checked: true };
+  const group = { dataset: {}, matches: selector => selector.includes("[data-tooltip]") && "tooltip" in group.dataset };
+  const threshold = { value: "19", closest: selector => selector === ".form-group" ? group : null };
+  const original = item.querySelector;
+  item.querySelector = selector => ({
+    '.item-name input.unidentified[name="system.unidentified.name"]': name,
+    '.form-fields > label.checkbox > input[name="system.aura.custom"]': aura
+  }[selector] ?? original(selector));
+  action.querySelector = selector => selector ===
+    '.tab.action[data-tab="action"] .form-fields > input[name="ability.critRange"]' ? threshold : null;
+  env.events.get("i18nInit")();
+  const sheet = new ItemSheetPF();
+  const editor = new ItemActionSheet();
+  env.events.get("renderItemSheet")(sheet, [item]);
+  env.events.get("renderItemActionSheet")(editor, [action]);
+  assert.equal(name.dataset.tooltip, "PF1RU.Item.UnidentifiedNameHint");
+  assert.equal(name.placeholder, "Название неопознанного предмета");
+  assert.equal(name.value, "Лук +1");
+  assert.equal(caption.textContent, "Указать вручную");
+  assert.equal(aura.checked, true);
+  assert.equal(group.dataset.tooltip, "PF1RU.Action.CriticalThreatRangeHint");
+  assert.equal(threshold.value, "19");
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "en"; });
+  assert.equal(name.dataset.tooltip, "PF1.UnidentifiedName");
+  assert.equal(caption.textContent, " Пользовательские");
+  assert.deepEqual(group.dataset, {});
+  name.dataset.tooltip = "Other.Name";
+  group.dataset.tooltip = "Other.Range";
+  await env.languageWrapper.call(env.game.i18n, async () => { env.game.i18n.lang = "ru"; });
+  assert.equal(name.dataset.tooltip, "Other.Name");
+  assert.equal(group.dataset.tooltip, "Other.Range");
+});
+
+test("Little Helper item captions survive late insertion and refresh without replacing controls", async () => {
+  const labels = JSON.parse(readFileSync(new URL("../lang/modules/little-helper.json", import.meta.url))).PF1RU.LittleHelper;
+  const fields = [
+    ["hideAttacks", "HideAttacks", "checkbox"], ["autoPowerAttack", "AutoPowerAttack", "checkbox"],
+    ["keen", "Keen", "checkbox"], ["skipDialog", "UseDialog", "select-one", "-1"],
+    ["rollmodeOverride", "RollMode", "select-one", "blindroll"], ["rollOverride", "RollFormula", "text", "2d20kl"]
+  ];
+  for (const [helper, lang] of [[true, "ru"], [false, "ru"], [true, "en"]]) {
+    const env = environment({ helper, lang });
+    const base = env.game.i18n.localize;
+    env.game.i18n.localize = key => labels[key.split(".").at(-1)] ?? base(key);
+    const { win } = itemWindow();
+    const sheet = new ItemSheetPF();
+    const original = win.querySelector;
+    win.querySelector = selector => selector === '.tab.advanced[data-tab="advanced"]' ? {} : original(selector);
+    const hints = [];
+    win.querySelectorAll = selector => selector.endsWith(".lil-advanced-options > .flexrow > p.hint") ? hints : [];
+    env.events.get("i18nInit")();
+    const renderItem = () => env.events.get("renderItemSheet")(sheet, [win]);
+    renderItem();
+    const rows = fields.map(([name, key, type, value]) => {
+      const label = { nodeType: type === "checkbox" ? 3 : 1, textContent: key };
+      const control = Object.freeze({ name: "flags.lilhelper.item." + name, type, value, checked: true, nextSibling: label });
+      const parentElement = { querySelector: selector => selector === ":scope > label" ? label : control };
+      const hint = { parentElement, textContent: "Original " + name, childElementCount: 0 };
+      hints.push(hint);
+      return { label, control, hint, key };
+    });
+    await Promise.resolve();
+    const enabled = helper && lang === "ru";
+    for (let pass = 0; pass < 2; pass++) {
+      for (const [i, { label, control, hint, key }] of rows.entries()) {
+        assert.equal(label.textContent, enabled && key !== "RollMode" ? labels[key] : key);
+        assert.equal(hint.textContent, enabled ? labels[key + "Hint"] : "Original " + fields[i][0]);
+        assert.equal(control.value, fields[i][3]);
+      }
+      renderItem();
+      await Promise.resolve();
+    }
+    env.events.get("closeItemSheet")(sheet);
+    for (const { label, hint, key } of rows) {
+      assert.equal(label.textContent, key);
+      assert.match(hint.textContent, /^Original /);
+    }
+  }
+});
+
+test("only a stock multi-increment shot gets the maximum range heading, once and in the original units", () => {
+  const env = environment();
+  const { PF1 } = JSON.parse(readFileSync(new URL("../lang/system/pf1.json", import.meta.url)));
+  const i18n = env.game.i18n;
+  i18n.localize = key => PF1.Distance[key.split(".").at(-1)];
+  i18n.format = (key, data) => PF1[key.slice(4)].replace(/\{(\w+)\}/g, (_, field) => data[field]);
+  env.events.get("i18nInit")();
+  const display = env.events.get("pf1PreDisplayActionUse");
+  function shot({ type = "attack", actionType = "rwak", units = "ft", step = 60, count = 10,
+    symbol = "фт.", label, template = "systems/pf1/templates/chat/attack-roll.hbs" } = {}) {
+    const range = step * count;
+    const action = Object.freeze({ actionType, range: Object.freeze({ units, value: String(step), maxIncrements: count }) });
+    const properties = Object.freeze(["Макс. дистанция: " + range + " " + symbol]);
+    const templateData = { range, properties, rangeLabel: label ?? "Дистанция: " + range + " " + symbol };
+    const use = { item: { type }, shared: { action, templateData, chatTemplate: template } };
+    assert.equal(display(use), undefined);
+    display(use);
+    assert.equal(templateData.properties, properties);
+    assert.equal(templateData.range, range);
+    assert.equal(action.range.value, String(step));
+    return templateData.rangeLabel;
+  }
+  assert.equal(shot(), "Макс. дистанция: 600 фт.");
+  assert.equal(shot({ type: "weapon", step: 80, count: 5 }), "Макс. дистанция: 400 фт.");
+  assert.equal(shot({ step: 18, symbol: "м" }), "Макс. дистанция: 180 м");
+  assert.equal(shot({ count: 1 }), "Дистанция: 60 фт.");
+  for (const options of [{ type: "spell" }, { actionType: "twak" }, { actionType: "mwak" },
+    { units: "reach" }, { units: "close" }, { template: "other.hbs" }]) {
+    assert.equal(shot(options), "Дистанция: 600 фт.");
+  }
+  assert.equal(shot({ label: "Other" }), "Other");
+  i18n.lang = "en";
+  assert.equal(shot(), "Дистанция: 600 фт.");
+});
+
+test("Russian item widths target the unidentified price, aura and helper selects and only attack conditionals", () => {
+  const css = readFileSync(new URL("../styles/actor-sheet-ru.css", import.meta.url), "utf8");
+  const item = ".pf1.sheet.item[data-pf1-ru-item-layout]";
+  const action = ".pf1.sheet.item-action[data-pf1-ru-action-layout]";
+  const rules = css.slice(css.indexOf("/* Keep the GM's fractional price"), css.indexOf("/* Keep the full ammunition name"));
+  assert.deepEqual(rules.split("\n").filter(line => line.startsWith(".")).map(line => line.split(" ")[0]),
+    [item, item, item, action]);
+  assert.match(rules, /label\.number:has\(> input\[name="system\.unidentified\.price"\]\) \{\s+flex-wrap: wrap;/);
+  assert.match(rules, /\[name="system\.aura\.school"\] \{\s+flex: 1 0 11em;/);
+  assert.match(rules, /select:is\(\.lil-skip-dialog-override, \.lil-rollmode-override\)/);
+  assert.match(rules, /\.conditional-modifier:has\(> select\.conditional-type\):has\(> select\.conditional-critical\) \{\s+flex-wrap: wrap;/);
+  assert.doesNotMatch(rules, /font-size:|overflow: hidden|!important/);
 });

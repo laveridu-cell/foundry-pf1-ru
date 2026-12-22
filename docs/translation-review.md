@@ -2,6 +2,49 @@
 
 Вопросы задаются пользователю по-русски. Обсуждаемая запись остаётся вне текущей партии; независимые записи переводятся дальше. Решение фиксируется здесь и при необходимости в словаре, после чего применяется в следующих партиях.
 
+<a id="weapon-actions"></a>
+## №77.8 · Оружие, атаки и Little Helper
+
+Решения пользователя от 22 декабря 2026 года. №24 сохранён. №28 включает две строки. №34 повторно использует существующий формат. Всего 33 новые записи. [Контексты, хват и замеры](https://github.com/laveridu-cell/foundry-pf1-ru/blob/main/docs/localization-audit/weapon-actions.md) · [Ручная проверка](manual-testing.md#weapon-actions).
+
+| № | Ключ | Решение | Слой или действие |
+|---:|---|---|---|
+| 1 | `PF1.UnidentifiedName` | Название неопознанного предмета | Исправление Phenomen |
+| 2 | `PF1RU.Item.UnidentifiedNameHint` | Это название видят игроки, пока предмет не опознан. | Контекст PF1 |
+| 3 | `PF1.UnidentifiedPriceShort` | Цена до опознания | Исправление Phenomen |
+| 4 | `PF1.AttackAlignment` | Свойства мировоззрения | PF1 |
+| 5 | `PF1RU.Item.CustomAura` | Указать вручную | Контекст PF1 |
+| 6 | `PF1.Advanced` | Дополнительно | Исправление Phenomen |
+| 7 | `PF1.Links` | Связи | Исправление Phenomen |
+| 8 | `PF1.Carried` | При себе | Исправление Phenomen |
+| 9 | `PF1.DamageAlignment.Override` | Заменяет значение предмета | PF1 |
+| 10 | `PF1.DamageAlignment.Inherit` | Наследуется от предмета | PF1 |
+| 11 | `PF1RU.LittleHelper.HideAttacks` | Скрывать броски атаки | Little Helper, шаблон |
+| 12 | `PF1RU.LittleHelper.AutoPowerAttack` | Автоматический сокрушительный удар | Little Helper, шаблон |
+| 13 | `PF1RU.LittleHelper.Keen` | Острое | Little Helper, шаблон |
+| 14 | `PF1RU.LittleHelper.UseDialog` | Окно применения | Little Helper, шаблон |
+| 15 | `LittleHelper.Options.RollModeOverride` | Режим броска | Little Helper |
+| 16 | `PF1RU.LittleHelper.RollFormula` | Формула броска | Little Helper, шаблон |
+| 17 | `LittleHelper.Options.NoOverride` | По умолчанию | Little Helper |
+| 18 | `PF1RU.LittleHelper.HideAttacksHint` | Позволяет скрыть броски атаки для действий, наносящих урон несколько раз, например заклинания «Волшебная стрела». | Little Helper, шаблон |
+| 19 | `PF1RU.LittleHelper.AutoPowerAttackHint` | Автоматически включает «Сокрушительный удар» для этой атаки. Его можно отключить в окне атаки. | Little Helper, шаблон |
+| 20 | `PF1RU.LittleHelper.KeenHint` | Удваивает диапазон критического удара, как свойство оружия «Острое». | Little Helper, шаблон |
+| 21 | `PF1RU.LittleHelper.UseDialogHint` | Позволяет всегда показывать или пропускать окно применения независимо от настроек системы и нажатия Shift. | Little Helper, шаблон |
+| 22 | `PF1RU.LittleHelper.RollModeHint` | Устанавливает режим броска независимо от выбранного в чате. Не действует, если режим задан скриптом. | Little Helper, шаблон |
+| 23 | `PF1RU.LittleHelper.RollFormulaHint` | Использует указанную формулу броска, если другая формула не задана принудительно. | Little Helper, шаблон |
+| 24 | `PF1.Timeworn` | Изношенный | Оставлено без изменений |
+| 25 | `PF1.ActivationCost` | Время применения | Исправление Phenomen |
+| 26 | `PF1.ChargeCost` | Расход зарядов | Исправление Phenomen |
+| 27 | `PF1.AttackRollBonus` | Бонус к броску атаки | Исправление Phenomen |
+| 28 | `PF1.CriticalThreatRange` | Порог крит. удара | Исправление Phenomen |
+| 28 · подсказка | `PF1RU.Action.CriticalThreatRangeHint` | Минимальный результат на d20, при котором попадание может стать критическим. Например, 19 означает диапазон 19–20. | Контекст PF1 |
+| 29 | `PF1.CriticalConfirmBonus` | Бонус к подтверждению крит. удара | Исправление Phenomen |
+| 30 | `PF1.AddConditional` | Добавить условие | Исправление Phenomen |
+| 31 | `LittleHelper.Options.ForceDisplay` | Всегда показывать | Little Helper |
+| 32 | `LittleHelper.Options.ForceSkip` | Всегда пропускать | Little Helper |
+| 33 | `PF1.NotificationCreatedAttack` | Для оружия «{item}» создана атака. | PF1 |
+| 34 | `PF1.MaxRangeNote` | Макс. дистанция: {distance} {units} | Выбор формата для выстрела |
+
 ## Полный лист после проверки 0.1.16
 
 **R-01 закрыт пользователем.** В настройках полного листа заголовок «Привязка характеристик» заменяет «Расчета параметров». В разделе выбирают характеристики, от которых зависят показатели персонажа. Решения R-02 и R-03 сохранены.
