@@ -19,9 +19,17 @@ CONTEXT_LABELS = {
     "PF1RU.Materials.Custom": "PF1.Custom",
     "PF1RU.LevelUp.Health.Value": "PF1.Value",
     "PF1RU.DictionaryFlags.Value": "PF1.Value",
-    "PF1RU.LittleHelper.NoItemOptions": "PF1RU.LittleHelper.NoItemOptions",
+    "PF1RU.Item.UnidentifiedNameHint": "PF1.UnidentifiedName",
+    "PF1RU.Item.CustomAura": "PF1.Custom",
+    "PF1RU.Action.CriticalThreatRangeHint": "PF1.CriticalThreatRange",
 }
-CONTEXT_LAYERS = {"PF1RU.LittleHelper.NoItemOptions": "lang/modules/little-helper.json"}
+# These captions have no language keys upstream. Their sources are in item-config.hbs.
+HELPER_CAPTIONS = (
+    "NoItemOptions", "HideAttacks", "AutoPowerAttack", "Keen", "UseDialog", "RollFormula",
+    "HideAttacksHint", "AutoPowerAttackHint", "KeenHint", "UseDialogHint", "RollModeHint", "RollFormulaHint",
+)
+CONTEXT_LAYERS = {f"PF1RU.LittleHelper.{key}": "lang/modules/little-helper.json" for key in HELPER_CAPTIONS}
+CONTEXT_LABELS.update({key: key for key in CONTEXT_LAYERS})
 
 
 def require(condition, message):

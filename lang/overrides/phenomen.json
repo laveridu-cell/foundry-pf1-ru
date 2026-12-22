@@ -1,5 +1,16 @@
 {
   "PF1": {
+    "UnidentifiedName": "Название неопознанного предмета",
+    "UnidentifiedPriceShort": "Цена до опознания",
+    "Advanced": "Дополнительно",
+    "Links": "Связи",
+    "Carried": "При себе",
+    "ActivationCost": "Время применения",
+    "ChargeCost": "Расход зарядов",
+    "AttackRollBonus": "Бонус к броску атаки",
+    "CriticalThreatRange": "Порог крит. удара",
+    "CriticalConfirmBonus": "Бонус к подтверждению крит. удара",
+    "AddConditional": "Добавить условие",
     "AbilityScoreLinks": "Привязка характеристик",
     "SkillFly": "Полёт",
     "CMB": "Модификатор боевых манёвров",

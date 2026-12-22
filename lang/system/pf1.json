@@ -1,5 +1,11 @@
 {
   "PF1": {
+    "AttackAlignment": "Свойства мировоззрения",
+    "DamageAlignment": {
+      "Override": "Заменяет значение предмета",
+      "Inherit": "Наследуется от предмета"
+    },
+    "NotificationCreatedAttack": "Для оружия «{item}» создана атака.",
     "BaseSetup": "Основные настройки",
     "SpellBookPrimary": "Основная",
     "SpellBookSecondary": "Дополнительная (1)",
@@ -1788,6 +1794,13 @@
     }
   },
   "PF1RU": {
+    "Item": {
+      "UnidentifiedNameHint": "Это название видят игроки, пока предмет не опознан.",
+      "CustomAura": "Указать вручную"
+    },
+    "Action": {
+      "CriticalThreatRangeHint": "Минимальный результат на d20, при котором попадание может стать критическим. Например, 19 означает диапазон 19–20."
+    },
     "DictionaryFlags": {
       "Value": "Значение"
     },

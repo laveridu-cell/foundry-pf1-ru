@@ -60,6 +60,15 @@ const DICTIONARY_VALUE = "PF1RU.DictionaryFlags.Value";
 const DICTIONARY_VALUE_HEADING = `${ITEM_ADVANCED} .dictionary-flags + table > thead > tr > th:nth-child(2)`;
 const HELPER_ITEM_OPTIONS_HINT = `${ITEM_ADVANCED} > .lil-advanced-options > .flexrow > p.hint`;
 const HELPER_NO_ITEM_OPTIONS = "No options available for item of this type.";
+// item-config.hbs uses literal text except for the roll-mode label and select options.
+const HELPER_ITEM_FIELDS = new Map([
+  ["flags.lilhelper.item.hideAttacks", "HideAttacks"],
+  ["flags.lilhelper.item.autoPowerAttack", "AutoPowerAttack"],
+  ["flags.lilhelper.item.keen", "Keen"],
+  ["flags.lilhelper.item.skipDialog", "UseDialog"],
+  ["flags.lilhelper.item.rollmodeOverride", "RollMode"],
+  ["flags.lilhelper.item.rollOverride", "RollFormula"]
+]);
 const TEMPLATES = {
   ActorSheetPFCharacter: "systems/pf1/templates/actors/character-sheet.hbs",
   ActorSheetPFNPC: "systems/pf1/templates/actors/npc-sheet.hbs"
@@ -274,7 +283,56 @@ export function installActorSheetLayout({
     }
   }
 
+  function syncHelperOptions(root, enabled) {
+    for (const hint of root.querySelectorAll(HELPER_ITEM_OPTIONS_HINT)) {
+      if (hint.childElementCount) continue;
+      const source = itemCaptions.get(hint)?.original ?? hint.textContent;
+      if (source.trim() === HELPER_NO_ITEM_OPTIONS) {
+        syncItemCaption(hint, "PF1RU.LittleHelper.NoItemOptions", enabled);
+        continue;
+      }
+
+      const row = hint.parentElement;
+      if (!row) continue;
+      const control = row.querySelector(":scope > label > input, :scope > select, :scope > input");
+      const field = HELPER_ITEM_FIELDS.get(control?.name);
+      if (!field) continue;
+
+      const key = `PF1RU.LittleHelper.${field}`;
+      syncItemCaption(hint, key + "Hint", enabled);
+      if (field === "RollMode") continue;
+
+      // Checkboxes sit inside their labels. Never replace the input or its listeners.
+      const label = row.querySelector(":scope > label");
+      if (control.type === "checkbox") {
+        const text = control.nextSibling;
+        if (text?.nodeType === 3 && text.textContent.trim()) syncItemCaption(text, key, enabled);
+      } else if (label && !label.childElementCount) syncItemCaption(label, key, enabled);
+    }
+  }
+
+  function syncCriticalHint(root, enabled) {
+    const input = root.querySelector('.tab.action[data-tab="action"] .form-fields > input[name="ability.critRange"]');
+    const group = input?.closest(".form-group");
+    if (!group) return;
+    const hint = "PF1RU.Action.CriticalThreatRangeHint";
+    if (enabled && !group.matches(TOOLTIP_SELECTOR)) {
+      group.dataset.tooltip = hint;
+    } else if (!enabled && group.dataset.tooltip === hint) delete group.dataset.tooltip;
+  }
+
   function syncItemCaptions(root, enabled) {
+    const name = root.querySelector?.('.item-name input.unidentified[name="system.unidentified.name"]');
+    const nameHint = "PF1RU.Item.UnidentifiedNameHint";
+    if (name?.dataset?.tooltip === (enabled ? "PF1.UnidentifiedName" : nameHint)) {
+      name.dataset.tooltip = enabled ? nameHint : "PF1.UnidentifiedName";
+    }
+    const custom = root.querySelector?.('.form-fields > label.checkbox > input[name="system.aura.custom"]');
+    const caption = custom?.nextSibling;
+    if (caption?.nodeType === 3 && (!enabled || caption.textContent.trim() === game.i18n.localize("PF1.Custom"))) {
+      syncItemCaption(caption, "PF1RU.Item.CustomAura", enabled);
+    }
+
     // PF1 11.11 uses the generic Add tooltip for both changes and context notes.
     const add = root.querySelector?.('.tab.changes .changes-list .change-control.add-change[data-target="change"][data-action="add"]');
     const tooltip = "PF1.Application.ChangeEditor.AddChange";
@@ -295,12 +353,7 @@ export function installActorSheetLayout({
     }
     syncItemCaption(root.querySelector?.(SPELL_CLASS_LABEL), "TYPES.Item.class", enabled);
     syncItemCaption(root.querySelector?.(DICTIONARY_VALUE_HEADING), DICTIONARY_VALUE, enabled);
-    const withHelper = enabled && game.modules.get(LITTLE_HELPER_ID)?.active;
-    for (const hint of root.querySelectorAll(HELPER_ITEM_OPTIONS_HINT)) {
-      if (itemCaptions.has(hint) || (!hint.childElementCount && hint.textContent.trim() === HELPER_NO_ITEM_OPTIONS)) {
-        syncItemCaption(hint, "PF1RU.LittleHelper.NoItemOptions", withHelper);
-      }
-    }
+    syncHelperOptions(root, enabled && game.modules.get(LITTLE_HELPER_ID)?.active);
   }
 
   function localizeSpellHeader(root) {
@@ -356,6 +409,7 @@ export function installActorSheetLayout({
       if (marker === SOURCE_MARKER) syncSourceHints(root, enabled);
       if (marker === LEVEL_UP_MARKER) syncLevelUpCaptions(root, enabled);
       if (marker === ITEM_MARKER) syncItemCaptions(root, enabled);
+      if (marker === ACTION_MARKER) syncCriticalHint(root, enabled);
       if (marker === ITEM_MARKER || marker === ACTION_MARKER) syncMaterialFields(root, enabled);
       root.toggleAttribute(marker, enabled);
     }
@@ -380,6 +434,7 @@ export function installActorSheetLayout({
       if (previous.marker === SOURCE_MARKER) syncSourceHints(previous.root, false);
       if (previous.marker === LEVEL_UP_MARKER) syncLevelUpCaptions(previous.root, false);
       if (previous.marker === ITEM_MARKER) syncItemCaptions(previous.root, false);
+      if (previous.marker === ACTION_MARKER) syncCriticalHint(previous.root, false);
       if (previous.marker === ITEM_MARKER || previous.marker === ACTION_MARKER) syncMaterialFields(previous.root, false);
     }
     if (root) roots.set(sheet, { root, marker });
@@ -488,6 +543,24 @@ export function installActorSheetLayout({
     trackRoot(sheet, root, ACTION_MARKER);
     trackUsage(sheet, root, "uses.self.per");
     refresh();
+  });
+
+  // ActionUse.getMessageData already calculated the maximum in system units.
+  // Relabel only the unmodified numeric header, leaving the footer and all roll data alone.
+  hooks.on("pf1PreDisplayActionUse", (use) => {
+    if (!isRussian() || !["attack", "weapon"].includes(use.item?.type)) return;
+    const { chatTemplate, action, templateData } = use.shared;
+    if (chatTemplate !== "systems/pf1/templates/chat/attack-roll.hbs" || action?.actionType !== "rwak"
+      || !["ft", "mi"].includes(action.range?.units) || !(action.range.maxIncrements > 1)
+      || !Number.isFinite(templateData?.range) || templateData.range <= 0) return;
+
+    for (const unit of ["ft", "m"]) {
+      const data = { distance: templateData.range, units: game.i18n.localize(`PF1.Distance.${unit}Short`) };
+      if (templateData.rangeLabel === game.i18n.format("PF1.RangeNote", data)) {
+        templateData.rangeLabel = game.i18n.format("PF1.MaxRangeNote", data);
+        break;
+      }
+    }
   });
 
   hooks.on("renderChatMessagePF", (_message, html) => {
