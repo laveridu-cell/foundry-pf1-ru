@@ -626,6 +626,20 @@
     "PF1.ByBonus": "За счёт бонусов",
     "PF1.Excess": "Сверх нормы",
     "PF1.DisplayInChat": "Показать в чате",
+    "PF1.Application.PointBuy.Title": "Калькулятор покупки характеристик",
+    "PF1.Application.PointBuy.SetupHint": "Здесь калькулятор покупки характеристик доступен временно. Его всегда можно открыть на вкладке «Настройки».",
+    "PF1.Sense.lowlight": "Сумеречное зрение",
+    "PF1.BaseSetup": "Основные настройки",
+    "PF1.SpellBookPrimary": "Основная",
+    "PF1.SpellBookSecondary": "Дополнительная (1)",
+    "PF1.SpellBookTertiary": "Дополнительная (2)",
+    "PF1.SpellBookSpelllike": "Псевдозаклинания",
+    "PF1.UtilityFunctions": "Вспомогательные функции",
+    "PF1.SETTINGS.NoManeuvers": "Без боевых манёвров",
+    "PF1.AbilityScoreLinks": "Привязка характеристик",
+    "PF1.SkillFly": "Полёт",
+    "PF1.CMB": "Модификатор боевых манёвров",
+    "PF1.BonusCarryStrength": "Бонус Силы для расчета грузоподъемности",
     "PF1.Application.Settings.Integration.Title": "Интеграция с модулями",
     "PF1.Application.Settings.Integration.Label": "Настроить интеграции",
     "PF1.Application.Settings.Integration.Hint": "Выберите, с какими активными модулями будет взаимодействовать PF1. Эти настройки действуют для всего мира.",
@@ -912,7 +926,6 @@
     "PF1.Activation.immediate.Single": "Прерывающее действие"
   },
   "reviews": [
-    {"id": "R-01", "keys": ["PF1.AbilityScoreLinks"]},
     {"id": "R-02", "keys": ["PF1.AutomaticSpellSlots"]},
     {"id": "R-03", "keys": ["PF1.UseSpellPoints", "PF1.SpellPoints", "PF1.SpellPointsMax", "PF1.SpellPointsCost"]},
     {"id": "R-05", "keys": ["PF1.ConcentrationNotes"]},
@@ -921,6 +934,12 @@
     {"id": "ST-06", "keys": ["PF1.Bonus"]}
   ],
   "resolved_reviews": [
+    {
+      "id": "R-01",
+      "keys": ["PF1.AbilityScoreLinks"],
+      "status": "approved",
+      "resolution": "После проверки 0.1.16 пользователь утвердил заголовок «Привязка характеристик»."
+    },
     {
       "id": "R-04",
       "keys": [

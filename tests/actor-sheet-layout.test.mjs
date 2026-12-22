@@ -1400,3 +1400,25 @@ test("only the stock Russian XP distributor gets the layout, even without an act
   env.events.get("closeExperienceDistributor")(app);
   assert.equal(env.links.size, 0);
 });
+
+test("full Russian sheets share spare primary tab width and retain visible currency and settings controls", () => {
+  const css = readFileSync(new URL("../styles/actor-sheet-ru.css", import.meta.url), "utf8");
+  const block = (selector) => {
+    const prefix = `.pf1.sheet.actor[data-pf1-ru-layout] ${selector} {`;
+    const start = css.indexOf(prefix);
+    assert.notEqual(start, -1, selector);
+    return css.slice(start, css.indexOf("\n}", start));
+  };
+  const tabs = block('nav.sheet-navigation.tabs[data-group="primary"]');
+  assert.match(tabs, /> \.item\[data-tab\] \{\s+flex-basis: auto;/);
+  assert.doesNotMatch(tabs, /font-size|height:|nth-child|nowrap/);
+  const currency = block(".tab.inventory > header > .currencies > .currency > h3");
+  assert.match(currency, /var\(--font-size-12,/);
+  assert.match(currency, /align-items: center/);
+  assert.match(currency, /flex-wrap: wrap/);
+  assert.ok(css.includes("form.application.pf1-v2.pointbuy-calculator:not(.minimized) > .window-header,"));
+  const settings = block(".tab.settings");
+  assert.match(settings, /\.spellbook-usage label\.checkbox \{\s+height: auto;/);
+  assert.match(settings, /\.ability-scores > \.links > div > label \{\s+height: auto;/);
+  assert.doesNotMatch(tabs + currency + settings, /display: none|overflow: hidden|text-overflow: ellipsis/);
+});

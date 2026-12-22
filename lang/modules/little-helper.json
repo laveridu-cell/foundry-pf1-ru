@@ -1,5 +1,8 @@
 {
   "LittleHelper": {
+    "Settings": {
+      "ActorOverridesButton": "Little Helper <span class='lil-thing'>🦎</span> Индивидуальные настройки"
+    },
     "QuickSkills": {
       "Title": "Избранные навыки"
     },
