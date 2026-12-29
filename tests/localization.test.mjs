@@ -2959,7 +2959,7 @@ test("trait and race builder dictionaries retain all IDs, third-party choices an
   const dictionary = env.game.i18n.translations;
   const retained = {
     "PF1.Feats": "Черты", "PF1.Features": "Особенности", "PF1.PACKS.companion-features": "Companion Features",
-    "PF1.Race": "Народ", "PF1.Advanced": "Продвинутый", "PF1.ChallengeRatingShort": "КО",
+    "PF1.Race": "Народ", "PF1.ChallengeRatingShort": "КО",
     "PF1.Movement.Short": "{speed} {unit} {mode}", "PF1.Trait.extra": "Свой штрих",
     "PF1.RaceTypes.extra": "Свой вариант", "PF1.RacialTraitCategories.extra": "Своя категория"
   };
@@ -2980,6 +2980,7 @@ test("trait and race builder dictionaries retain all IDs, third-party choices an
     defense: "Защита", featSkills: "Черты и навыки", magical: "Магия", movement: "Передвижение",
     senses: "Чувства", offense: "Нападение", other: "Прочее", weakness: "Слабости", extra: "Своя категория"
   });
+  assert.equal(PF1.Advanced, "Дополнительно");
   assert.equal(PF1.RaceType, "Сила народа");
   assert.deepEqual(PF1.RaceTypes, {
     standard: "Стандартный", advanced: "Продвинутый", monstrous: "Чудовищный", extra: "Свой вариант"
@@ -3000,7 +3001,7 @@ test("the template offset alone corrects Phenomen and the feature browser reuses
   ].map(async file => JSON.parse(await readFile(new URL(file, root)))));
   assert.equal(overrides.PF1.CROffset, "Поправка к классу опасности");
   assert.equal(system.PF1.CROffset, undefined);
-  for (const key of ["PF1.Feats", "PF1.Features", "PF1.PACKS.companion-features", "PF1.Advanced", "PF1.Race"]) {
+  for (const key of ["PF1.Feats", "PF1.Features", "PF1.PACKS.companion-features", "PF1.Race"]) {
     assert.equal(atPath(system, key), undefined, key);
     assert.equal(atPath(overrides, key), undefined, key);
   }
@@ -3646,4 +3647,83 @@ test("actor overrides translate only the Little Helper caption and preserve the 
     await applyTranslations(env);
     assert.equal(atPath(dictionary, key), active ? expected : original);
   }
+});
+
+test("weapon, action and Little Helper terms resolve in the correct layers with distinct shared labels", async () => {
+  const [pf1, corrections, helper, glossary] = await Promise.all([
+    "lang/system/pf1.json", "lang/overrides/phenomen.json", "lang/modules/little-helper.json", "terminology/glossary.json"
+  ].map(async path => JSON.parse(await readFile(new URL(path, root)))));
+  const expected = {
+    "PF1.UnidentifiedName": "Название неопознанного предмета",
+    "PF1RU.Item.UnidentifiedNameHint": "Это название видят игроки, пока предмет не опознан.",
+    "PF1.UnidentifiedPriceShort": "Цена до опознания",
+    "PF1.AttackAlignment": "Свойства мировоззрения",
+    "PF1RU.Item.CustomAura": "Указать вручную",
+    "PF1.Advanced": "Дополнительно",
+    "PF1.Links": "Связи",
+    "PF1.Carried": "При себе",
+    "PF1.DamageAlignment.Override": "Заменяет значение предмета",
+    "PF1.DamageAlignment.Inherit": "Наследуется от предмета",
+    "PF1RU.LittleHelper.HideAttacks": "Скрывать броски атаки",
+    "PF1RU.LittleHelper.AutoPowerAttack": "Автоматический сокрушительный удар",
+    "PF1RU.LittleHelper.Keen": "Острое",
+    "PF1RU.LittleHelper.UseDialog": "Окно применения",
+    "LittleHelper.Options.RollModeOverride": "Режим броска",
+    "PF1RU.LittleHelper.RollFormula": "Формула броска",
+    "LittleHelper.Options.NoOverride": "По умолчанию",
+    "PF1RU.LittleHelper.HideAttacksHint": "Позволяет скрыть броски атаки для действий, наносящих урон несколько раз, например заклинания «Волшебная стрела».",
+    "PF1RU.LittleHelper.AutoPowerAttackHint": "Автоматически включает «Сокрушительный удар» для этой атаки. Его можно отключить в окне атаки.",
+    "PF1RU.LittleHelper.KeenHint": "Удваивает диапазон критического удара, как свойство оружия «Острое».",
+    "PF1RU.LittleHelper.UseDialogHint": "Позволяет всегда показывать или пропускать окно применения независимо от настроек системы и нажатия Shift.",
+    "PF1RU.LittleHelper.RollModeHint": "Устанавливает режим броска независимо от выбранного в чате. Не действует, если режим задан скриптом.",
+    "PF1RU.LittleHelper.RollFormulaHint": "Использует указанную формулу броска, если другая формула не задана принудительно.",
+    "PF1.Timeworn": "Изношенный",
+    "PF1.ActivationCost": "Время применения",
+    "PF1.ChargeCost": "Расход зарядов",
+    "PF1.AttackRollBonus": "Бонус к броску атаки",
+    "PF1.CriticalThreatRange": "Порог крит. удара",
+    "PF1RU.Action.CriticalThreatRangeHint": "Минимальный результат на d20, при котором попадание может стать критическим. Например, 19 означает диапазон 19–20.",
+    "PF1.CriticalConfirmBonus": "Бонус к подтверждению крит. удара",
+    "PF1.AddConditional": "Добавить условие",
+    "LittleHelper.Options.ForceDisplay": "Всегда показывать",
+    "LittleHelper.Options.ForceSkip": "Всегда пропускать",
+    "PF1.NotificationCreatedAttack": "Для оружия «{item}» создана атака.",
+  };
+  const env = environment();
+  const dictionary = env.game.i18n.translations;
+  const kept = {
+    "PF1.Custom": "Пользовательские", "PF1.Broken": "Сломан", "PF1.Equipped": "Экипирован",
+    "PF1.CastingTime": "Время сотворения", "PF1.AddEffect": "Добавить эффект", "PF1.CreateAttack": "Создать атаку",
+    "CHAT.RollPublic": "Публичный бросок", "CHAT.RollPrivate": "Бросок ведущему",
+    "CHAT.RollSelf": "Бросок для себя", "CHAT.RollBlind": "Слепой бросок ведущему"
+  };
+  for (const [key, value] of Object.entries(kept)) setPath(dictionary, key, value);
+  await applyTranslations(env);
+  for (const [key, value] of Object.entries(expected)) {
+    const system = key.startsWith("PF1RU.") || key.startsWith("PF1.DamageAlignment.") ||
+      ["PF1.Timeworn", "PF1.AttackAlignment", "PF1.NotificationCreatedAttack"].includes(key);
+    const layer = key.includes("LittleHelper.") ? helper : system ? pf1 : corrections;
+    for (const data of [pf1, corrections, helper]) {
+      assert.equal(atPath(data, key), data === layer ? value : undefined, key);
+    }
+    assert.equal(atPath(dictionary, key), value, key);
+    assert.equal(glossary.terms.find(term => term.key === key)?.ru, value, key);
+  }
+  for (const [key, value] of Object.entries(kept)) assert.equal(atPath(dictionary, key), value, key);
+  assert.equal(dictionary.PF1.SelectSpecific, "Выбор: {specifier}");
+  assert.equal(dictionary.PF1.RaceTypes.advanced, "Продвинутый");
+  assert.equal(dictionary.PF1.Application.Settings.Experience.Track.Options.Custom, "Пользовательский");
+  assert.equal(dictionary.PF1RU.Materials.Custom, "Свой материал");
+  assert.equal(dictionary.PF1RU.Item.TimewornHint, undefined);
+  assert.equal(dictionary.PF1.CriticalMultiplier, "Множитель крит. удара");
+  for (const name of ["Shortbow", "Короткий лук"]) {
+    assert.equal(dictionary.PF1.NotificationCreatedAttack.replace("{item}", name), `Для оружия «${name}» создана атака.`);
+  }
+
+  const inactive = environment();
+  inactive.game.modules.get("koboldworks-pf1-little-helper").active = false;
+  await applyTranslations(inactive);
+  assert.equal(inactive.game.i18n.translations.LittleHelper, undefined);
+  assert.equal(inactive.game.i18n.translations.PF1RU.LittleHelper, undefined);
+  assert.equal(inactive.game.i18n.translations.PF1.UnidentifiedPriceShort, "Цена до опознания");
 });

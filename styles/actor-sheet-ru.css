@@ -655,6 +655,55 @@
   }
 }
 
+/* Keep the GM's fractional price readable in PF1's quarter-width sidebar. */
+.pf1.sheet.item[data-pf1-ru-item-layout] form > .sidebar
+  > label.number:has(> input[name="system.unidentified.price"]) {
+  flex-wrap: wrap;
+  row-gap: 0;
+
+  & > input {
+    flex: 1 0 9ch;
+  }
+}
+
+.pf1.sheet.item[data-pf1-ru-item-layout] .form-group:has(> .form-fields > [name="system.aura.school"]) {
+  flex-wrap: wrap;
+  column-gap: 6px;
+
+  & > label {
+    flex: 0 0 auto;
+  }
+
+  & > .form-fields {
+    flex: 1 1 24em;
+    flex-wrap: wrap;
+  }
+
+  & > .form-fields > [name="system.aura.school"] {
+    flex: 1 0 11em;
+  }
+}
+
+/* Little Helper gives both selects a zero flex basis. Use their option widths. */
+.pf1.sheet.item[data-pf1-ru-item-layout] .tab.advanced > .lil-advanced-options
+  > .flexrow > select:is(.lil-skip-dialog-override, .lil-rollmode-override) {
+  flex: 0 0 auto;
+  inline-size: auto;
+  max-inline-size: 100%;
+}
+
+/* Only attack conditionals have a modifier type alongside the critical selector. */
+.pf1.sheet.item-action[data-pf1-ru-action-layout] .tab.conditionals
+  .conditional-modifier:has(> select.conditional-type):has(> select.conditional-critical) {
+  flex-wrap: wrap;
+
+  & > select {
+    flex: 0 0 auto;
+    inline-size: auto;
+    max-inline-size: 100%;
+  }
+}
+
 /* Keep the full ammunition name, including the action's inherited caption. */
 .pf1.sheet.item[data-pf1-ru-item-layout] .tab.details[data-tab="details"]
   .form-group:has(> .form-fields > select:is([name="system.ammo.type"], [name="system.extraType"])),

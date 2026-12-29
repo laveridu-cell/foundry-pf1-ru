@@ -83,7 +83,7 @@
 | 40 | `PF1.None` | `system.ammo.type = ""` | None | Нет | — | Нет | Ф | Пустой тип боеприпаса |
 | 41 | `PF1.CreateAttack` | `create-attack` | Create Attack | Создать атаку | — | Создать атаку | Ф | Кнопка владельца оружия |
 | 42 | `PF1.Error.ItemNoOwner` | `actor` | This item has no owner | = EN | — | У предмета нет владельца | П | Ошибка создания без владельца |
-| 43 | `PF1.NotificationCreatedAttack` | `{item}` | Created attack for {item} | = EN | — | Создана атака для предмета «{item}» | П | Уведомление после создания |
+| 43 | `PF1.NotificationCreatedAttack` | `{item}` | Created attack for {item} | = EN | Для оружия «{item}» создана атака. | Для оружия «{item}» создана атака. | [№77.8](weapon-actions.md) | Уведомление после создания атаки из оружия |
 | 44 | `PF1.AttackType` | `system.subType` | Attack Type | Тип атаки | — | Тип атаки | Ф | Вид атаки определяет ветку проверки |
 | 45 | `PF1.SETTINGS.Houserules.NPCProficiencies` | `npcProficiencies` | NPC proficiencies | = EN | — | Владения NPC | П | Настройка NPC |
 | 46 | `PF1.SETTINGS.Houserules.NPCProficienciesHint` | `npcProficiencies` | NPC actors also use proficiencies. With this disabled (default), they are considered proficient with everything they have as per RAW. | = EN | — | Учитывать владения NPC. Если настройка выключена (по умолчанию), по правилам игры NPC умеют пользоваться всем своим снаряжением. | П | Пояснение к №45 |
